@@ -37,3 +37,26 @@ export const createLogger = (module: string) => {
 };
 
 export const delay = async (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type RetryOptions<T> = {
+  retries: number;
+  shouldRetry: (result: T) => boolean;
+  delayMs?: (attempt: number) => number;
+  onRetry?: (result: T, attempt: number) => void;
+};
+
+// Retries on the result rather than on a thrown error, since Supabase returns its errors.
+export const retry = async <T>(
+  fn: () => Promise<T>,
+  { retries, shouldRetry, delayMs = (attempt) => 500 * attempt, onRetry }: RetryOptions<T>,
+): Promise<T> => {
+  let result = await fn();
+
+  for (let attempt = 1; attempt <= retries && shouldRetry(result); attempt++) {
+    onRetry?.(result, attempt);
+    await delay(delayMs(attempt));
+    result = await fn();
+  }
+
+  return result;
+};

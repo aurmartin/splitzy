@@ -3,6 +3,7 @@ import { useSystem } from "@/components/system-provider";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import React from "react";
+import { AppState } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as Sentry from "@sentry/react-native";
 
@@ -28,6 +29,11 @@ function getQueryParams(input: string): {
   };
 }
 
+function reportLoginError(error: unknown, extra: Record<string, unknown>) {
+  console.error(error);
+  Sentry.captureException(error, { tags: { flow: "login-redirect" }, extra });
+}
+
 export default function RedirectScreen() {
   const url = Linking.useLinkingURL();
   const system = useSystem();
@@ -38,24 +44,32 @@ export default function RedirectScreen() {
       const { params, errorCode } = getQueryParams(url);
 
       if (errorCode) {
-        console.error(errorCode);
+        reportLoginError(new Error(`Login redirect error: ${errorCode}`), { errorCode });
         return router.replace("/login");
       }
 
       const { access_token, refresh_token } = params;
 
       if (!access_token) {
-        console.error("No access_token provided");
+        // Only the parameter names: the values are credentials.
+        reportLoginError(new Error("No access_token provided"), { params: Object.keys(params) });
         return router.replace("/login");
       }
 
+      const appStateAtRedirect = AppState.currentState;
       const { error } = await system.setSession({
         access_token,
         refresh_token,
       });
 
       if (error) {
-        console.error(error);
+        reportLoginError(error, {
+          appStateAtRedirect,
+          appState: AppState.currentState,
+          errorName: error.name,
+          status: error.status,
+          code: error.code,
+        });
         router.replace("/login");
       } else {
         router.replace("/protected");
@@ -66,12 +80,12 @@ export default function RedirectScreen() {
 
   React.useEffect(() => {
     if (url) {
-      try {
-        setTimeout(() => createSessionFromUrl(url), 0);
-      } catch (error) {
-        Sentry.captureException(error);
-        console.error(error);
-      }
+      setTimeout(() => {
+        createSessionFromUrl(url).catch((error) => {
+          reportLoginError(error, {});
+          router.replace("/login");
+        });
+      }, 0);
     }
   }, [url, createSessionFromUrl]);
 

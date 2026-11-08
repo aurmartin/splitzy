@@ -3,6 +3,9 @@ import { SupabaseConnector } from "@/lib/supabase-connector";
 import { SyncEngine } from "@/lib/sync-engine";
 import { ServerConnector } from "@/lib/server-connector";
 import { schemaMigrationsTable, type Database } from "@/lib/db/schema";
+import { retry } from "@/lib/utils";
+import * as Sentry from "@sentry/react-native";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 
 interface Migration {
   // Migrations must be synchronous: the drizzle SQLite drivers used here
@@ -125,7 +128,18 @@ export class System {
   }
 
   async setSession(session: { access_token: string; refresh_token: string }) {
-    const authResponse = await this.supabaseConnector.setSession(session);
+    // Opening the magic link brings the app back from Mail or Safari, and iOS often fails the
+    // first request after that with "The network connection was lost".
+    const authResponse = await retry(() => this.supabaseConnector.setSession(session), {
+      retries: 3,
+      shouldRetry: ({ error }) => isAuthRetryableFetchError(error),
+      onRetry: ({ error }, attempt) =>
+        Sentry.addBreadcrumb({
+          category: "auth",
+          level: "warning",
+          message: `setSession attempt ${attempt} failed: ${error?.message}`,
+        }),
+    });
 
     if (authResponse.error) {
       return authResponse;
