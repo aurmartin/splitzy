@@ -36,9 +36,11 @@ const MyBalance = React.memo(function MyBalance({ group, balance }: { group: Gro
   return (
     <Card style={{ gap: 4, alignItems: "center", marginBottom: 24 }}>
       <Text>{message}</Text>
-      <Text type="headlineMedium" style={{ color: getAmountColor(myBalance) }}>
-        {myBalance.amount !== 0 ? Money.format(getAbsoluteAmount(myBalance), getDeviceLocale().languageTag) : ""}
-      </Text>
+      {Money.isZero(myBalance) ? null : (
+        <Text type="headlineMedium" style={{ color: getAmountColor(myBalance) }}>
+          {Money.format(getAbsoluteAmount(myBalance), getDeviceLocale().languageTag)}
+        </Text>
+      )}
     </Card>
   );
 });

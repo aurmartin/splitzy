@@ -9,7 +9,8 @@
     "members": "Membres",
     "newMember": "Nouveau membre",
     "addMember": "Ajouter un membre",
-    "currency": "Devise"
+    "currency": "Devise",
+    "moreActions": "Plus d'actions"
   },
   "errorBoundary": {
     "title": "Oops, une erreur est survenue...",
@@ -75,7 +76,8 @@
     "delete": "Supprimer le groupe",
     "deleteTitle": "Supprimer le groupe ?",
     "deleteMessage": "Le groupe et toutes ses dépenses seront supprimés pour tous les membres.",
-    "deleted": "Groupe supprimé"
+    "deleted": "Groupe supprimé",
+    "removeMemberHint": "Vous ne pouvez retirer ni vous-même, ni un membre présent dans des dépenses."
   },
   "balance": {
     "owed": "On vous doit",
@@ -101,16 +103,22 @@
     "paidByOn": "Payé par {{payer}} le {{date}}",
     "split": "Répartition",
     "receipt": "Ticket de caisse",
-    "uploadReceipt": "Télécharger un reçu",
-    "processingReceipt": "Traitement du reçu en cours...",
-    "receiptError": "Une erreur est survenue lors du téléchargement du reçu",
+    "processingReceipt": "Analyse du ticket en cours...",
+    "receiptError": "Une erreur est survenue lors de l'analyse du ticket",
     "takePhoto": "Prendre une photo",
     "choosePhoto": "Choisir une photo",
     "cameraDenied": "Veuillez autoriser l'accès à la caméra",
     "photosDenied": "Veuillez autoriser l'accès à la bibliothèque de photos",
     "titleLabel": "Titre",
     "amountLabel": "Montant",
-    "paidBy": "Payé par"
+    "paidBy": "Payé par",
+    "edit": "Modifier",
+    "deleteTitle": "Supprimer cette dépense ?",
+    "deleteMessage": "La balance sera recalculée.",
+    "scanReceipt": "Scanner un ticket",
+    "you": "vous",
+    "paidByLine": "Payé par {{payer}}",
+    "paidByWithShare": "Payé par {{payer}} · votre part {{share}}"
   },
   "split": {
     "label": "Partager la dépense",

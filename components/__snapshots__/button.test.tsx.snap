@@ -38,6 +38,8 @@ exports[`renders correctly 1`] = `
         {
           "alignItems": "center",
           "borderRadius": 40,
+          "flexDirection": "row",
+          "gap": 8,
           "height": 40,
           "justifyContent": "center",
           "paddingHorizontal": 16,
@@ -110,6 +112,8 @@ exports[`renders correctly with style 1`] = `
         {
           "alignItems": "center",
           "borderRadius": 40,
+          "flexDirection": "row",
+          "gap": 8,
           "height": 40,
           "justifyContent": "center",
           "paddingHorizontal": 16,
@@ -184,6 +188,8 @@ exports[`renders correctly with type 1`] = `
         {
           "alignItems": "center",
           "borderRadius": 40,
+          "flexDirection": "row",
+          "gap": 8,
           "height": 40,
           "justifyContent": "center",
           "paddingHorizontal": 16,
@@ -256,6 +262,8 @@ exports[`renders disabled state correctly 1`] = `
         {
           "alignItems": "center",
           "borderRadius": 40,
+          "flexDirection": "row",
+          "gap": 8,
           "height": 40,
           "justifyContent": "center",
           "paddingHorizontal": 16,

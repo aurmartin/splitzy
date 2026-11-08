@@ -1,20 +1,24 @@
 import { Pressable, type PressableProps } from "@/components/pressable";
 import { Text } from "@/components/text";
 import { Colors } from "@/lib/constants";
+import { Ionicons } from "@expo/vector-icons";
 import { StyleProp, StyleSheet, ViewStyle } from "react-native";
 
-interface ButtonProps extends PressableProps {
+type ButtonProps = PressableProps & {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   type?: "primary" | "secondary" | "destructive";
-}
+  icon?: keyof typeof Ionicons.glyphMap;
+};
 
 export default function Button(props: ButtonProps) {
-  const { type = "primary", children, style, ...rest } = props;
+  const { type = "primary", children, style, icon, ...rest } = props;
+  const color = type === "destructive" ? Colors.red : Colors.primary;
 
   return (
     <Pressable {...rest} style={[styles.button, styles[type], style]} accessibilityRole="button">
-      <Text style={type === "destructive" ? [styles.text, styles.destructiveText] : styles.text}>{children}</Text>
+      {icon ? <Ionicons name={icon} size={20} color={color} /> : null}
+      <Text style={{ color }}>{children}</Text>
     </Pressable>
   );
 }
@@ -30,16 +34,12 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
   },
   button: {
+    flexDirection: "row",
+    gap: 8,
     borderRadius: 40,
     height: 40,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 16,
-  },
-  text: {
-    color: Colors.primary,
-  },
-  destructiveText: {
-    color: Colors.red,
   },
 });

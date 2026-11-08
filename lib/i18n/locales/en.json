@@ -9,7 +9,8 @@
     "members": "Members",
     "newMember": "New member",
     "addMember": "Add a member",
-    "currency": "Currency"
+    "currency": "Currency",
+    "moreActions": "More actions"
   },
   "errorBoundary": {
     "title": "Oops, something went wrong...",
@@ -75,7 +76,8 @@
     "delete": "Delete the group",
     "deleteTitle": "Delete the group?",
     "deleteMessage": "The group and all its expenses will be deleted for all members.",
-    "deleted": "Group deleted"
+    "deleted": "Group deleted",
+    "removeMemberHint": "You can't remove yourself, or a member who appears in expenses."
   },
   "balance": {
     "owed": "You are owed",
@@ -101,16 +103,22 @@
     "paidByOn": "Paid by {{payer}} on {{date}}",
     "split": "Split",
     "receipt": "Receipt",
-    "uploadReceipt": "Upload a receipt",
-    "processingReceipt": "Processing the receipt...",
-    "receiptError": "An error occurred while uploading the receipt",
+    "processingReceipt": "Scanning the receipt...",
+    "receiptError": "An error occurred while scanning the receipt",
     "takePhoto": "Take a photo",
     "choosePhoto": "Choose a photo",
     "cameraDenied": "Please allow access to the camera",
     "photosDenied": "Please allow access to the photo library",
     "titleLabel": "Title",
     "amountLabel": "Amount",
-    "paidBy": "Paid by"
+    "paidBy": "Paid by",
+    "edit": "Edit",
+    "deleteTitle": "Delete this expense?",
+    "deleteMessage": "The balance will be recalculated.",
+    "scanReceipt": "Scan a receipt",
+    "you": "you",
+    "paidByLine": "Paid by {{payer}}",
+    "paidByWithShare": "Paid by {{payer}} · your share {{share}}"
   },
   "split": {
     "label": "Split the expense",

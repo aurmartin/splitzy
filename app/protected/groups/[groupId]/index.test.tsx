@@ -122,7 +122,7 @@ describe("GroupScreen", () => {
     });
 
     screen.getAllByText(expense.title);
-    screen.getAllByText(/Alice/);
+    screen.getAllByText("Paid by you · your share €5.00");
     screen.getByText("Today");
     screen.getByText("Yesterday");
     screen.getByText(

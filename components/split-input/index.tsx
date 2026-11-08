@@ -78,7 +78,6 @@ const SplitInput = (props: {
           { label: t("split.percentage"), value: "percentage" },
           { label: t("split.amount"), value: "amount" },
         ]}
-        style={{ justifyContent: "center" }}
       />
 
       {splitInput}

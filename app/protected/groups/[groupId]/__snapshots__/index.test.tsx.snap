@@ -329,6 +329,8 @@ exports[`GroupScreen should render correctly 1`] = `
                 {
                   "alignItems": "center",
                   "borderRadius": 40,
+                  "flexDirection": "row",
+                  "gap": 8,
                   "height": 40,
                   "justifyContent": "center",
                   "paddingHorizontal": 16,

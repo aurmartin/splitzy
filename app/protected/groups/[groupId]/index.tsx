@@ -10,7 +10,7 @@ import { TopBarAction } from "@/components/top-bar-action";
 import { useBalance } from "@/lib/balance";
 import { getAbsoluteAmount, getAmountColor } from "@/lib/currency";
 import { Env } from "@/lib/env";
-import { Expense, ReimbursementService, useExpenses, type Reimbursement } from "@/lib/expenses";
+import { Expense, ReimbursementService, useAmounts, useExpenses, type Reimbursement } from "@/lib/expenses";
 import { Group, useGroup, useMe, getMe } from "@/lib/groups";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
@@ -71,8 +71,25 @@ const ReimbursementItem = (props: { group: Group; reimbursement: Reimbursement }
   );
 };
 
-const ExpenseItem = (props: { group: Group; expense: Expense }) => {
-  const { group, expense } = props;
+const ExpenseSummary = (props: { expense: Expense; me: string }) => {
+  const { expense, me } = props;
+  const amounts = useAmounts(expense);
+  const { t } = useTranslation();
+
+  const payer = expense.payerName === me ? t("expense.you") : expense.payerName;
+  const myShare = amounts[me];
+
+  return (
+    <Text style={{ color: "hsl(0 0% 40%)" }}>
+      {myShare && !Money.isZero(myShare)
+        ? t("expense.paidByWithShare", { payer, share: Money.format(myShare, getDeviceLocale().languageTag) })
+        : t("expense.paidByLine", { payer })}
+    </Text>
+  );
+};
+
+const ExpenseItem = (props: { group: Group; expense: Expense; me: string }) => {
+  const { group, expense, me } = props;
   const router = useRouter();
 
   if (ReimbursementService.isReimbursement(expense)) {
@@ -92,9 +109,7 @@ const ExpenseItem = (props: { group: Group; expense: Expense }) => {
           <Text type="title" style={{ marginBottom: 8 }}>
             {expense.title}
           </Text>
-          <Text style={{ color: "hsl(0 0% 40%)" }}>
-            {expense.payerName}, {formatDate(expense.createdAt)}
-          </Text>
+          <ExpenseSummary expense={expense} me={me} />
         </View>
 
         <Text>{Money.format(expense.splitExpense.total, getDeviceLocale().languageTag)}</Text>
@@ -106,6 +121,7 @@ const ExpenseItem = (props: { group: Group; expense: Expense }) => {
 const Expenses = React.memo(function Expenses(props: { group: Group }) {
   const { group } = props;
   const expenses = useExpenses(group.id);
+  const me = useMe(group.id);
   const system = useSystem();
   const [refreshing, setRefreshing] = React.useState(false);
   const snackBar = useSnackBar();
@@ -130,7 +146,7 @@ const Expenses = React.memo(function Expenses(props: { group: Group }) {
     }));
   }, [expenses, t]);
 
-  const renderItem = ({ item }: { item: Expense }) => <ExpenseItem group={group} expense={item} />;
+  const renderItem = ({ item }: { item: Expense }) => <ExpenseItem group={group} expense={item} me={me} />;
 
   const renderSectionHeader = ({ section }: { section: ExpenseSection }) => (
     <Text style={{ fontWeight: "bold" }}>{section.title}</Text>

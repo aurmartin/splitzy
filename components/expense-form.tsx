@@ -15,7 +15,7 @@ import { ChipList } from "./chip-list";
 import { useSnackBar } from "./snack-bar";
 import { TopBar } from "./top-bar";
 import Label from "./label";
-import { TopBarDeleteAction, TopBarSaveAction } from "./top-bar-action";
+import { TopBarMenuAction, TopBarSaveAction } from "./top-bar-action";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 
 const ReceiptLoader = () => {
@@ -209,7 +209,9 @@ const ExpenseForm = (props: {
         title={expense ? t("expense.editTitle") : t("expense.createTitle")}
         rightActions={
           <>
-            {expense ? <TopBarDeleteAction onPress={onDelete} /> : null}
+            {expense && onDelete ? (
+              <TopBarMenuAction items={[{ label: t("common.delete"), destructive: true, onPress: onDelete }]} />
+            ) : null}
             <TopBarSaveAction onPress={handleSubmit} />
           </>
         }
@@ -217,8 +219,8 @@ const ExpenseForm = (props: {
 
       <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <View style={{ flex: 1, gap: 16 }}>
-          <Button type="secondary" onPress={showReceiptActionSheet}>
-            {t("expense.uploadReceipt")}
+          <Button type="secondary" icon="camera-outline" onPress={showReceiptActionSheet}>
+            {t("expense.scanReceipt")}
           </Button>
 
           <View style={{ gap: 1 }}>
@@ -242,7 +244,6 @@ const ExpenseForm = (props: {
           <View>
             <Label>{t("expense.paidBy")}</Label>
             <ChipList
-              style={{ justifyContent: "center" }}
               value={payerName}
               onChange={setPayerName}
               items={group.members.map((member) => ({

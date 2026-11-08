@@ -2,6 +2,7 @@ import { ExpenseForm, type ExpenseFormFields } from "@/components/expense-form";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
+import { useDeleteExpense } from "@/components/use-delete-expense";
 import { DisplayableError } from "@/lib/displayable-error";
 import { type Expense, ExpenseService, ReimbursementService, useExpense } from "@/lib/expenses";
 import { Group, useGroup } from "@/lib/groups";
@@ -9,12 +10,13 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const EditExpenseForm = (props: { group: Group; expense: Expense; onDelete?: () => void }) => {
-  const { group, expense, onDelete } = props;
+const EditExpenseForm = (props: { group: Group; expense: Expense }) => {
+  const { group, expense } = props;
 
   const snackBar = useSnackBar();
   const system = useSystem();
   const { t } = useTranslation();
+  const handleDelete = useDeleteExpense(expense.id);
 
   const onSubmit = async (fields: ExpenseFormFields) => {
     try {
@@ -38,7 +40,7 @@ const EditExpenseForm = (props: { group: Group; expense: Expense; onDelete?: () 
     }
   };
 
-  return <ExpenseForm group={group} expense={expense} onSubmit={onSubmit} onDelete={onDelete} />;
+  return <ExpenseForm group={group} expense={expense} onSubmit={onSubmit} onDelete={handleDelete} />;
 };
 
 export default function EditExpenseScreen() {
@@ -46,7 +48,6 @@ export default function EditExpenseScreen() {
 
   const group = useGroup(groupId);
   const expense = useExpense(expenseId);
-  const system = useSystem();
 
   if (!group) {
     throw new Error("Group not found");
@@ -61,15 +62,9 @@ export default function EditExpenseScreen() {
     return <Redirect href={`/protected/groups/${groupId}/expenses/${expenseId}`} />;
   }
 
-  const handleDelete = async () => {
-    await ExpenseService.deleteExpense(system, expenseId);
-
-    router.back();
-  };
-
   return (
     <Screen>
-      <EditExpenseForm group={group} expense={expense} onDelete={handleDelete} />
+      <EditExpenseForm group={group} expense={expense} />
     </Screen>
   );
 }

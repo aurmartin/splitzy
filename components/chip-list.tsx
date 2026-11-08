@@ -1,49 +1,49 @@
-import { primaryHue } from "@/lib/constants";
-import React from "react";
+import { Colors } from "@/lib/constants";
 import { Pressable, StyleProp, View, ViewStyle } from "react-native";
 import { Text } from "./text";
 
-interface ChipProps {
+type ChipProps = {
   label: string;
   isSelected: boolean;
   onPress: () => void;
-}
+};
 
 function Chip(props: ChipProps) {
   const { label, isSelected, onPress } = props;
 
-  const backgroundColor = React.useMemo(() => {
-    if (isSelected) {
-      return `hsl(${primaryHue}, 50%, 80%)`;
-    }
-
-    return "hsl(0, 0%, 90%)";
-  }, [isSelected]);
-
   const style = {
-    padding: 8,
-    backgroundColor,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: isSelected ? Colors.primaryDark : "hsl(0 0% 88%)",
     borderRadius: 16,
   };
 
   return (
-    <Pressable onPress={onPress} style={style} accessibilityLabel={label} accessibilityRole="button">
-      <Text type="bodyMedium">{label}</Text>
+    <Pressable
+      onPress={onPress}
+      style={style}
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isSelected }}
+    >
+      <Text type="bodyMedium" style={{ color: isSelected ? "white" : "black" }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
-interface ChipListItem {
+type ChipListItem = {
   label: string;
   value: string;
-}
+};
 
-interface ChipListProps {
+type ChipListProps = {
   onChange: (value: string) => void;
   value: string | string[];
   items: ChipListItem[];
   style?: StyleProp<ViewStyle>;
-}
+};
 
 function ChipList(props: ChipListProps) {
   const { onChange, value, items, style } = props;
@@ -56,7 +56,7 @@ function ChipList(props: ChipListProps) {
   };
 
   return (
-    <View style={[{ flexDirection: "row", gap: 8 }, style]}>
+    <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: 8 }, style]}>
       {items.map((item) => (
         <Chip key={item.value} label={item.label} isSelected={isSelected(item)} onPress={() => onChange(item.value)} />
       ))}

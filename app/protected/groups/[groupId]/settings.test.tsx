@@ -66,29 +66,20 @@ describe("GroupSettingsScreen", () => {
     expect(getGroupRow(system, groupId)!.members).toEqual(["Alice"]);
   });
 
-  it("explains why a member of an expense can't be removed", async () => {
+  it("doesn't offer to remove a member of an expense", async () => {
     createExpense(system, group, { payerName: "Bob" });
-    const user = userEvent.setup();
     await renderSettings();
 
-    await user.press(screen.getByLabelText("Remove Bob"));
-
-    expect(alert).toHaveBeenCalledWith(
-      "Can't remove this member",
-      "Bob appears in the group's expenses. Delete them first.",
-    );
     screen.getByText("Bob");
+    expect(screen.queryByLabelText("Remove Bob")).toBeNull();
+    screen.getByText("You can't remove yourself, or a member who appears in expenses.");
   });
 
-  it("doesn't let the user remove themselves", async () => {
-    const user = userEvent.setup();
+  it("doesn't offer the user to remove themselves", async () => {
     await renderSettings();
 
     screen.getByText("Alice (me)");
-    await user.press(screen.getByLabelText("Remove Alice"));
-
-    expect(alert).toHaveBeenCalledWith("Can't remove this member", expect.stringContaining("Leave the group"));
-    screen.getByText("Alice (me)");
+    expect(screen.queryByLabelText("Remove Alice")).toBeNull();
   });
 
   it("shows why a save is refused", async () => {

@@ -6,7 +6,8 @@ import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { TopBar } from "@/components/top-bar";
-import { TopBarAction, TopBarDeleteAction } from "@/components/top-bar-action";
+import { TopBarAction, TopBarDeleteAction, TopBarMenuAction } from "@/components/top-bar-action";
+import { useDeleteExpense } from "@/components/use-delete-expense";
 import {
   ExpenseService,
   ReimbursementService,
@@ -72,30 +73,15 @@ function ShowReimbursementScreen({ reimbursement }: { reimbursement: Reimburseme
   );
 }
 
-interface ShowExpenseScreenProps {
+type ShowExpenseScreenProps = {
   groupId: string;
   expense: Expense;
-}
+};
 
 function ShowExpenseScreen({ groupId, expense }: ShowExpenseScreenProps) {
-  const snackBar = useSnackBar();
-  const system = useSystem();
   const amounts = useAmounts(expense);
+  const handleDelete = useDeleteExpense(expense.id);
   const { t } = useTranslation();
-
-  const handleDelete = async () => {
-    try {
-      await ExpenseService.deleteExpense(system, expense.id);
-
-      router.back();
-
-      snackBar.show(t("expense.deleted"), "success");
-    } catch (error) {
-      console.error("Delete expense error", error);
-
-      snackBar.show(t("common.error"), "error");
-    }
-  };
 
   const handleEdit = () => {
     router.replace(`/protected/groups/${groupId}/expenses/${expense.id}/edit`);
@@ -106,8 +92,8 @@ function ShowExpenseScreen({ groupId, expense }: ShowExpenseScreenProps) {
       <TopBar
         rightActions={
           <>
-            <TopBarDeleteAction onPress={handleDelete} />
-            <TopBarAction iconName="pencil" onPress={handleEdit} />
+            <TopBarAction iconName="pencil" label={t("expense.edit")} onPress={handleEdit} />
+            <TopBarMenuAction items={[{ label: t("common.delete"), destructive: true, onPress: handleDelete }]} />
           </>
         }
       />

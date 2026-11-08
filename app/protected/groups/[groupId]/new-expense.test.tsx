@@ -86,7 +86,7 @@ describe("NewExpenseScreen", () => {
       initialUrl: newExpenseScreenUrl,
     });
 
-    await user.press(screen.getByRole("button", { name: /Upload a receipt/ }));
+    await user.press(screen.getByRole("button", { name: /Scan a receipt/ }));
 
     await screen.findByDisplayValue("Test receipt");
   });

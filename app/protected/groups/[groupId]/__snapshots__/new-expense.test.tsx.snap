@@ -255,6 +255,8 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     {
                       "alignItems": "center",
                       "borderRadius": 40,
+                      "flexDirection": "row",
+                      "gap": 8,
                       "height": 40,
                       "justifyContent": "center",
                       "paddingHorizontal": 16,
@@ -271,6 +273,27 @@ exports[`NewExpenseScreen should render correctly 1`] = `
               }
             >
               <Text
+                allowFontScaling={false}
+                selectable={false}
+                style={
+                  [
+                    {
+                      "color": "hsl(200 40% 50%)",
+                      "fontSize": 20,
+                    },
+                    undefined,
+                    {
+                      "fontFamily": "ionicons",
+                      "fontStyle": "normal",
+                      "fontWeight": "normal",
+                    },
+                    {},
+                  ]
+                }
+              >
+                
+              </Text>
+              <Text
                 style={
                   [
                     {
@@ -284,7 +307,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                   ]
                 }
               >
-                Upload a receipt
+                Scan a receipt
               </Text>
             </View>
             <View
@@ -457,11 +480,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                   [
                     {
                       "flexDirection": "row",
+                      "flexWrap": "wrap",
                       "gap": 8,
                     },
-                    {
-                      "justifyContent": "center",
-                    },
+                    undefined,
                   ]
                 }
               >
@@ -474,7 +496,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                       "checked": undefined,
                       "disabled": undefined,
                       "expanded": undefined,
-                      "selected": undefined,
+                      "selected": true,
                     }
                   }
                   accessibilityValue={
@@ -499,9 +521,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                   onStartShouldSetResponder={[Function]}
                   style={
                     {
-                      "backgroundColor": "hsl(200, 50%, 80%)",
+                      "backgroundColor": "hsl(200 80% 40%)",
                       "borderRadius": 16,
-                      "padding": 8,
+                      "paddingHorizontal": 12,
+                      "paddingVertical": 8,
                     }
                   }
                 >
@@ -512,6 +535,9 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           "fontSize": 14,
                           "fontWeight": "400",
                           "lineHeight": 20,
+                        },
+                        {
+                          "color": "white",
                         },
                       ]
                     }
@@ -528,7 +554,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                       "checked": undefined,
                       "disabled": undefined,
                       "expanded": undefined,
-                      "selected": undefined,
+                      "selected": false,
                     }
                   }
                   accessibilityValue={
@@ -553,9 +579,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                   onStartShouldSetResponder={[Function]}
                   style={
                     {
-                      "backgroundColor": "hsl(0, 0%, 90%)",
+                      "backgroundColor": "hsl(0 0% 88%)",
                       "borderRadius": 16,
-                      "padding": 8,
+                      "paddingHorizontal": 12,
+                      "paddingVertical": 8,
                     }
                   }
                 >
@@ -566,6 +593,9 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           "fontSize": 14,
                           "fontWeight": "400",
                           "lineHeight": 20,
+                        },
+                        {
+                          "color": "black",
                         },
                       ]
                     }
@@ -608,11 +638,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     [
                       {
                         "flexDirection": "row",
+                        "flexWrap": "wrap",
                         "gap": 8,
                       },
-                      {
-                        "justifyContent": "center",
-                      },
+                      undefined,
                     ]
                   }
                 >
@@ -625,7 +654,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         "checked": undefined,
                         "disabled": undefined,
                         "expanded": undefined,
-                        "selected": undefined,
+                        "selected": true,
                       }
                     }
                     accessibilityValue={
@@ -650,9 +679,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     onStartShouldSetResponder={[Function]}
                     style={
                       {
-                        "backgroundColor": "hsl(200, 50%, 80%)",
+                        "backgroundColor": "hsl(200 80% 40%)",
                         "borderRadius": 16,
-                        "padding": 8,
+                        "paddingHorizontal": 12,
+                        "paddingVertical": 8,
                       }
                     }
                   >
@@ -663,6 +693,9 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             "fontSize": 14,
                             "fontWeight": "400",
                             "lineHeight": 20,
+                          },
+                          {
+                            "color": "white",
                           },
                         ]
                       }
@@ -679,7 +712,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         "checked": undefined,
                         "disabled": undefined,
                         "expanded": undefined,
-                        "selected": undefined,
+                        "selected": false,
                       }
                     }
                     accessibilityValue={
@@ -704,9 +737,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     onStartShouldSetResponder={[Function]}
                     style={
                       {
-                        "backgroundColor": "hsl(0, 0%, 90%)",
+                        "backgroundColor": "hsl(0 0% 88%)",
                         "borderRadius": 16,
-                        "padding": 8,
+                        "paddingHorizontal": 12,
+                        "paddingVertical": 8,
                       }
                     }
                   >
@@ -717,6 +751,9 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             "fontSize": 14,
                             "fontWeight": "400",
                             "lineHeight": 20,
+                          },
+                          {
+                            "color": "black",
                           },
                         ]
                       }
@@ -733,7 +770,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         "checked": undefined,
                         "disabled": undefined,
                         "expanded": undefined,
-                        "selected": undefined,
+                        "selected": false,
                       }
                     }
                     accessibilityValue={
@@ -758,9 +795,10 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     onStartShouldSetResponder={[Function]}
                     style={
                       {
-                        "backgroundColor": "hsl(0, 0%, 90%)",
+                        "backgroundColor": "hsl(0 0% 88%)",
                         "borderRadius": 16,
-                        "padding": 8,
+                        "paddingHorizontal": 12,
+                        "paddingVertical": 8,
                       }
                     }
                   >
@@ -771,6 +809,9 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             "fontSize": 14,
                             "fontWeight": "400",
                             "lineHeight": 20,
+                          },
+                          {
+                            "color": "black",
                           },
                         ]
                       }

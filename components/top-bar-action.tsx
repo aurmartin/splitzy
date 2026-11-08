@@ -1,3 +1,4 @@
+import { useActionSheet } from "@expo/react-native-action-sheet";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable } from "react-native";
 import React from "react";
@@ -63,4 +64,32 @@ const TopBarSaveAction = (props: TopBarSpecificActionProps) => {
   return <TopBarAction iconName="checkmark" label={t("common.save")} {...props} />;
 };
 
-export { TopBarAction, TopBarDeleteAction, TopBarSaveAction };
+type TopBarMenuItem = {
+  label: string;
+  destructive?: boolean;
+  onPress: () => void;
+};
+
+const TopBarMenuAction = ({ items }: { items: TopBarMenuItem[] }) => {
+  const { showActionSheetWithOptions } = useActionSheet();
+  const { t } = useTranslation();
+
+  const showMenu = () => {
+    showActionSheetWithOptions(
+      {
+        options: [...items.map((item) => item.label), t("common.cancel")],
+        cancelButtonIndex: items.length,
+        destructiveButtonIndex: items.flatMap((item, index) => (item.destructive ? [index] : [])),
+      },
+      (index) => {
+        if (index !== undefined && index < items.length) {
+          items[index].onPress();
+        }
+      },
+    );
+  };
+
+  return <TopBarAction iconName="ellipsis-horizontal" label={t("common.moreActions")} onPress={showMenu} />;
+};
+
+export { TopBarAction, TopBarDeleteAction, TopBarMenuAction, TopBarSaveAction, type TopBarMenuItem };

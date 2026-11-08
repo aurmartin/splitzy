@@ -34,17 +34,9 @@ function GroupSettingsForm({ group }: { group: Group }) {
   const me = getMe(system, group.id);
   const membersInExpenses = React.useMemo(() => getMembersInExpenses(expenses), [expenses]);
 
+  const canRemove = (member: string) => member !== me && !membersInExpenses.has(member);
+
   const removeMember = (member: string) => {
-    if (member === me) {
-      Alert.alert(t("validation.cannotRemoveMember"), t("validation.cannotRemoveSelf"));
-      return;
-    }
-
-    if (membersInExpenses.has(member)) {
-      Alert.alert(t("validation.cannotRemoveMember"), t("validation.memberInExpenses", { member }));
-      return;
-    }
-
     setMembers(members.filter((m) => m !== member));
   };
 
@@ -140,13 +132,15 @@ function GroupSettingsForm({ group }: { group: Group }) {
             ...members.map((member) => (
               <View key={`member-${member}`}>
                 <Text style={{ flex: 1 }}>{member === me ? t("groupSettings.memberMe", { member }) : member}</Text>
-                <Ionicons
-                  name="trash-outline"
-                  size={20}
-                  color={iconColor}
-                  accessibilityLabel={t("groupSettings.removeMember", { member })}
-                  onPress={() => removeMember(member)}
-                />
+                {canRemove(member) ? (
+                  <Ionicons
+                    name="trash-outline"
+                    size={20}
+                    color={iconColor}
+                    accessibilityLabel={t("groupSettings.removeMember", { member })}
+                    onPress={() => removeMember(member)}
+                  />
+                ) : null}
               </View>
             )),
             ...newMembers.map((member, index) => (
@@ -170,6 +164,9 @@ function GroupSettingsForm({ group }: { group: Group }) {
             )),
           ]}
         </ListGroup>
+        <Text type="bodyMedium" style={{ color: iconColor, marginTop: 8, marginHorizontal: 16 }}>
+          {t("groupSettings.removeMemberHint")}
+        </Text>
 
         <Button onPress={() => setNewMembers([...newMembers, ""])} type="secondary" style={{ marginTop: 8 }}>
           {t("common.addMember")}
