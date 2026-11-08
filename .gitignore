@@ -19,7 +19,8 @@ web-build/
 *.sqlite
 
 android/
-ios/
+/ios
+/ios.*/
 
 .env*
 
