@@ -1,5 +1,4 @@
 import { ExpenseForm, type ExpenseFormFields } from "@/components/expense-form";
-import LoadingScreen from "@/components/loading-screen";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
@@ -48,14 +47,13 @@ export default function EditExpenseScreen() {
   const group = useGroup(groupId);
   const expense = useExpense(expenseId);
   const system = useSystem();
-  const { t } = useTranslation();
 
   if (!group) {
     throw new Error("Group not found");
   }
 
   if (!expense) {
-    return <LoadingScreen message={t("common.loading")} />;
+    return null;
   }
 
   // Reimbursements cannot be edited.

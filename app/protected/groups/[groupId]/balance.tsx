@@ -61,13 +61,12 @@ const GroupBalance = React.memo(function GroupBalance({ balance }: { balance: Ba
   );
 });
 
-const SettleButton = (props: { onPress: () => void; disabled: boolean }) => {
+const SettleButton = (props: { onPress: () => void }) => {
   const { t } = useTranslation();
 
   return (
     <Pressable
       onPress={props.onPress}
-      disabled={props.disabled}
       accessibilityRole="button"
       accessibilityLabel={t("balance.markSettled")}
       style={({ pressed }) => ({
@@ -75,7 +74,6 @@ const SettleButton = (props: { onPress: () => void; disabled: boolean }) => {
         paddingVertical: 8,
         borderRadius: 16,
         backgroundColor: pressed ? Colors.primaryLight : `hsl(${primaryHue} 40% 92%)`,
-        opacity: props.disabled ? 0.5 : 1,
       })}
     >
       <Text type="bodyMedium" style={{ color: Colors.primaryDark }}>
@@ -88,7 +86,6 @@ const SettleButton = (props: { onPress: () => void; disabled: boolean }) => {
 const Reimbursements = React.memo(function Reimbursements({ group, balance }: { group: Group; balance: Balance }) {
   const system = useSystem();
   const snackBar = useSnackBar();
-  const [pending, setPending] = React.useState(false);
   const { t } = useTranslation();
 
   const reimbursements = React.useMemo(() => computeOptimalReimbursements(balance), [balance]);
@@ -108,9 +105,6 @@ const Reimbursements = React.memo(function Reimbursements({ group, balance }: { 
   };
 
   const settle = async (reimbursement: Reimbursement) => {
-    if (pending) return;
-    setPending(true);
-
     try {
       await ReimbursementService.insertReimbursement(system, {
         groupId: group.id,
@@ -124,7 +118,6 @@ const Reimbursements = React.memo(function Reimbursements({ group, balance }: { 
     } catch (error) {
       console.error("Settle reimbursement error", error);
       snackBar.show(t("common.error"), "error");
-      setPending(false);
     }
   };
 
@@ -158,7 +151,7 @@ const Reimbursements = React.memo(function Reimbursements({ group, balance }: { 
               </Text>
               <Text type="titleMedium">{Money.format(reimbursement.amount, getDeviceLocale().languageTag)}</Text>
             </View>
-            <SettleButton disabled={pending} onPress={() => confirmSettle(reimbursement)} />
+            <SettleButton onPress={() => confirmSettle(reimbursement)} />
           </View>
         ))}
       </ListGroup>
