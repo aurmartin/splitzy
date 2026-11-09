@@ -174,6 +174,41 @@ describe("syncTableFromRemote", () => {
     expect(afterGroups[0].name).toBe(localGroup.name);
   });
 
+  it("should merge every queued partial update with remote entities", async () => {
+    const remoteGroup = buildGroupRecord({ name: "remote group name", deletedAt: undefined });
+
+    (system.supabaseConnector.selectAll as jest.Mock).mockResolvedValueOnce({
+      data: [remoteGroup],
+      error: null,
+    });
+
+    await system.db.insert(tables.syncQueue).values([
+      {
+        id: generateId(),
+        operationType: "update",
+        entityTable: "groups",
+        entityId: remoteGroup.id,
+        changes: JSON.stringify({ name: "local group name" }),
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        id: generateId(),
+        operationType: "update",
+        entityTable: "groups",
+        entityId: remoteGroup.id,
+        changes: JSON.stringify({ deletedAt: "2026-01-02T00:00:00.000Z" }),
+        createdAt: "2026-01-02T00:00:00.000Z",
+      },
+    ]);
+
+    await system.syncEngine.syncTableFromRemote(tables.groups);
+
+    const afterGroups = system.db.select().from(tables.groups).all();
+    expect(afterGroups.length).toBe(1);
+    expect(afterGroups[0].name).toBe("local group name");
+    expect(afterGroups[0].deletedAt).toBe("2026-01-02T00:00:00.000Z");
+  });
+
   it("should merge local delete operations with remote entities", async () => {
     // Setup
     const remoteGroup = buildGroupRecord();

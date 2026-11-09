@@ -286,7 +286,7 @@ class SyncEngine {
       }
 
       if (operation.operationType === "update") {
-        result = { ...entity, ...operation.changes };
+        result = { ...result, ...operation.changes };
       } else if (operation.operationType === "delete") {
         return null;
       }
