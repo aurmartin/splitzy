@@ -1,5 +1,6 @@
 import { Text } from "@/components/text";
-import { CURRENCIES, type Currency } from "@/lib/currency-codes";
+import { CURRENCIES } from "@/lib/currency-codes";
+import type { Currency } from "@/lib/currency-codes";
 import { Host, Picker } from "@expo/ui";
 import React from "react";
 import { useTranslation } from "react-i18next";

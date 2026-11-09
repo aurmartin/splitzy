@@ -1,13 +1,17 @@
 import ProtectedLayout from "@/app/protected/_layout";
 import { SnackBarProvider } from "@/components/snack-bar";
 import { SystemProvider } from "@/components/system-provider";
-import { Database, tables } from "@/lib/db/schema";
-import { System } from "@/lib/system";
-import { render, type RenderOptions } from "@testing-library/react-native";
+import type { Database } from "@/lib/db/schema";
+import { tables } from "@/lib/db/schema";
+import type { System } from "@/lib/system";
+import { render } from "@testing-library/react-native";
+import type { RenderOptions } from "@testing-library/react-native";
 import BetterSqliteDatabase from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { RenderRouterOptions, renderRouter } from "expo-router/testing-library";
-import React, { type ReactElement } from "react";
+import type { RenderRouterOptions } from "expo-router/testing-library";
+import { renderRouter } from "expo-router/testing-library";
+import React from "react";
+import type { ReactElement } from "react";
 
 const AllTheProviders = ({ children, system }: { children: ReactElement; system: System | null }) => {
   return (

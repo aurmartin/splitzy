@@ -1,4 +1,4 @@
-import Button from "@/components/button";
+import { Button } from "@/components/button";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import * as React from "react";
 

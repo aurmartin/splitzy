@@ -1,11 +1,11 @@
 import { MoneyInput } from "@/components/money-input";
-import { type AmountSplit } from "@/lib/expenses";
+import type { AmountSplit } from "@/lib/expenses";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Money } from "@/lib/money";
 import { produce } from "immer";
 import React from "react";
 import { Pressable } from "react-native";
-import { ListGroup } from "../list-group";
+import { ListGroup } from "@/components/list-group";
 
 type AmountSplitInputProps = {
   value: AmountSplit;

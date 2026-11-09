@@ -1,4 +1,4 @@
-import LoadingScreen from "@/components/loading-screen";
+import { LoadingScreen } from "@/components/loading-screen";
 import { allEdges } from "@/components/screen";
 import { useSystem } from "@/components/system-provider";
 import * as Linking from "expo-linking";

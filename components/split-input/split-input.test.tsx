@@ -1,5 +1,5 @@
 import { SplitInput, changeTotal, changeType, createSplit } from "@/components/split-input";
-import { type PercentageSplit, type Split } from "@/lib/expenses";
+import type { PercentageSplit, Split } from "@/lib/expenses";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Money } from "@/lib/money";
 import * as React from "react";

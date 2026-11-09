@@ -1,4 +1,4 @@
-import Card from "@/components/card";
+import { Card } from "@/components/card";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import * as React from "react";
 import { Text } from "react-native";

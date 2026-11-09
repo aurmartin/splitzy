@@ -1,5 +1,5 @@
-import Button from "@/components/button";
-import LoadingScreen from "@/components/loading-screen";
+import { Button } from "@/components/button";
+import { LoadingScreen } from "@/components/loading-screen";
 import { allEdges, Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";

@@ -3,7 +3,8 @@ import { Env } from "@/lib/env";
 import { i18n } from "@/lib/i18n";
 import type { Receipt } from "@/lib/expenses";
 import type { System } from "@/lib/system";
-import { Money, type Currency } from "@/lib/money";
+import { Money } from "@/lib/money";
+import type { Currency } from "@/lib/money";
 
 type ReceiptResponse = {
   items: {

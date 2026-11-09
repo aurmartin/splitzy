@@ -1,13 +1,13 @@
 import { useSystem } from "@/components/system-provider";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import { getGroupRow, useAddGroup } from "@/lib/groups";
-import { System } from "@/lib/system";
+import type { System } from "@/lib/system";
 import { generateId } from "@/lib/utils";
 import { Money } from "@/lib/money";
 import { usePathname } from "expo-router";
 import { useEffect, useState } from "react";
 import { Button, Platform, StyleSheet, Text, View } from "react-native";
-import { type PercentageSplit } from "@/lib/expenses";
+import type { PercentageSplit } from "@/lib/expenses";
 
 function getRandomMember(members: string[]) {
   return members[Math.floor(Math.random() * members.length)];
@@ -87,7 +87,7 @@ const MemoryUsageInfo = () => {
   return <Text style={{ marginBottom: 10 }}>Memory: {formatBytes(used)}</Text>;
 };
 
-export default function DevUi() {
+function DevUi() {
   const pathname = usePathname();
   const isGroup = pathname.includes("/groups/");
   const groupId = isGroup ? pathname.split("/groups/")[1] : undefined;
@@ -140,3 +140,5 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 });
+
+export { DevUi };

@@ -19,6 +19,19 @@ module.exports = defineConfig([
     rules: {
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
+      "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    },
+  },
+  {
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["../*"], message: "Import from `@/` instead." }] }],
+    },
+  },
+  {
+    ignores: ["app/**", "app.config.ts"],
+    rules: {
+      "import/no-default-export": "error",
     },
   },
   {

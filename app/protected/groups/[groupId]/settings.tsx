@@ -1,6 +1,6 @@
-import Button from "@/components/button";
+import { Button } from "@/components/button";
 import { confirm } from "@/components/confirm";
-import Label from "@/components/label";
+import { Label } from "@/components/label";
 import { ListGroup } from "@/components/list-group";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
@@ -10,7 +10,8 @@ import { TextInput } from "@/components/text-input";
 import { HeaderActions } from "@/components/header-actions";
 import { DisplayableError } from "@/lib/displayable-error";
 import { useExpenses } from "@/lib/expenses";
-import { deleteGroup, getMe, getMembersInExpenses, leaveGroup, updateGroup, useGroup, type Group } from "@/lib/groups";
+import { deleteGroup, getMe, getMembersInExpenses, leaveGroup, updateGroup, useGroup } from "@/lib/groups";
+import type { Group } from "@/lib/groups";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import React from "react";

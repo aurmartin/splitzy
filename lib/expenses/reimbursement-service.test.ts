@@ -1,7 +1,7 @@
 import { computeBalance, computeOptimalReimbursements } from "@/lib/balance";
 import { DisplayableError } from "@/lib/displayable-error";
 import { ExpenseService, ExpensesRepository, ReimbursementService } from "@/lib/expenses";
-import { type Group } from "@/lib/groups";
+import type { Group } from "@/lib/groups";
 import { Money } from "@/lib/money";
 import { system } from "@/test/system-setup";
 

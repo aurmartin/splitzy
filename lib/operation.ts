@@ -1,4 +1,4 @@
-import { tables } from "@/lib/db/schema";
+import type { tables } from "@/lib/db/schema";
 
 type OperationType = "insert" | "update" | "delete";
 

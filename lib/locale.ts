@@ -1,4 +1,5 @@
-import { getLocales, type Locale } from "expo-localization";
+import { getLocales } from "expo-localization";
+import type { Locale } from "expo-localization";
 
 const SUPPORTED_LANGUAGES = ["en", "fr"];
 

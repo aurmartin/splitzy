@@ -5,7 +5,8 @@ import { system } from "@/test/system-setup";
 import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { renderRouter } from "@/test/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
-import { Alert, type AlertButton, Text } from "react-native";
+import { Alert, Text } from "react-native";
+import type { AlertButton } from "react-native";
 
 const group = buildGroup({ currency: "EUR", members: ["Alice", "Bob"] });
 const groupId = group.id;

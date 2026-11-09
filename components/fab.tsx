@@ -1,13 +1,14 @@
-import React, { PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
+import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Pressable } from "@/components/pressable";
-import { Colors } from "../lib/constants";
+import { Colors } from "@/lib/constants";
 
 type Props = PropsWithChildren<{
   onPress: () => void;
 }>;
 
-export default function FAB(props: Props) {
+function FAB(props: Props) {
   const { children, onPress } = props;
 
   return (
@@ -39,3 +40,5 @@ const styles = StyleSheet.create({
     shadowColor: "black",
   },
 });
+
+export { FAB };

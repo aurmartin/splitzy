@@ -1,7 +1,7 @@
 import { ListGroup } from "@/components/list-group";
 import { convertSplit } from "@/components/split-input/convert";
 import { Text } from "@/components/text";
-import { type EqualSplit } from "@/lib/expenses";
+import type { EqualSplit } from "@/lib/expenses";
 import { getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import React from "react";

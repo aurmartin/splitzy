@@ -1,5 +1,7 @@
-import React, { ReactElement } from "react";
-import { DimensionValue, View, ViewStyle } from "react-native";
+import type { ReactElement } from "react";
+import React from "react";
+import type { DimensionValue, ViewStyle } from "react-native";
+import { View } from "react-native";
 
 type ListGroupChildProps = {
   style?: ViewStyle;

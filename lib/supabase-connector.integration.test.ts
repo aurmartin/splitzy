@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import type { Group } from "@/lib/groups";
-import { admin, createTestUser, type TestUser } from "@/test/integration/supabase";
+import { admin, createTestUser } from "@/test/integration/supabase";
+import type { TestUser } from "@/test/integration/supabase";
 import { createTestExpenses, createTestGroup, renameGroup, signIn, waitUntil } from "@/test/integration/utils";
 import type { OperationType, RemoteOperation } from "@/lib/operation";
 import { SupabaseConnector } from "@/lib/supabase-connector";

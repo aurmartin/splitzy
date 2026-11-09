@@ -1,11 +1,12 @@
-import Card from "@/components/card";
-import FAB from "@/components/fab";
+import { Card } from "@/components/card";
+import { FAB } from "@/components/fab";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { tables } from "@/lib/db/schema";
-import { Group, useGroups } from "@/lib/groups";
+import type { Group } from "@/lib/groups";
+import { useGroups } from "@/lib/groups";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";

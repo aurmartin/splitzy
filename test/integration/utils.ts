@@ -1,10 +1,13 @@
-import { createClient, type Session } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
+import type { Session } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { Env } from "@/lib/env";
 import type { Expense } from "@/lib/expenses";
 import { encodeExpense } from "@/lib/expenses/repository";
-import { encodeGroup, type Group } from "@/lib/groups";
-import { admin, type TestUser } from "@/test/integration/supabase";
+import { encodeGroup } from "@/lib/groups";
+import type { Group } from "@/lib/groups";
+import { admin } from "@/test/integration/supabase";
+import type { TestUser } from "@/test/integration/supabase";
 import { buildExpense, buildGroup } from "@/test/factories";
 
 const signIn = async (user: TestUser): Promise<Session> => {

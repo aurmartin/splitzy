@@ -1,5 +1,5 @@
 import { confirm } from "@/components/confirm";
-import Label from "@/components/label";
+import { Label } from "@/components/label";
 import { ListGroup } from "@/components/list-group";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
@@ -7,14 +7,8 @@ import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { HeaderActions } from "@/components/header-actions";
 import { useDeleteExpense } from "@/components/use-delete-expense";
-import {
-  ExpenseService,
-  ReimbursementService,
-  useAmounts,
-  useExpense,
-  type Expense,
-  type Reimbursement,
-} from "@/lib/expenses";
+import { ExpenseService, ReimbursementService, useAmounts, useExpense } from "@/lib/expenses";
+import type { Expense, Reimbursement } from "@/lib/expenses";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { router, useLocalSearchParams } from "expo-router";

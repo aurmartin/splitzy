@@ -1,13 +1,9 @@
-import {
-  createClient,
-  type PostgrestError,
-  type SupabaseClient,
-  type RealtimePostgresChangesPayload,
-} from "@supabase/supabase-js";
-import { tables } from "./db/schema";
+import { createClient } from "@supabase/supabase-js";
+import type { PostgrestError, SupabaseClient, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type { tables } from "./db/schema";
 import { Env } from "./env";
 import type { OperationType, RemoteOperation, Row } from "./operation";
-import { System } from "./system";
+import type { System } from "./system";
 import { createLogger } from "./utils";
 
 const storageKey = "supabase.auth.token";

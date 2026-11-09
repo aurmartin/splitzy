@@ -1,8 +1,10 @@
-import { Pressable, type PressableProps } from "@/components/pressable";
+import { Pressable } from "@/components/pressable";
+import type { PressableProps } from "@/components/pressable";
 import { Text } from "@/components/text";
 import { Colors } from "@/lib/constants";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleProp, StyleSheet, ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
+import { StyleSheet } from "react-native";
 
 type ButtonProps = PressableProps & {
   children: React.ReactNode;
@@ -11,7 +13,7 @@ type ButtonProps = PressableProps & {
   icon?: keyof typeof Ionicons.glyphMap;
 };
 
-export default function Button(props: ButtonProps) {
+function Button(props: ButtonProps) {
   const { type = "primary", children, style, icon, ...rest } = props;
   const color = type === "destructive" ? Colors.red : Colors.primary;
 
@@ -43,3 +45,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 });
+
+export { Button };

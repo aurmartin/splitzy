@@ -3,13 +3,13 @@ import { convertSplit } from "@/components/split-input/convert";
 import { EqualSplitInput, createEqualSplit } from "@/components/split-input/equal-split";
 import { PercentageSplitInput, createPercentageSplit } from "@/components/split-input/percentage-split";
 import { ReceiptSplitInput, createReceiptSplit } from "@/components/split-input/receipt-split";
-import { type AmountSplit, type EqualSplit, type PercentageSplit, type ReceiptSplit, type Split } from "@/lib/expenses";
-import { type Money } from "@/lib/money";
+import type { AmountSplit, EqualSplit, PercentageSplit, ReceiptSplit, Split } from "@/lib/expenses";
+import type { Money } from "@/lib/money";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { ChipList } from "../chip-list";
-import Label from "../label";
+import { ChipList } from "@/components/chip-list";
+import { Label } from "@/components/label";
 
 function changeTotal<T extends Split>(split: T, total: Money): T {
   switch (split.type) {

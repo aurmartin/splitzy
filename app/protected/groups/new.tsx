@@ -1,13 +1,13 @@
-import Button from "@/components/button";
+import { Button } from "@/components/button";
 import { CurrencyPicker } from "@/components/currency-picker";
-import Label from "@/components/label";
+import { Label } from "@/components/label";
 import { ListGroup } from "@/components/list-group";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import { HeaderActions } from "@/components/header-actions";
 import { getDeviceCurrency } from "@/lib/currency";
-import { type Currency } from "@/lib/currency-codes";
+import type { Currency } from "@/lib/currency-codes";
 import { useAddGroup } from "@/lib/groups";
 import { ValidationError } from "@/lib/validation-error";
 import { Ionicons } from "@expo/vector-icons";

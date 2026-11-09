@@ -1,6 +1,7 @@
 import { Colors } from "@/lib/constants";
-import { type StyleProp, type ViewStyle } from "react-native";
-import { SafeAreaView, type Edge } from "react-native-safe-area-context";
+import type { StyleProp, ViewStyle } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { Edge } from "react-native-safe-area-context";
 
 // Screens sit below the native header by default, which already covers the top inset.
 const defaultEdges: Edge[] = ["right", "bottom", "left"];

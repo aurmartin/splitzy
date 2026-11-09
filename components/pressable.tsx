@@ -1,10 +1,5 @@
-import {
-  Pressable as RNPressable,
-  StyleSheet,
-  type PressableProps as RNPressableProps,
-  type ViewStyle,
-  type StyleProp,
-} from "react-native";
+import { Pressable as RNPressable, StyleSheet } from "react-native";
+import type { PressableProps as RNPressableProps, ViewStyle, StyleProp } from "react-native";
 
 type PressableProps = {
   style?: StyleProp<ViewStyle>;

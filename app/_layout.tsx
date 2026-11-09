@@ -1,4 +1,4 @@
-import DevUi from "@/components/dev-ui";
+import { DevUi } from "@/components/dev-ui";
 import { allEdges, Screen } from "@/components/screen";
 import { SnackBarProvider } from "@/components/snack-bar";
 import { SystemProvider } from "@/components/system-provider";
@@ -8,7 +8,7 @@ import { tables } from "@/lib/db/schema";
 import { Env } from "@/lib/env";
 import { i18n } from "@/lib/i18n";
 import { System } from "@/lib/system";
-import { type FallbackRender } from "@sentry/react";
+import type { FallbackRender } from "@sentry/react";
 import * as Sentry from "@sentry/react-native";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { Stack } from "expo-router";

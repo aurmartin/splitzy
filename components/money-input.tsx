@@ -1,6 +1,7 @@
 import { Money } from "@/lib/money";
 import React from "react";
-import { FloatInput, type FloatInputProps } from "./float-input";
+import { FloatInput } from "./float-input";
+import type { FloatInputProps } from "./float-input";
 import { getMinorUnitAmount } from "@/lib/currency";
 import { getPrecision } from "@/lib/currency-codes";
 

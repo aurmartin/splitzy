@@ -1,4 +1,5 @@
-import { StyleProp, StyleSheet, TextStyle } from "react-native";
+import type { StyleProp, TextStyle } from "react-native";
+import { StyleSheet } from "react-native";
 import { Text } from "@/components/text";
 
 type LabelProps = {
@@ -6,7 +7,7 @@ type LabelProps = {
   style?: StyleProp<TextStyle>;
 };
 
-export default function Label(props: LabelProps) {
+function Label(props: LabelProps) {
   return (
     <Text type="titleMedium" style={[styles.label, props.style]}>
       {props.children}
@@ -20,3 +21,5 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
 });
+
+export { Label };

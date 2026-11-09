@@ -1,4 +1,5 @@
-import { CURRENCY_MINOR_UNITS, getPrecision, type Currency } from "@/lib/currency-codes";
+import { CURRENCY_MINOR_UNITS, getPrecision } from "@/lib/currency-codes";
+import type { Currency } from "@/lib/currency-codes";
 
 // An amount of money in minor units (e.g. cents). Its JSON form is what is
 // stored in the database, so its shape must not change.

@@ -1,12 +1,12 @@
 import { convertSplit } from "@/components/split-input/convert";
 import { Text } from "@/components/text";
-import { type Receipt, type ReceiptSplit } from "@/lib/expenses";
+import type { Receipt, ReceiptSplit } from "@/lib/expenses";
 import { getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { produce } from "immer";
 import React from "react";
 import { View } from "react-native";
-import { ChipList } from "../chip-list";
+import { ChipList } from "@/components/chip-list";
 
 const ReceiptSplitInput = (props: { value: ReceiptSplit; onChange: (value: ReceiptSplit) => void }) => {
   const { value, onChange } = props;

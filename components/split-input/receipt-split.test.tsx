@@ -2,7 +2,7 @@ import * as React from "react";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { ReceiptSplitInput, createReceiptSplit } from "./receipt-split";
 import { Money } from "@/lib/money";
-import { type Receipt } from "@/lib/expenses";
+import type { Receipt } from "@/lib/expenses";
 
 describe("ReceiptSplit", () => {
   const mockReceipt: Receipt = {

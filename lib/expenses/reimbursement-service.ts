@@ -1,8 +1,8 @@
 import { DisplayableError } from "@/lib/displayable-error";
 import { i18n } from "@/lib/i18n";
 import { ExpensesRepository } from "@/lib/expenses/repository";
-import { Money } from "@/lib/money";
-import { System } from "@/lib/system";
+import type { Money } from "@/lib/money";
+import type { System } from "@/lib/system";
 import { generateId } from "@/lib/utils";
 import type { AmountSplit, Expense } from "./types";
 

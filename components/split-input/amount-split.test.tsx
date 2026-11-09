@@ -1,5 +1,5 @@
 import { AmountSplitInput, createAmountSplit } from "@/components/split-input/amount-split";
-import { type AmountSplit } from "@/lib/expenses";
+import type { AmountSplit } from "@/lib/expenses";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { Money } from "@/lib/money";
 import * as React from "react";

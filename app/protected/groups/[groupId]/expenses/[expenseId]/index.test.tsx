@@ -4,7 +4,8 @@ import { system } from "@/test/system-setup";
 import { buildGroup, createExpense, createGroup } from "@/test/factories";
 import { pressHeaderMenuItem } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
-import { Alert, type AlertButton, Text } from "react-native";
+import { Alert, Text } from "react-native";
+import type { AlertButton } from "react-native";
 
 const group = buildGroup({ name: "Trip", members: ["Alice", "Bob"] });
 

@@ -1,5 +1,6 @@
 import { Colors } from "@/lib/constants";
-import { Pressable, StyleProp, View, ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
+import { Pressable, View } from "react-native";
 import { Text } from "./text";
 
 type ChipProps = {

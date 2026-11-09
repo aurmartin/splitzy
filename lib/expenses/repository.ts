@@ -1,6 +1,8 @@
-import { expensesTable, type ExpenseRecord } from "@/lib/db/schema";
-import { System } from "@/lib/system";
-import { Money, type Currency } from "@/lib/money";
+import { expensesTable } from "@/lib/db/schema";
+import type { ExpenseRecord } from "@/lib/db/schema";
+import type { System } from "@/lib/system";
+import { Money } from "@/lib/money";
+import type { Currency } from "@/lib/money";
 import { desc, eq } from "drizzle-orm";
 
 import type { Expense, Receipt } from "./types";

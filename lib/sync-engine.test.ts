@@ -1,11 +1,12 @@
-import { ExpenseRecord, GroupRecord, tables } from "@/lib/db/schema";
+import type { ExpenseRecord, GroupRecord } from "@/lib/db/schema";
+import { tables } from "@/lib/db/schema";
 import { system } from "@/test/system-setup";
 import { buildExpenseRecord, buildGroup, buildGroupRecord } from "@/test/factories";
 import { waitFor } from "@/test/test-utils";
 import { generateId } from "@/lib/utils";
 import { expect } from "@jest/globals";
-import { type RealtimePostgresChangesPayload } from "@/lib/supabase-connector";
-import { type Row } from "@/lib/operation";
+import type { RealtimePostgresChangesPayload } from "@/lib/supabase-connector";
+import type { Row } from "@/lib/operation";
 
 const group = buildGroup();
 

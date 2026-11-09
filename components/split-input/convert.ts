@@ -1,4 +1,4 @@
-import { type AmountSplit, type PercentageSplit, type ReceiptSplit, type Split } from "@/lib/expenses";
+import type { AmountSplit, PercentageSplit, ReceiptSplit, Split } from "@/lib/expenses";
 import { Money } from "@/lib/money";
 
 const splitRatios = (split: Split): { [member: string]: number } => {

@@ -1,9 +1,10 @@
-import { type RunResult } from "better-sqlite3";
-import { type ExtractTablesWithRelations } from "drizzle-orm";
-import { type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import { type ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
-import { SQLiteColumnBuilderBase, SQLiteTransaction, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { type SQLiteRunResult } from "expo-sqlite";
+import type { RunResult } from "better-sqlite3";
+import type { ExtractTablesWithRelations } from "drizzle-orm";
+import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+import type { SQLiteColumnBuilderBase, SQLiteTransaction } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { SQLiteRunResult } from "expo-sqlite";
 
 export const schemaMigrationsTable = sqliteTable("schema_migrations", {
   version: integer().primaryKey(),

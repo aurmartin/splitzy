@@ -1,6 +1,6 @@
 import { createReceiptSplit } from "@/components/split-input/receipt-split";
 import { expensesTable } from "@/lib/db/schema";
-import { System } from "@/lib/system";
+import type { System } from "@/lib/system";
 import { system } from "@/test/system-setup";
 import { buildExpense, buildGroup, buildReceipt } from "@/test/factories";
 import { eq } from "drizzle-orm";

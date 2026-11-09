@@ -1,7 +1,8 @@
 import { syncQueue, tables } from "@/lib/db/schema";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import { encodeGroup, getGroupRow } from "@/lib/groups";
-import { admin, createTestUser, type TestUser } from "@/test/integration/supabase";
+import { admin, createTestUser } from "@/test/integration/supabase";
+import type { TestUser } from "@/test/integration/supabase";
 import { createTestExpenses, createTestGroup, renameGroup, signIn, waitUntil } from "@/test/integration/utils";
 import { System } from "@/lib/system";
 import { buildExpense, buildGroup } from "@/test/factories";

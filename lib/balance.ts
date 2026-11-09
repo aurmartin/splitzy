@@ -1,6 +1,7 @@
 import { Money } from "@/lib/money";
-import { type Expense, ExpenseService, useExpenses } from "@/lib/expenses";
-import { type Group } from "@/lib/groups";
+import { ExpenseService, useExpenses } from "@/lib/expenses";
+import type { Expense } from "@/lib/expenses";
+import type { Group } from "@/lib/groups";
 
 export type Balance = Record<string, Money>;
 

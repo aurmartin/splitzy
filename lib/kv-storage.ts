@@ -1,4 +1,5 @@
-import { createMMKV, type MMKV } from "react-native-mmkv";
+import { createMMKV } from "react-native-mmkv";
+import type { MMKV } from "react-native-mmkv";
 
 export class KVStorage {
   private storage: MMKV;

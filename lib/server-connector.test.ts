@@ -1,6 +1,7 @@
 import { createReceiptSplit } from "@/components/split-input/receipt-split";
 import { computeBalance } from "@/lib/balance";
-import { Money, type Currency } from "@/lib/money";
+import { Money } from "@/lib/money";
+import type { Currency } from "@/lib/money";
 import { buildExpense, buildGroup } from "@/test/factories";
 import { system } from "@/test/system-setup";
 

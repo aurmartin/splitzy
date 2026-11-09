@@ -1,5 +1,6 @@
 import { getPrecision } from "@/lib/currency-codes";
-import { Money, type Currency } from "@/lib/money";
+import { Money } from "@/lib/money";
+import type { Currency } from "@/lib/money";
 import { getDeviceLocale } from "@/lib/locale";
 
 const DEFAULT_CURRENCY: Currency = "EUR";

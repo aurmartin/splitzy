@@ -1,21 +1,24 @@
-import Button from "@/components/button";
+import { Button } from "@/components/button";
 import { MoneyInput } from "@/components/money-input";
 import { SplitInput, changeTotal, changeType, createReceiptSplit, createSplit } from "@/components/split-input";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import type { Expense, Receipt, Split } from "@/lib/expenses";
-import { Group, useMe } from "@/lib/groups";
+import type { Group } from "@/lib/groups";
+import { useMe } from "@/lib/groups";
 import { Money } from "@/lib/money";
 import * as ImagePicker from "expo-image-picker";
 import { Stack } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, View, type TextInputInstance } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { ChipList } from "./chip-list";
 import { useSnackBar } from "./snack-bar";
-import Label from "./label";
-import { HeaderActions, type HeaderAction } from "./header-actions";
+import { Label } from "./label";
+import { HeaderActions } from "./header-actions";
+import type { HeaderAction } from "./header-actions";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 
 const ReceiptLoader = () => {

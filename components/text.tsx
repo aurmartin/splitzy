@@ -1,4 +1,5 @@
-import { Text as BaseText, StyleSheet, type TextProps as BaseTextProps } from "react-native";
+import { Text as BaseText, StyleSheet } from "react-native";
+import type { TextProps as BaseTextProps } from "react-native";
 
 export type TextProps = BaseTextProps & {
   lightColor?: string;

@@ -1,4 +1,4 @@
-import { System } from "@/lib/system";
+import type { System } from "@/lib/system";
 import React from "react";
 
 const SystemContext = React.createContext<System | null>(null);

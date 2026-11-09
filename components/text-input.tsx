@@ -1,11 +1,5 @@
-import {
-  TextInput as RNTextInput,
-  View,
-  type TextInputInstance,
-  type TextInputProps as RNTextInputProps,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { TextInput as RNTextInput, View } from "react-native";
+import type { TextInputInstance, TextInputProps as RNTextInputProps, StyleProp, ViewStyle } from "react-native";
 import { Text } from "./text";
 import React from "react";
 

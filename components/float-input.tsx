@@ -1,6 +1,7 @@
 import { getDecimalSeparator } from "@/lib/locale";
 import React from "react";
-import { TextInput, type TextInputProps } from "./text-input";
+import { TextInput } from "./text-input";
+import type { TextInputProps } from "./text-input";
 
 type FloatInputProps = {
   value: number;

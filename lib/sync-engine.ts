@@ -1,5 +1,6 @@
-import { SyncableTable, syncQueue, tables, type Database, type SyncQueueRecord } from "@/lib/db/schema";
-import { RemoteOperation, type Row, type SyncOperation } from "@/lib/operation";
+import { syncQueue, tables } from "@/lib/db/schema";
+import type { Database, SyncQueueRecord, SyncableTable } from "@/lib/db/schema";
+import type { RemoteOperation, Row, SyncOperation } from "@/lib/operation";
 import type { SupabaseConnector } from "@/lib/supabase-connector";
 import { asyncTime, createLogger, generateId } from "@/lib/utils";
 import NetInfo from "@react-native-community/netinfo";

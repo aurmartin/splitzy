@@ -1,13 +1,13 @@
 import { convertSplit } from "@/components/split-input";
 import { getEffectiveAmounts } from "@/components/split-input/amount-split";
 import { ExpensesRepository } from "@/lib/expenses/repository";
-import { System } from "@/lib/system";
+import type { System } from "@/lib/system";
 import { generateId } from "@/lib/utils";
 import { ValidationError } from "@/lib/validation-error";
 import { Money } from "@/lib/money";
-import { Expense, ExpenseCreateParams, ExpenseUpdateParams, Split } from "./types";
-import { DisplayableError } from "../displayable-error";
-import { i18n } from "../i18n";
+import type { Expense, ExpenseCreateParams, ExpenseUpdateParams, Split } from "./types";
+import { DisplayableError } from "@/lib/displayable-error";
+import { i18n } from "@/lib/i18n";
 
 const insertExpense = async (system: System, params: ExpenseCreateParams) => {
   const validParams = validateCreateExpenseParams(params);

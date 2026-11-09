@@ -1,9 +1,9 @@
 import { FloatInput } from "@/components/float-input";
 import { Text } from "@/components/text";
-import { type PercentageSplit } from "@/lib/expenses";
-import { type Money } from "@/lib/money";
+import type { PercentageSplit } from "@/lib/expenses";
+import type { Money } from "@/lib/money";
 import React from "react";
-import { ListGroup } from "../list-group";
+import { ListGroup } from "@/components/list-group";
 
 const PercentageSplitInput = (props: { value: PercentageSplit; onChange: (value: PercentageSplit) => void }) => {
   const { value, onChange } = props;

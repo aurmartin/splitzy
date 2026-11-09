@@ -1,7 +1,8 @@
 import { expensesTable, groupsTable } from "@/lib/db/schema";
 import type { AmountSplit, EqualSplit, Expense, PercentageSplit, Receipt } from "@/lib/expenses";
 import { encodeExpense } from "@/lib/expenses/repository";
-import { encodeGroup, setMe, type Group } from "@/lib/groups";
+import { encodeGroup, setMe } from "@/lib/groups";
+import type { Group } from "@/lib/groups";
 import { Money } from "@/lib/money";
 import type { System } from "@/lib/system";
 import { generateId } from "@/lib/utils";
