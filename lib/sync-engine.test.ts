@@ -62,6 +62,16 @@ describe("init", () => {
     expect(afterGroups[0].updatedAt).toBe(remoteGroup.updatedAt);
     expect(afterGroups[0].deletedAt).toBe(remoteGroup.deletedAt);
   });
+
+  it("should start realtime even when the initial sync fails", async () => {
+    const networkError = new Error("Network request failed");
+    (system.supabaseConnector.selectAll as jest.Mock).mockRejectedValueOnce(networkError);
+    (system.supabaseConnector.startRealtime as jest.Mock).mockClear();
+
+    await expect(system.syncEngine.init()).rejects.toThrow(networkError);
+
+    expect(system.supabaseConnector.startRealtime).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("syncTableFromRemote", () => {

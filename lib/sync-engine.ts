@@ -57,9 +57,12 @@ class SyncEngine {
       this.processQueueInterval = setInterval(() => this.processLocalOperationsInBackground(), 5000);
     }
 
-    await this.syncAllTablesFromRemote();
-
-    this.supabaseConnector.startRealtime();
+    try {
+      await this.syncAllTablesFromRemote();
+    } finally {
+      // Realtime reconnects on its own once back online, so start it even if the initial sync failed.
+      this.supabaseConnector.startRealtime();
+    }
 
     logger.info("Sync engine initialized");
   }
