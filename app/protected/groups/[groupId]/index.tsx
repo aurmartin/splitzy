@@ -20,10 +20,10 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { SectionList, Share, View } from "react-native";
 
-interface ExpenseSection {
+type ExpenseSection = {
   title: string;
   data: Expense[];
-}
+};
 
 const getSectionTitle = (date: Date, t: TFunction): string => {
   const today = new Date();

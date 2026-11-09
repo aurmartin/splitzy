@@ -1,18 +1,18 @@
 import React, { ReactElement } from "react";
 import { DimensionValue, View, ViewStyle } from "react-native";
 
-interface ListGroupChildProps {
+type ListGroupChildProps = {
   style?: ViewStyle;
   [key: string]: any;
-}
+};
 
-interface ListGroupProps {
+type ListGroupProps = {
   children: ReactElement<ListGroupChildProps>[];
   gap?: number;
   style?: ViewStyle;
   itemBorderRadius?: number;
   itemHeight?: DimensionValue;
-}
+};
 
 function ListGroup(props: ListGroupProps) {
   const { children, gap = 1, style, itemBorderRadius = 8, itemHeight = 55 } = props;

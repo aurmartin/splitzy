@@ -1,11 +1,11 @@
 import { Pressable } from "@/components/pressable";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
-interface CardProps {
+type CardProps = {
   children: React.ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
-}
+};
 
 export default function Card(props: CardProps) {
   if (props.onPress) {

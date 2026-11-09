@@ -1,10 +1,10 @@
 import { StyleProp, StyleSheet, TextStyle } from "react-native";
 import { Text } from "@/components/text";
 
-interface LabelProps {
+type LabelProps = {
   children: React.ReactNode;
   style?: StyleProp<TextStyle>;
-}
+};
 
 export default function Label(props: LabelProps) {
   return (

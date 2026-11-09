@@ -5,11 +5,11 @@ import { desc, eq } from "drizzle-orm";
 
 import type { Expense, Receipt, Split } from "./types";
 
-interface MoneyRecord {
+type MoneyRecord = {
   amount: number;
   currency: Currency;
   precision: number;
-}
+};
 
 function getExpense(system: System, id: string): Expense | null {
   const rows = system.db.select().from(expensesTable).where(eq(expensesTable.id, id)).limit(1).all();

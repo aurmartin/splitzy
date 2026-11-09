@@ -6,9 +6,9 @@ import {
   type StyleProp,
 } from "react-native";
 
-interface PressableProps extends RNPressableProps {
+type PressableProps = {
   style?: StyleProp<ViewStyle>;
-}
+} & RNPressableProps;
 
 function Pressable(props: PressableProps) {
   const { style: styleProps, android_ripple: androidRippleProps, ...rest } = props;

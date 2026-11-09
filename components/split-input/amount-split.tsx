@@ -7,11 +7,11 @@ import React from "react";
 import { Pressable } from "react-native";
 import { ListGroup } from "../list-group";
 
-interface AmountSplitInputProps {
+type AmountSplitInputProps = {
   value: AmountSplit;
   onChange?: (value: AmountSplit) => void;
   testID?: string;
-}
+};
 
 const AmountSplitInput = (props: AmountSplitInputProps) => {
   const { value, onChange } = props;

@@ -4,10 +4,10 @@ import { FloatInput, type FloatInputProps } from "./float-input";
 import { getMinorUnitAmount } from "@/lib/currency";
 import { getPrecision } from "@/lib/currency-codes";
 
-interface MoneyInputProps extends Omit<FloatInputProps, "value" | "onChange"> {
+type MoneyInputProps = {
   value: Money;
   onChange: (value: Money) => void;
-}
+} & Omit<FloatInputProps, "value" | "onChange">;
 
 const MoneyInput = (props: MoneyInputProps) => {
   const { value, onChange: onChangeProp, ...rest } = props;

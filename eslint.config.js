@@ -15,6 +15,12 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+    },
+  },
+  {
     ignores: [
       "**/node_modules",
       ".claude/**/*",

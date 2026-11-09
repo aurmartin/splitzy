@@ -2,12 +2,12 @@ import { getDecimalSeparator } from "@/lib/locale";
 import React from "react";
 import { TextInput, type TextInputProps } from "./text-input";
 
-interface FloatInputProps extends Omit<TextInputProps, "onChange" | "value"> {
+type FloatInputProps = {
   value: number;
   onChange: (value: number) => void;
   // Digits allowed after the decimal point; any number when omitted.
   decimals?: number;
-}
+} & Omit<TextInputProps, "onChange" | "value">;
 
 // Both separators are accepted whatever the locale: the iOS keypad only offers
 // the region's one, and some Android keyboards only offer ".".

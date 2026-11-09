@@ -7,13 +7,13 @@ import { retry } from "@/lib/utils";
 import * as Sentry from "@sentry/react-native";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 
-interface Migration {
+type Migration = {
   // Migrations must be synchronous: the drizzle SQLite drivers used here
   // (expo-sqlite, better-sqlite3) only support synchronous transactions.
   up: (db: Database) => void;
   version: number;
   name: string;
-}
+};
 
 const getMigrations = (): Migration[] => [
   {

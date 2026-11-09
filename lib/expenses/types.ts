@@ -1,33 +1,33 @@
 import type { Money } from "@/lib/money";
 
-interface BaseSplit {
+type BaseSplit = {
   type: "percentage" | "amount" | "equal" | "receipt";
   total: Money;
   members: string[];
-}
+};
 
-interface PercentageSplit extends BaseSplit {
+type PercentageSplit = {
   type: "percentage";
   ratios: { [member: string]: number };
-}
+} & BaseSplit;
 
-interface EqualSplit extends BaseSplit {
+type EqualSplit = {
   type: "equal";
-}
+} & BaseSplit;
 
-interface AmountSplit extends BaseSplit {
+type AmountSplit = {
   type: "amount";
   amounts: { [member: string]: Money };
-}
+} & BaseSplit;
 
-interface ReceiptSplit extends BaseSplit {
+type ReceiptSplit = {
   type: "receipt";
   receipt: Receipt;
-}
+} & BaseSplit;
 
 type Split = PercentageSplit | EqualSplit | AmountSplit | ReceiptSplit;
 
-interface Receipt {
+type Receipt = {
   date: Date;
   total: Money;
   title: string;
@@ -38,11 +38,11 @@ interface Receipt {
     price: Money;
     paid_for: string[];
   }[];
-}
+};
 
 type ExpenseKind = "expense" | "reimbursement";
 
-interface Expense {
+type Expense = {
   id: string;
   groupId: string;
   kind: ExpenseKind;
@@ -55,22 +55,22 @@ interface Expense {
   deletedAt: Date | undefined;
 
   receipt: Receipt | null;
-}
+};
 
-interface ExpenseCreateParams {
+type ExpenseCreateParams = {
   groupId: Expense["groupId"];
   title: Expense["title"];
   payerName: Expense["payerName"];
   splitExpense: Expense["splitExpense"];
   receipt: Expense["receipt"];
-}
+};
 
-interface ExpenseUpdateParams {
+type ExpenseUpdateParams = {
   title: Expense["title"];
   payerName: Expense["payerName"];
   splitExpense: Expense["splitExpense"];
   receipt: Expense["receipt"];
-}
+};
 
 export type {
   Expense,
