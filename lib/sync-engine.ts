@@ -33,7 +33,7 @@ class SyncEngine {
   private supabaseConnector: SupabaseConnector;
   private db: Database;
   private processQueueInterval?: number;
-  private isProcessingLocalOperations = false;
+  private localOperationsRun?: Promise<void>;
   private tableListeners: Record<string, TableListener[]> = {};
 
   constructor(supabaseConnector: SupabaseConnector, db: Database) {
@@ -293,17 +293,27 @@ class SyncEngine {
   }
 
   private processLocalOperationsInBackground() {
-    this.processLocalOperations().catch(() => {});
-  }
-
-  async processLocalOperations() {
-    if (this.isProcessingLocalOperations) {
+    if (this.localOperationsRun) {
       logger.info("Queue is already being processed, skipping");
       return;
     }
 
-    this.isProcessingLocalOperations = true;
+    this.processLocalOperations().catch(() => {});
+  }
 
+  async processLocalOperations() {
+    while (this.localOperationsRun) {
+      await this.localOperationsRun.catch(() => {});
+    }
+
+    this.localOperationsRun = this.runLocalOperations().finally(() => {
+      this.localOperationsRun = undefined;
+    });
+
+    await this.localOperationsRun;
+  }
+
+  private async runLocalOperations() {
     try {
       const networkState = await NetInfo.fetch();
       if (!networkState.isInternetReachable) {
@@ -316,8 +326,6 @@ class SyncEngine {
       Sentry.captureException(error, { level: "error" });
       logger.error("Error processing queue", error);
       throw error;
-    } finally {
-      this.isProcessingLocalOperations = false;
     }
   }
 
@@ -406,6 +414,10 @@ class SyncEngine {
       Sentry.captureException(error, { level: "error" });
       logger.error("Error rolling back operation", operation, error);
     }
+  }
+
+  hasLocalOperations() {
+    return this.getNextLocalOperation() !== null;
   }
 
   private getNextLocalOperation(): SyncOperation | null {

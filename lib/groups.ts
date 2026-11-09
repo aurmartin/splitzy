@@ -285,6 +285,10 @@ export const leaveGroup = async (system: System, groupId: string) => {
   // Push pending changes first: once out of the group, Supabase refuses them.
   await system.syncEngine.processLocalOperations();
 
+  if (system.syncEngine.hasLocalOperations()) {
+    throw new Error("Pending changes could not be sent");
+  }
+
   const { error } = await system.supabaseConnector.leaveGroup(groupId);
 
   if (error) {

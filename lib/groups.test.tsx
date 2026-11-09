@@ -5,6 +5,8 @@ import { system } from "@/test/system-setup";
 import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { render, screen } from "@/test/test-utils";
 import { eq } from "drizzle-orm";
+import NetInfo from "@react-native-community/netinfo";
+import type { NetInfoState } from "@react-native-community/netinfo";
 import { Text } from "react-native";
 
 const group = buildGroup({ name: "Trip", members: ["Alice", "Bob"] });
@@ -108,6 +110,24 @@ describe("leaveGroup", () => {
     expect(getGroupRow(system, groupId)).toBeUndefined();
     expect(system.db.select().from(tables.expenses).all()).toEqual([]);
     expect(getMe(system, groupId)).toBeNull();
+  });
+
+  it("keeps the group and its queued changes when they can't be sent", async () => {
+    const fetchNetInfo = jest.mocked(NetInfo.fetch);
+    const defaultFetchNetInfo = fetchNetInfo.getMockImplementation();
+    fetchNetInfo.mockResolvedValue({ isInternetReachable: null } as NetInfoState);
+
+    try {
+      await updateGroup(system, groupId, { name: "Road trip", members: ["Alice", "Bob"] });
+
+      await expect(leaveGroup(system, groupId)).rejects.toThrow("Pending changes could not be sent");
+    } finally {
+      fetchNetInfo.mockImplementation(defaultFetchNetInfo);
+    }
+
+    expect(system.supabaseConnector.leaveGroup).not.toHaveBeenCalled();
+    expect(queuedOperations()).toHaveLength(1);
+    expect(getMe(system, groupId)).toBe("Alice");
   });
 
   it("keeps the group when Supabase refuses", async () => {

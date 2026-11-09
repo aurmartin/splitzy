@@ -253,6 +253,30 @@ describe("processLocalOperations", () => {
     expect(system.supabaseConnector.insert).toHaveBeenCalledWith("groups", initialGroup);
     expect(system.supabaseConnector.update).toHaveBeenCalledWith("groups", initialGroup.id, updatedGroup);
   });
+
+  it("waits for the run in progress before returning", async () => {
+    const firstGroup = buildGroupRecord();
+    await system.db.insert(tables.syncQueue).values(buildOperationRecordFromEntity("insert", "groups", firstGroup));
+
+    let resolveFirstInsert!: (value: { error: null }) => void;
+    (system.supabaseConnector.insert as jest.Mock).mockImplementationOnce(
+      () => new Promise((resolve) => (resolveFirstInsert = resolve)),
+    );
+
+    const firstRun = system.syncEngine.processLocalOperations();
+    await waitFor(() => expect(system.supabaseConnector.insert).toHaveBeenCalledTimes(1));
+
+    const secondGroup = buildGroupRecord();
+    await system.db.insert(tables.syncQueue).values(buildOperationRecordFromEntity("update", "groups", secondGroup));
+
+    const secondRun = system.syncEngine.processLocalOperations();
+    resolveFirstInsert({ error: null });
+    await secondRun;
+
+    expect(system.supabaseConnector.update).toHaveBeenCalledWith("groups", secondGroup.id, secondGroup);
+    expect(system.db.select().from(tables.syncQueue).all()).toEqual([]);
+    await firstRun;
+  });
 });
 
 describe("realtime updates", () => {
