@@ -1,4 +1,4 @@
-import type { Currency, Money } from "@/lib/money";
+import type { Money } from "@/lib/money";
 
 interface BaseSplit {
   type: "percentage" | "amount" | "equal" | "receipt";

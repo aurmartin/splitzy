@@ -112,7 +112,7 @@ function getGroups(system: System): Group[] {
     .map(decodeGroup);
 }
 
-const _useGroups = (): Group[] => {
+const useGroupsUntimed = (): Group[] => {
   const system = useSystem();
 
   const initialGroups = useMemo(() => getGroups(system), [system]);
@@ -126,7 +126,7 @@ const _useGroups = (): Group[] => {
   return groups;
 };
 
-export const useGroups = () => time("useGroups", _useGroups);
+export const useGroups = () => time("useGroups", useGroupsUntimed);
 
 export const useGroup = (groupId: string): Group | undefined => {
   const system = useSystem();
@@ -134,8 +134,6 @@ export const useGroup = (groupId: string): Group | undefined => {
   const [group, setGroup] = useState(initialGroup);
 
   useEffect(() => {
-    setGroup(getGroupRow(system, groupId));
-
     return system.syncEngine.watchTable(groupsTable, () => setGroup(getGroupRow(system, groupId)));
   }, [system, groupId]);
 

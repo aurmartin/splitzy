@@ -1,8 +1,11 @@
 // @ts-ignore
 import mockRNCNetInfo from "@react-native-community/netinfo/jest/netinfo-mock";
+import { randomUUID as mockRandomUUID } from "crypto";
+import { ClientEnv as mockClientEnv } from "@/env";
+import { i18n } from "@/lib/i18n";
 
 jest.mock("expo-crypto", () => ({
-  randomUUID: require("crypto").randomUUID,
+  randomUUID: mockRandomUUID,
 }));
 
 jest.mock("expo-font", () => {
@@ -32,7 +35,7 @@ jest.mock("expo-image-picker", () => ({
 }));
 
 jest.mock("@/lib/env", () => {
-  return { Env: require("@/env").ClientEnv };
+  return { Env: mockClientEnv };
 });
 
 jest.mock("@/lib/supabase-connector");
@@ -40,4 +43,4 @@ jest.mock("@/lib/server-connector");
 
 // Components only get translations once the i18next instance is initialized,
 // which the root layout does in the app.
-require("@/lib/i18n").i18n.changeLanguage("en");
+i18n.changeLanguage("en");

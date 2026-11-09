@@ -1,4 +1,4 @@
-/* eslint-env node */
+/* global __dirname */
 /*
  * Env file to load and validate env variables
  * Be cautious; this file should not be imported into your source folder.

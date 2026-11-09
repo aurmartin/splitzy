@@ -7,6 +7,23 @@ module.exports = defineConfig([
   expoConfig,
   eslintPluginPrettierRecommended,
   {
-    ignores: ["**/node_modules", "**/.expo", "dist/**/*", "android/**/*", "ios/**/*", "server/**/*", "coverage/**/*"],
+    rules: {
+      // `tsc` already rejects real redeclarations, and this rule flags a type and a value sharing a name (e.g. `Money`).
+      "@typescript-eslint/no-redeclare": "off",
+      // Flags calls on i18next's default export, which is its instance.
+      "import/no-named-as-default-member": "off",
+    },
+  },
+  {
+    ignores: [
+      "**/node_modules",
+      ".claude/**/*",
+      "**/.expo",
+      "dist/**/*",
+      "android/**/*",
+      "ios/**/*",
+      "server/**/*",
+      "coverage/**/*",
+    ],
   },
 ]);

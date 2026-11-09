@@ -47,9 +47,4 @@ const clearDatabase = (db: Database) => {
 };
 
 export * from "@testing-library/react-native";
-export {
-  clearDatabase,
-  createDatabase,
-  customRender as render,
-  customRenderRouter as renderRouter,
-};
+export { clearDatabase, createDatabase, customRender as render, customRenderRouter as renderRouter };
