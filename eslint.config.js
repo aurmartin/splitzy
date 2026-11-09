@@ -13,6 +13,8 @@ module.exports = defineConfig([
       "@typescript-eslint/no-redeclare": "off",
       // Flags calls on i18next's default export, which is its instance.
       "import/no-named-as-default-member": "off",
+      // The preset spreads react-hooks' `recommended`; this is the only rule `recommended-latest` adds.
+      "react-hooks/void-use-memo": "error",
     },
   },
   {
