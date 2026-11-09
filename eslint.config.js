@@ -1,3 +1,4 @@
+/* global __dirname */
 const { defineConfig } = require("eslint/config");
 
 const expoConfig = require("eslint-config-expo/flat");
@@ -16,7 +17,14 @@ module.exports = defineConfig([
   },
   {
     files: ["**/*.ts", "**/*.tsx"],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: __dirname },
+    },
     rules: {
+      "@typescript-eslint/no-floating-promises": "error",
+      // Async JSX event handlers (`onPress`, `onSubmit`…) are idiomatic in React and catch their own errors.
+      "@typescript-eslint/no-misused-promises": ["error", { checksVoidReturn: { attributes: false } }],
+      "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],

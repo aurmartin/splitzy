@@ -97,11 +97,11 @@ function DevUi() {
     if (!isGroup) {
       return;
     }
-    generateExpenses(system, groupId!);
+    void generateExpenses(system, groupId!);
   };
 
   const onGenerateGroup = () => {
-    addGroup({
+    void addGroup({
       name: "Test Group",
       members: ["Alice", "Bob", "Charlie"],
       currency: "EUR",

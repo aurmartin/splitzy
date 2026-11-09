@@ -33,7 +33,7 @@ describe("HeaderActions", () => {
     expect(getHeaderItemLabels()).toEqual(["Save", "More actions"]);
 
     await act(async () => {
-      fireEvent.press(screen.getByText("Start loading"));
+      await fireEvent.press(screen.getByText("Start loading"));
     });
 
     expect(getHeaderItemLabels()).toEqual([]);

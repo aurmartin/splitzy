@@ -43,4 +43,4 @@ jest.mock("@/lib/server-connector");
 
 // Components only get translations once the i18next instance is initialized,
 // which the root layout does in the app.
-i18n.changeLanguage("en");
+void i18n.changeLanguage("en");

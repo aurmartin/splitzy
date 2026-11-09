@@ -4,6 +4,7 @@ import Edit from "@expo/material-symbols/edit.xml";
 import MoreVert from "@expo/material-symbols/more_vert.xml";
 import Settings from "@expo/material-symbols/settings.xml";
 import Share from "@expo/material-symbols/share.xml";
+import * as Sentry from "@sentry/react-native";
 import { Color, Stack } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -29,7 +30,7 @@ type HeaderMenuItem = {
   label: string;
   icon?: HeaderIcon;
   destructive?: boolean;
-  onPress: () => void;
+  onPress: () => void | Promise<void>;
 };
 
 type HeaderAction =
@@ -37,9 +38,16 @@ type HeaderAction =
       label: string;
       icon: HeaderIcon;
       destructive?: boolean;
-      onPress: () => void;
+      onPress: () => void | Promise<void>;
     }
   | { menu: HeaderMenuItem[] };
+
+const handlePress = (onPress: () => void | Promise<void>) => () => {
+  Promise.resolve(onPress()).catch((error) => {
+    Sentry.captureException(error);
+    console.error("Header action error", error);
+  });
+};
 
 // Stack.Toolbar only reads its direct Stack.Toolbar.* children, so actions are passed as data.
 const HeaderActions = ({ actions }: { actions: HeaderAction[] }) => {
@@ -55,7 +63,7 @@ const HeaderActions = ({ actions }: { actions: HeaderAction[] }) => {
                 key={item.label}
                 icon={item.icon ? getIcon(item.icon) : undefined}
                 destructive={item.destructive}
-                onPress={item.onPress}
+                onPress={handlePress(item.onPress)}
               >
                 {item.label}
               </Stack.Toolbar.MenuAction>
@@ -67,7 +75,7 @@ const HeaderActions = ({ actions }: { actions: HeaderAction[] }) => {
             icon={getIcon(action.icon)}
             accessibilityLabel={action.label}
             tintColor={action.destructive ? getDestructiveColor() : undefined}
-            onPress={action.onPress}
+            onPress={handlePress(action.onPress)}
           />
         ),
       )}

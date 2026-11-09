@@ -42,10 +42,10 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   React.useEffect(() => {
-    system.init();
+    system.init().catch((error) => Sentry.captureException(error));
 
     return () => {
-      system.dispose();
+      system.dispose().catch((error) => Sentry.captureException(error));
     };
   }, []);
 

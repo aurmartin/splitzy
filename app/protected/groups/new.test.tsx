@@ -39,7 +39,7 @@ describe("NewGroupScreen", () => {
     const user = userEvent.setup();
     await renderNewGroup();
 
-    fireEvent(screen.getByTestId("currency-picker"), "valueChange", "JPY");
+    await fireEvent(screen.getByTestId("currency-picker"), "valueChange", "JPY");
     await fillAndSave(user);
 
     expect(

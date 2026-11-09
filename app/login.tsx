@@ -40,11 +40,14 @@ export default function LoginScreen() {
   });
 
   React.useEffect(() => {
-    system.supabaseConnector.getSession().then(({ data }) => {
-      if (data.session) {
-        router.replace("/protected");
-      }
-    });
+    system.supabaseConnector
+      .getSession()
+      .then(({ data }) => {
+        if (data.session) {
+          router.replace("/protected");
+        }
+      })
+      .catch((error) => console.error("Error in getSession", error));
   }, [router, system.supabaseConnector]);
 
   const signInWithEmail = React.useCallback(async () => {

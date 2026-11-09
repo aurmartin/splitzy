@@ -41,13 +41,11 @@ class SyncEngine {
     this.db = db;
 
     for (const table of ["groups", "expenses"] as const) {
-      this.supabaseConnector.addRealtimeEventListener(table, async (remoteOperation) => {
-        try {
-          await this.handleRemoteOperation(remoteOperation);
-        } catch (error) {
+      this.supabaseConnector.addRealtimeEventListener(table, (remoteOperation) => {
+        this.handleRemoteOperation(remoteOperation).catch((error) => {
           Sentry.captureException(error, { level: "error" });
           logger.error("Error handling remote operation", remoteOperation, error);
-        }
+        });
       });
     }
   }
@@ -56,9 +54,7 @@ class SyncEngine {
     logger.info("Initializing sync engine");
 
     if (!this.processQueueInterval) {
-      this.processQueueInterval = setInterval(async () => {
-        await this.processLocalOperations();
-      }, 5000);
+      this.processQueueInterval = setInterval(() => this.processLocalOperationsInBackground(), 5000);
     }
 
     await this.syncAllTablesFromRemote();
@@ -154,7 +150,7 @@ class SyncEngine {
       });
 
       this.notifyTableListeners(table);
-      this.processLocalOperations();
+      this.processLocalOperationsInBackground();
     } catch (error) {
       Sentry.captureException(error);
       logger.error("Error inserting row", id, error);
@@ -183,7 +179,7 @@ class SyncEngine {
       });
 
       this.notifyTableListeners(table);
-      this.processLocalOperations();
+      this.processLocalOperationsInBackground();
     } catch (error) {
       Sentry.captureException(error, { level: "error" });
       logger.error("Error updating row", id, error);
@@ -209,7 +205,7 @@ class SyncEngine {
       });
 
       this.notifyTableListeners(table);
-      this.processLocalOperations();
+      this.processLocalOperationsInBackground();
     } catch (error) {
       Sentry.captureException(error, { level: "error" });
       logger.error("Error deleting row", id, error);
@@ -296,21 +292,25 @@ class SyncEngine {
     return result;
   }
 
+  private processLocalOperationsInBackground() {
+    this.processLocalOperations().catch(() => {});
+  }
+
   async processLocalOperations() {
     if (this.isProcessingLocalOperations) {
       logger.info("Queue is already being processed, skipping");
       return;
     }
 
-    const networkState = await NetInfo.fetch();
-    if (!networkState.isInternetReachable) {
-      logger.info("Network is disconnected, skipping queue");
-      return;
-    }
-
     this.isProcessingLocalOperations = true;
 
     try {
+      const networkState = await NetInfo.fetch();
+      if (!networkState.isInternetReachable) {
+        logger.info("Network is disconnected, skipping queue");
+        return;
+      }
+
       await this.doProcessLocalOperations();
     } catch (error) {
       Sentry.captureException(error, { level: "error" });

@@ -247,7 +247,7 @@ const GroupScreen = React.memo(function GroupScreen() {
     Share.share({
       title: t("group.inviteTitle", { name: group.name }),
       message: t("group.inviteMessage", { name: group.name, link }),
-    });
+    }).catch((error) => console.error("Share error", error));
   }, [group, t]);
 
   if (!group || group.deletedAt) {

@@ -28,7 +28,7 @@ const pressHeaderButton = async (label: string) => {
     throw new Error(`No header button labelled "${label}" in ${JSON.stringify(getHeaderItemLabels())}`);
   }
   await act(async () => {
-    fireEvent(header, "pressHeaderBarButtonItem", { nativeEvent: { buttonId: item.buttonId } });
+    await fireEvent(header, "pressHeaderBarButtonItem", { nativeEvent: { buttonId: item.buttonId } });
   });
 };
 
@@ -39,7 +39,7 @@ const pressHeaderMenuItem = async (title: string) => {
     throw new Error(`No header menu item titled "${title}"`);
   }
   await act(async () => {
-    fireEvent(header, "pressHeaderBarButtonMenuItem", { nativeEvent: { menuId: menuItem.menuId } });
+    await fireEvent(header, "pressHeaderBarButtonMenuItem", { nativeEvent: { menuId: menuItem.menuId } });
   });
 };
 

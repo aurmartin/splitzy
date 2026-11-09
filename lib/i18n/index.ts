@@ -8,7 +8,7 @@ import { AppState } from "react-native";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, fr: { translation: fr } },
   lng: getSupportedLocale().languageCode,
   fallbackLng: DEFAULT_LOCALE.languageCode,
@@ -24,7 +24,7 @@ AppState.addEventListener("change", (state) => {
 
   const language = getSupportedLocale().languageCode;
   if (language !== i18n.language) {
-    i18n.changeLanguage(language);
+    void i18n.changeLanguage(language);
   }
 });
 
