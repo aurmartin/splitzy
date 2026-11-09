@@ -2,6 +2,7 @@ import GroupSettingsScreen from "@/app/protected/groups/[groupId]/settings";
 import { getGroupRow, getMe } from "@/lib/groups";
 import { system } from "@/lib/test-setup";
 import { buildGroup, createExpense, createGroup } from "@/lib/test-factories";
+import { pressHeaderButton } from "@/lib/test-header";
 import { renderRouter } from "@/lib/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Alert, type AlertButton, Text } from "react-native";
@@ -48,7 +49,7 @@ describe("GroupSettingsScreen", () => {
     await user.type(screen.getByLabelText("Group name"), "Road trip");
     await user.press(screen.getByText("Add a member"));
     await user.type(screen.getByLabelText("New member"), "Charlie");
-    await user.press(screen.getByLabelText("Save"));
+    await pressHeaderButton("Save");
 
     const group = getGroupRow(system, groupId)!;
     expect(group.name).toBe("Road trip");
@@ -61,7 +62,7 @@ describe("GroupSettingsScreen", () => {
 
     await user.press(screen.getByLabelText("Remove Bob"));
     expect(screen.queryByText("Bob")).toBeNull();
-    await user.press(screen.getByLabelText("Save"));
+    await pressHeaderButton("Save");
 
     expect(getGroupRow(system, groupId)!.members).toEqual(["Alice"]);
   });
@@ -88,7 +89,7 @@ describe("GroupSettingsScreen", () => {
 
     await user.press(screen.getByText("Add a member"));
     await user.type(screen.getByLabelText("New member"), "alice");
-    await user.press(screen.getByLabelText("Save"));
+    await pressHeaderButton("Save");
 
     expect(alert).toHaveBeenCalledWith("Invalid members", "alice is already in the group");
     expect(getGroupRow(system, groupId)!.members).toEqual(["Alice", "Bob"]);

@@ -2,7 +2,6 @@ import { ListGroup } from "@/components/list-group";
 import { Screen } from "@/components/screen";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
-import { TopBar } from "@/components/top-bar";
 import { Group, setMe, useGroup } from "@/lib/groups";
 import { router, useLocalSearchParams } from "expo-router";
 import React from "react";
@@ -52,7 +51,6 @@ function SetMeScreen() {
 
   return (
     <Screen>
-      <TopBar />
       <SetMeForm group={group} />
     </Screen>
   );

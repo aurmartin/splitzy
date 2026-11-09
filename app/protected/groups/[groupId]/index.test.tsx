@@ -3,6 +3,7 @@ import { tables } from "@/lib/db/schema";
 import { encodeGroup, removeMe, setMe } from "@/lib/groups";
 import { system } from "@/lib/test-setup";
 import { buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/lib/test-factories";
+import { getHeaderItemLabels, getHeaderTitle, pressHeaderButton } from "@/lib/test-header";
 import { renderRouter } from "@/lib/test-utils";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { eq } from "drizzle-orm";
@@ -37,7 +38,8 @@ describe("GroupScreen", () => {
       initialUrl: testGroupScreenUrl,
     });
     expect(screen.toJSON()).toMatchSnapshot();
-    screen.getByText(group.name);
+    expect(getHeaderTitle()).toBe(group.name);
+    expect(getHeaderItemLabels().sort()).toEqual(["Group settings", "Share"]);
   });
 
   it("should redirect to set-me if me is not set", async () => {
@@ -75,11 +77,10 @@ describe("GroupScreen", () => {
   });
 
   it("should navigate to the group settings", async () => {
-    const user = userEvent.setup();
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,
     });
-    await user.press(screen.getByLabelText("Group settings"));
+    await pressHeaderButton("Group settings");
     screen.getByText("Settings");
   });
 
@@ -94,15 +95,14 @@ describe("GroupScreen", () => {
       }),
     );
 
-    screen.getByText("renamed group");
+    expect(getHeaderTitle()).toBe("renamed group");
   });
 
   it("should share the group", async () => {
-    const user = userEvent.setup();
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,
     });
-    await user.press(screen.getByLabelText("Share"));
+    await pressHeaderButton("Share");
     expect(share).toHaveBeenCalledTimes(1);
   });
 

@@ -1,4 +1,5 @@
 import LoadingScreen from "@/components/loading-screen";
+import { allEdges } from "@/components/screen";
 import { useSystem } from "@/components/system-provider";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
@@ -89,5 +90,5 @@ export default function RedirectScreen() {
     }
   }, [url, createSessionFromUrl]);
 
-  return <LoadingScreen message={t("login.loading")} />;
+  return <LoadingScreen message={t("login.loading")} edges={allEdges} />;
 }

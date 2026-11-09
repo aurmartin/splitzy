@@ -1,5 +1,5 @@
 import DevUi from "@/components/dev-ui";
-import { Screen } from "@/components/screen";
+import { allEdges, Screen } from "@/components/screen";
 import { SnackBarProvider } from "@/components/snack-bar";
 import { SystemProvider } from "@/components/system-provider";
 import { Text } from "@/components/text";
@@ -68,7 +68,7 @@ export default function RootLayout() {
 
 const ErrorBoundary: FallbackRender = ({ resetError }) => {
   return (
-    <Screen>
+    <Screen edges={allEdges}>
       <View
         style={{
           flex: 1,

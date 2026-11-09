@@ -6,7 +6,7 @@ import { Text } from "react-native";
 
 const routerContext = {
   "/login": () => <LoginScreen />,
-  "/protected": () => <Text>Protected</Text>,
+  "/protected/index": () => <Text>Protected</Text>,
 };
 
 describe("LoginScreen", () => {

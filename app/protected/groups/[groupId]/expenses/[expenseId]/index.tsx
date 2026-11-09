@@ -5,8 +5,7 @@ import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
-import { TopBar } from "@/components/top-bar";
-import { TopBarAction, TopBarDeleteAction, TopBarMenuAction } from "@/components/top-bar-action";
+import { HeaderActions } from "@/components/header-actions";
 import { useDeleteExpense } from "@/components/use-delete-expense";
 import {
   ExpenseService,
@@ -54,7 +53,16 @@ function ShowReimbursementScreen({ reimbursement }: { reimbursement: Reimburseme
 
   return (
     <Screen>
-      <TopBar rightActions={<TopBarDeleteAction onPress={handleDelete} />} />
+      <HeaderActions
+        actions={[
+          {
+            label: t("common.delete"),
+            icon: "delete",
+            destructive: true,
+            onPress: handleDelete,
+          },
+        ]}
+      />
 
       <Text type="headlineMedium" style={{ marginBottom: 16 }}>
         {t("reimbursement.title", {
@@ -89,13 +97,11 @@ function ShowExpenseScreen({ groupId, expense }: ShowExpenseScreenProps) {
 
   return (
     <Screen>
-      <TopBar
-        rightActions={
-          <>
-            <TopBarAction iconName="pencil" label={t("expense.edit")} onPress={handleEdit} />
-            <TopBarMenuAction items={[{ label: t("common.delete"), destructive: true, onPress: handleDelete }]} />
-          </>
-        }
+      <HeaderActions
+        actions={[
+          { menu: [{ label: t("common.delete"), icon: "delete", destructive: true, onPress: handleDelete }] },
+          { label: t("expense.edit"), icon: "edit", onPress: handleEdit },
+        ]}
       />
 
       <Text type="headlineMedium" style={{ marginBottom: 16 }}>

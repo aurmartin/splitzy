@@ -1,4 +1,5 @@
-import { TopBarSaveAction } from "@/components/top-bar-action";
+import { SplitInput, createSplit } from "@/components/split-input";
+import { Money } from "@/lib/money";
 import { render, screen } from "@testing-library/react-native";
 import * as React from "react";
 import { Trans } from "react-i18next";
@@ -32,7 +33,11 @@ describe("i18n", () => {
 
     await render(
       <>
-        <TopBarSaveAction />
+        <SplitInput
+          value={createSplit("equal", Money.create({ amount: 0, currency: "EUR" }), ["Alice"])}
+          onChange={() => {}}
+          onTypeChange={() => {}}
+        />
         <Text>
           <Trans
             i18nKey="balance.owes"
@@ -43,7 +48,7 @@ describe("i18n", () => {
       </>,
     );
 
-    screen.getByLabelText("Enregistrer");
+    screen.getByText("Également");
     screen.getByText("Alice doit à Bob");
   });
 });

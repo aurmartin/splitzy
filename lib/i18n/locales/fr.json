@@ -39,7 +39,6 @@
   },
   "newGroup": {
     "title": "Créer un groupe",
-    "screenTitle": "Nouveau groupe",
     "currencyHint": "Elle ne pourra plus être changée."
   },
   "group": {

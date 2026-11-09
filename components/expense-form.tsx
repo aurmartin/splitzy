@@ -8,14 +8,14 @@ import type { Expense, Receipt, Split } from "@/lib/expenses";
 import { Group, useMe } from "@/lib/groups";
 import { Money } from "@/lib/money";
 import * as ImagePicker from "expo-image-picker";
+import { Stack } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, View, type TextInputInstance } from "react-native";
 import { ChipList } from "./chip-list";
 import { useSnackBar } from "./snack-bar";
-import { TopBar } from "./top-bar";
 import Label from "./label";
-import { TopBarMenuAction, TopBarSaveAction } from "./top-bar-action";
+import { HeaderActions, type HeaderAction } from "./header-actions";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 
 const ReceiptLoader = () => {
@@ -199,23 +199,28 @@ const ExpenseForm = (props: {
     }
   };
 
+  const headerTitle = <Stack.Title>{expense ? t("expense.editTitle") : t("expense.createTitle")}</Stack.Title>;
+
   if (receiptLoading) {
-    return <ReceiptLoader />;
+    return (
+      <>
+        {headerTitle}
+        <ReceiptLoader />
+      </>
+    );
   }
+
+  const headerActions: HeaderAction[] = [
+    ...(expense && onDelete
+      ? [{ menu: [{ label: t("common.delete"), icon: "delete" as const, destructive: true, onPress: onDelete }] }]
+      : []),
+    { label: t("common.save"), icon: "save", onPress: handleSubmit },
+  ];
 
   return (
     <>
-      <TopBar
-        title={expense ? t("expense.editTitle") : t("expense.createTitle")}
-        rightActions={
-          <>
-            {expense && onDelete ? (
-              <TopBarMenuAction items={[{ label: t("common.delete"), destructive: true, onPress: onDelete }]} />
-            ) : null}
-            <TopBarSaveAction onPress={handleSubmit} />
-          </>
-        }
-      />
+      {headerTitle}
+      <HeaderActions actions={headerActions} />
 
       <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <View style={{ flex: 1, gap: 16 }}>

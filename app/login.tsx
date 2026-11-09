@@ -1,6 +1,6 @@
 import Button from "@/components/button";
 import LoadingScreen from "@/components/loading-screen";
-import { Screen } from "@/components/screen";
+import { allEdges, Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import { useSystem } from "@/components/system-provider";
@@ -72,11 +72,11 @@ export default function LoginScreen() {
   }, [dispatch, system.supabaseConnector, email, t]);
 
   if (state.loading) {
-    return <LoadingScreen message={t("login.loading")} />;
+    return <LoadingScreen message={t("login.loading")} edges={allEdges} />;
   }
 
   return (
-    <Screen>
+    <Screen edges={allEdges}>
       <View style={styles.container}>
         <Text type="displayLarge" style={{ textAlign: "center", marginBottom: 32, marginTop: 32 }}>
           {t("login.welcome")}

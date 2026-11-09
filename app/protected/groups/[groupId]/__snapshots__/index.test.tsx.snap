@@ -27,507 +27,484 @@ exports[`GroupScreen should render correctly 1`] = `
       }
     }
   >
-    <RNCSafeAreaView
-      edges={
-        {
-          "bottom": "additive",
-          "left": "additive",
-          "right": "additive",
-          "top": "additive",
-        }
-      }
+    <View
+      onLayout={[Function]}
       style={
         [
           {
-            "backgroundColor": "hsl(0 0% 94%)",
             "flex": 1,
-            "padding": 8,
           },
-          {
-            "paddingBottom": 0,
-          },
+          undefined,
         ]
       }
     >
-      <View
+      <RNSScreenStack
+        nativeContainerBackgroundColor="rgb(242, 242, 242)"
         style={
           {
-            "alignItems": "center",
-            "flexDirection": "row",
-            "marginBottom": 16,
+            "flex": 1,
           }
         }
       >
-        <View
-          accessibilityState={
-            {
-              "busy": undefined,
-              "checked": undefined,
-              "disabled": undefined,
-              "expanded": undefined,
-              "selected": undefined,
-            }
-          }
-          accessibilityValue={
-            {
-              "max": undefined,
-              "min": undefined,
-              "now": undefined,
-              "text": undefined,
-            }
-          }
-          accessible={true}
+        <RNSScreen
+          activityState={2}
+          androidResetScreenShadowStateOnOrientationChangeEnabled={true}
+          aria-hidden={false}
+          bottomScrollEdgeEffect="automatic"
           collapsable={false}
-          focusable={true}
-          onBlur={[Function]}
-          onClick={[Function]}
-          onFocus={[Function]}
-          onResponderGrant={[Function]}
-          onResponderMove={[Function]}
-          onResponderRelease={[Function]}
-          onResponderTerminate={[Function]}
-          onResponderTerminationRequest={[Function]}
-          onStartShouldSetResponder={[Function]}
+          fullScreenSwipeEnabled="undefined"
+          fullScreenSwipeShadowEnabled={true}
+          gestureResponseDistance={
+            {
+              "bottom": -1,
+              "end": -1,
+              "start": -1,
+              "top": -1,
+            }
+          }
+          hasLargeHeader={false}
+          iosOrientationInheritanceFixEnabled={true}
+          leftScrollEdgeEffect="automatic"
+          nativeBackButtonDismissalEnabled={false}
+          onAppear={[Function]}
+          onDisappear={[Function]}
+          onDismissed={[Function]}
+          onGestureCancel={[Function]}
+          onHeaderBackButtonClicked={[Function]}
+          onHeaderHeightChange={[Function]}
+          onNativeDismissCancelled={[Function]}
+          onSheetDetentChanged={[Function]}
+          onTransitionProgress={[Function]}
+          onWillAppear={[Function]}
+          onWillDisappear={[Function]}
+          preventNativeDismiss={false}
+          replaceAnimation="push"
+          rightScrollEdgeEffect="automatic"
+          screenId="groups/[groupId]/index:0-0-0"
+          sheetAllowedDetents={
+            [
+              1,
+            ]
+          }
+          sheetCornerRadius={-1}
+          sheetDefaultResizeAnimationEnabled={true}
+          sheetElevation={24}
+          sheetExpandsWhenScrolledToEdge={true}
+          sheetGrabberVisible={false}
+          sheetInitialDetent={0}
+          sheetInitialDetentIndex={0}
+          sheetLargestUndimmedDetent={-1}
+          sheetLargestUndimmedDetentIndex={-1}
+          sheetShouldOverflowTopInset={false}
+          stackPresentation="push"
           style={
             {
-              "backgroundColor": "white",
-              "borderRadius": 24,
-              "padding": 8,
+              "bottom": 0,
+              "left": 0,
+              "position": "absolute",
+              "right": 0,
+              "top": 0,
+              "zIndex": undefined,
             }
           }
-          testID="topbar-back-button"
+          swipeDirection="horizontal"
+          synchronousShadowStateUpdatesEnabled={true}
+          topScrollEdgeEffect="automatic"
         >
-          <Text
-            allowFontScaling={false}
-            selectable={false}
+          <RNSScreenContentWrapper
+            collapsable={false}
             style={
               [
                 {
-                  "color": "hsl(0 0% 40%)",
-                  "fontSize": 24,
+                  "flex": 1,
                 },
-                undefined,
-                {
-                  "fontFamily": "ionicons",
-                  "fontStyle": "normal",
-                  "fontWeight": "normal",
-                },
-                {},
-              ]
-            }
-          >
-            
-          </Text>
-        </View>
-        <Text
-          style={
-            [
-              {
-                "fontSize": 22,
-                "fontWeight": "400",
-                "lineHeight": 28,
-              },
-              {
-                "marginLeft": 16,
-              },
-            ]
-          }
-        >
-          Test group
-        </Text>
-        <View
-          style={
-            {
-              "flexDirection": "row",
-              "gap": 8,
-              "marginLeft": "auto",
-            }
-          }
-        >
-          <View
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              {
-                "backgroundColor": "white",
-                "borderRadius": 24,
-                "padding": 8,
-              }
-            }
-          >
-            <Text
-              accessibilityLabel="Share"
-              allowFontScaling={false}
-              selectable={false}
-              style={
                 [
                   {
-                    "color": "black",
-                    "fontSize": 24,
+                    "backgroundColor": "rgb(242, 242, 242)",
                   },
-                  undefined,
                   {
-                    "fontFamily": "ionicons",
-                    "fontStyle": "normal",
-                    "fontWeight": "normal",
+                    "backgroundColor": "hsl(0 0% 94%)",
                   },
-                  {},
-                ]
-              }
-            >
-              
-            </Text>
-          </View>
-          <View
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              {
-                "backgroundColor": "white",
-                "borderRadius": 24,
-                "padding": 8,
-              }
-            }
-          >
-            <Text
-              accessibilityLabel="Group settings"
-              allowFontScaling={false}
-              selectable={false}
-              style={
-                [
-                  {
-                    "color": "black",
-                    "fontSize": 24,
-                  },
-                  undefined,
-                  {
-                    "fontFamily": "ionicons",
-                    "fontStyle": "normal",
-                    "fontWeight": "normal",
-                  },
-                  {},
-                ]
-              }
-            >
-              
-            </Text>
-          </View>
-        </View>
-      </View>
-      <View
-        style={
-          {
-            "alignItems": "center",
-            "backgroundColor": "white",
-            "borderRadius": 10,
-            "marginBottom": 16,
-            "padding": 16,
-          }
-        }
-      >
-        <Text
-          style={
-            [
-              {
-                "fontSize": 22,
-                "fontWeight": "400",
-                "lineHeight": 28,
-              },
-            ]
-          }
-        >
-          You're settled up
-        </Text>
-        <View
-          accessibilityRole="button"
-          accessibilityState={
-            {
-              "busy": undefined,
-              "checked": undefined,
-              "disabled": undefined,
-              "expanded": undefined,
-              "selected": undefined,
-            }
-          }
-          accessibilityValue={
-            {
-              "max": undefined,
-              "min": undefined,
-              "now": undefined,
-              "text": undefined,
-            }
-          }
-          accessible={true}
-          collapsable={false}
-          focusable={true}
-          onBlur={[Function]}
-          onClick={[Function]}
-          onFocus={[Function]}
-          onResponderGrant={[Function]}
-          onResponderMove={[Function]}
-          onResponderRelease={[Function]}
-          onResponderTerminate={[Function]}
-          onResponderTerminationRequest={[Function]}
-          onStartShouldSetResponder={[Function]}
-          style={
-            [
-              [
-                {
-                  "alignItems": "center",
-                  "borderRadius": 40,
-                  "flexDirection": "row",
-                  "gap": 8,
-                  "height": 40,
-                  "justifyContent": "center",
-                  "paddingHorizontal": 16,
-                },
-                {
-                  "backgroundColor": "white",
-                },
-                {
-                  "marginTop": 8,
-                },
-              ],
-              {
-                "overflow": "hidden",
-              },
-            ]
-          }
-        >
-          <Text
-            style={
-              [
-                {
-                  "fontSize": 16,
-                  "fontWeight": "400",
-                  "lineHeight": 24,
-                },
-                {
-                  "color": "hsl(200 40% 50%)",
-                },
+                ],
               ]
             }
           >
-            Reimbursements
-          </Text>
-        </View>
-      </View>
-      <RCTScrollView
-        ListEmptyComponent={
-          <Text>
-            No expenses
-          </Text>
-        }
-        ListFooterComponent={
-          <View
-            style={
-              {
-                "height": 80,
-              }
-            }
-          />
-        }
-        contentContainerStyle={
-          {
-            "gap": 8,
-          }
-        }
-        data={[]}
-        getItem={[Function]}
-        getItemCount={[Function]}
-        initialNumToRender={10}
-        keyExtractor={[Function]}
-        maxToRenderPerBatch={10}
-        onContentSizeChange={[Function]}
-        onLayout={[Function]}
-        onMomentumScrollBegin={[Function]}
-        onMomentumScrollEnd={[Function]}
-        onRefresh={[Function]}
-        onScroll={[Function]}
-        onScrollBeginDrag={[Function]}
-        onScrollEndDrag={[Function]}
-        refreshControl={
-          <RefreshControlMock
-            onRefresh={[Function]}
-            refreshing={false}
-          />
-        }
-        refreshing={false}
-        renderItem={[Function]}
-        scrollEventThrottle={0.0001}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[]}
-        style={
-          {
-            "borderRadius": 8,
-          }
-        }
-        testID="expenses-list"
-        windowSize={10}
-      >
-        <RCTRefreshControl />
-        <View>
-          <Text
-            onLayout={[Function]}
-            style={
-              [
+            <RNCSafeAreaView
+              edges={
                 {
-                  "fontSize": 16,
-                  "fontWeight": "400",
-                  "lineHeight": 24,
-                },
-              ]
-            }
-          >
-            No expenses
-          </Text>
-          <View
-            onLayout={[Function]}
-          >
-            <View
-              style={
-                {
-                  "height": 80,
+                  "bottom": "additive",
+                  "left": "additive",
+                  "right": "additive",
+                  "top": "off",
                 }
               }
-            />
-          </View>
-        </View>
-      </RCTScrollView>
-      <View
-        style={
-          {
-            "bottom": 30,
-            "position": "absolute",
-            "right": 16,
-            "zIndex": 100,
-          }
-        }
-      >
-        <View
-          accessibilityState={
-            {
-              "busy": undefined,
-              "checked": undefined,
-              "disabled": undefined,
-              "expanded": undefined,
-              "selected": undefined,
-            }
-          }
-          accessibilityValue={
-            {
-              "max": undefined,
-              "min": undefined,
-              "now": undefined,
-              "text": undefined,
-            }
-          }
-          accessible={true}
-          collapsable={false}
-          focusable={true}
-          onBlur={[Function]}
-          onClick={[Function]}
-          onFocus={[Function]}
-          onResponderGrant={[Function]}
-          onResponderMove={[Function]}
-          onResponderRelease={[Function]}
-          onResponderTerminate={[Function]}
-          onResponderTerminationRequest={[Function]}
-          onStartShouldSetResponder={[Function]}
-          style={
-            [
-              {
-                "backgroundColor": "hsl(200 40% 50%)",
-                "borderRadius": 16,
-                "elevation": 2,
-                "padding": 16,
-                "shadowColor": "black",
-              },
-              {
-                "overflow": "hidden",
-              },
-            ]
-          }
-          testID="fab-button"
-        >
-          <Text
-            allowFontScaling={false}
-            selectable={false}
-            style={
+              style={
+                [
+                  {
+                    "backgroundColor": "hsl(0 0% 94%)",
+                    "flex": 1,
+                    "padding": 8,
+                  },
+                  {
+                    "paddingBottom": 0,
+                  },
+                ]
+              }
+            >
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "white",
+                    "borderRadius": 10,
+                    "marginBottom": 16,
+                    "padding": 16,
+                  }
+                }
+              >
+                <Text
+                  style={
+                    [
+                      {
+                        "fontSize": 22,
+                        "fontWeight": "400",
+                        "lineHeight": 28,
+                      },
+                    ]
+                  }
+                >
+                  You're settled up
+                </Text>
+                <View
+                  accessibilityRole="button"
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": undefined,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    [
+                      [
+                        {
+                          "alignItems": "center",
+                          "borderRadius": 40,
+                          "flexDirection": "row",
+                          "gap": 8,
+                          "height": 40,
+                          "justifyContent": "center",
+                          "paddingHorizontal": 16,
+                        },
+                        {
+                          "backgroundColor": "white",
+                        },
+                        {
+                          "marginTop": 8,
+                        },
+                      ],
+                      {
+                        "overflow": "hidden",
+                      },
+                    ]
+                  }
+                >
+                  <Text
+                    style={
+                      [
+                        {
+                          "fontSize": 16,
+                          "fontWeight": "400",
+                          "lineHeight": 24,
+                        },
+                        {
+                          "color": "hsl(200 40% 50%)",
+                        },
+                      ]
+                    }
+                  >
+                    Reimbursements
+                  </Text>
+                </View>
+              </View>
+              <RCTScrollView
+                ListEmptyComponent={
+                  <Text>
+                    No expenses
+                  </Text>
+                }
+                ListFooterComponent={
+                  <View
+                    style={
+                      {
+                        "height": 80,
+                      }
+                    }
+                  />
+                }
+                contentContainerStyle={
+                  {
+                    "gap": 8,
+                  }
+                }
+                data={[]}
+                getItem={[Function]}
+                getItemCount={[Function]}
+                initialNumToRender={10}
+                keyExtractor={[Function]}
+                maxToRenderPerBatch={10}
+                onContentSizeChange={[Function]}
+                onLayout={[Function]}
+                onMomentumScrollBegin={[Function]}
+                onMomentumScrollEnd={[Function]}
+                onRefresh={[Function]}
+                onScroll={[Function]}
+                onScrollBeginDrag={[Function]}
+                onScrollEndDrag={[Function]}
+                refreshControl={
+                  <RefreshControlMock
+                    onRefresh={[Function]}
+                    refreshing={false}
+                  />
+                }
+                refreshing={false}
+                renderItem={[Function]}
+                scrollEventThrottle={0.0001}
+                showsVerticalScrollIndicator={false}
+                stickyHeaderIndices={[]}
+                style={
+                  {
+                    "borderRadius": 8,
+                  }
+                }
+                testID="expenses-list"
+                windowSize={10}
+              >
+                <RCTRefreshControl />
+                <View>
+                  <Text
+                    onLayout={[Function]}
+                    style={
+                      [
+                        {
+                          "fontSize": 16,
+                          "fontWeight": "400",
+                          "lineHeight": 24,
+                        },
+                      ]
+                    }
+                  >
+                    No expenses
+                  </Text>
+                  <View
+                    onLayout={[Function]}
+                  >
+                    <View
+                      style={
+                        {
+                          "height": 80,
+                        }
+                      }
+                    />
+                  </View>
+                </View>
+              </RCTScrollView>
+              <View
+                style={
+                  {
+                    "bottom": 30,
+                    "position": "absolute",
+                    "right": 16,
+                    "zIndex": 100,
+                  }
+                }
+              >
+                <View
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": undefined,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    [
+                      {
+                        "backgroundColor": "hsl(200 40% 50%)",
+                        "borderRadius": 16,
+                        "elevation": 2,
+                        "padding": 16,
+                        "shadowColor": "black",
+                      },
+                      {
+                        "overflow": "hidden",
+                      },
+                    ]
+                  }
+                  testID="fab-button"
+                >
+                  <Text
+                    allowFontScaling={false}
+                    selectable={false}
+                    style={
+                      [
+                        {
+                          "color": "white",
+                          "fontSize": 24,
+                        },
+                        undefined,
+                        {
+                          "fontFamily": "ionicons",
+                          "fontStyle": "normal",
+                          "fontWeight": "normal",
+                        },
+                        {},
+                      ]
+                    }
+                  >
+                    
+                  </Text>
+                </View>
+              </View>
+            </RNCSafeAreaView>
+          </RNSScreenContentWrapper>
+          <RNSScreenStackHeaderConfig
+            backButtonInCustomView={false}
+            backTitleVisible={false}
+            backgroundColor="hsl(0 0% 94%)"
+            color="black"
+            consumeBottomInset={true}
+            consumeLeftInset={true}
+            consumeRightInset={true}
+            consumeTopInset={true}
+            direction="ltr"
+            disableBackButtonMenu={false}
+            experimental_userInterfaceStyle="light"
+            headerRightBarButtonItems={
               [
                 {
-                  "color": "white",
-                  "fontSize": 24,
+                  "accessibilityLabel": "Group settings",
+                  "badge": undefined,
+                  "buttonId": "0-right",
+                  "icon": {
+                    "name": "gearshape",
+                    "type": "sfSymbol",
+                  },
+                  "imageSource": undefined,
+                  "index": 0,
+                  "onPress": [Function],
+                  "selected": false,
+                  "sfSymbolName": "gearshape",
+                  "sharesBackground": true,
+                  "templateSource": undefined,
+                  "tintColor": undefined,
+                  "title": "",
+                  "titleStyle": {
+                    "color": undefined,
+                    "fontFamily": "System",
+                    "fontWeight": "400",
+                  },
+                  "type": "button",
+                  "xcassetName": undefined,
                 },
-                undefined,
                 {
-                  "fontFamily": "ionicons",
-                  "fontStyle": "normal",
-                  "fontWeight": "normal",
+                  "accessibilityLabel": "Share",
+                  "badge": undefined,
+                  "buttonId": "1-right",
+                  "icon": {
+                    "name": "square.and.arrow.up",
+                    "type": "sfSymbol",
+                  },
+                  "imageSource": undefined,
+                  "index": 1,
+                  "onPress": [Function],
+                  "selected": false,
+                  "sfSymbolName": "square.and.arrow.up",
+                  "sharesBackground": true,
+                  "templateSource": undefined,
+                  "tintColor": undefined,
+                  "title": "",
+                  "titleStyle": {
+                    "color": undefined,
+                    "fontFamily": "System",
+                    "fontWeight": "400",
+                  },
+                  "type": "button",
+                  "xcassetName": undefined,
                 },
-                {},
               ]
             }
-          >
-            
-          </Text>
-        </View>
-      </View>
-    </RNCSafeAreaView>
+            hidden={false}
+            hideBackButton={false}
+            hideShadow={true}
+            largeTitleHideShadow={false}
+            legacyTopInsetBehavior={false}
+            onPressHeaderBarButtonItem={[Function]}
+            onPressHeaderBarButtonMenuItem={[Function]}
+            pointerEvents="box-none"
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "space-between",
+                "position": "absolute",
+                "width": "100%",
+              }
+            }
+            synchronousShadowStateUpdatesEnabled={true}
+            title="Test group"
+            titleColor="black"
+            topInsetEnabled={false}
+            translucent={false}
+            userInterfaceStyle="light"
+          />
+        </RNSScreen>
+      </RNSScreenStack>
+    </View>
   </RNCSafeAreaView>
 </RNCSafeAreaProvider>
 `;

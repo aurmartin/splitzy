@@ -2,12 +2,13 @@ import { Text } from "@/components/text";
 import { groupsTable } from "@/lib/db/schema";
 import { system } from "@/lib/test-setup";
 import { buildGroupRecord, createGroup } from "@/lib/test-factories";
+import { getHeaderTitle } from "@/lib/test-header";
 import { renderRouter } from "@/lib/test-utils";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import GroupsScreen from ".";
 
 const routerContext = {
-  "/protected": () => <GroupsScreen />,
+  "/protected/index": () => <GroupsScreen />,
   "/protected/groups/:id": () => <Text>Group Details</Text>,
   "/protected/groups/new": () => <Text>New Group</Text>,
 };
@@ -21,7 +22,7 @@ describe("GroupsScreen", () => {
   it("should render correct title", async () => {
     await renderRouter(routerContext, system, { initialUrl: "/protected" });
 
-    screen.getByText("Splitzy Dev");
+    expect(getHeaderTitle()).toBe("Splitzy Dev");
   });
 
   it("should render groups", async () => {

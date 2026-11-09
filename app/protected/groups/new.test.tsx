@@ -1,6 +1,7 @@
 import NewGroupScreen from "@/app/protected/groups/new";
 import { groupsTable } from "@/lib/db/schema";
 import { system } from "@/lib/test-setup";
+import { pressHeaderButton } from "@/lib/test-header";
 import { renderRouter } from "@/lib/test-utils";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
@@ -15,7 +16,7 @@ const renderNewGroup = () => renderRouter(routerContext, system, { initialUrl: "
 const fillAndSave = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.type(screen.getByPlaceholderText("Name"), "Tokyo");
   await user.type(screen.getByPlaceholderText("New member"), "Alice");
-  await user.press(screen.getByLabelText("Save"));
+  await pressHeaderButton("Save");
 };
 
 describe("NewGroupScreen", () => {

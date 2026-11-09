@@ -6,7 +6,6 @@ import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
-import { TopBar } from "@/components/top-bar";
 import { computeBalance, computeOptimalReimbursements, type Balance, type Reimbursement } from "@/lib/balance";
 import { Colors, primaryHue } from "@/lib/constants";
 import { getAbsoluteAmount, getAmountColor } from "@/lib/currency";
@@ -14,7 +13,7 @@ import { ReimbursementService, useExpenses, type Expense } from "@/lib/expenses"
 import { Group, useGroup, useMe } from "@/lib/groups";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Pressable, ScrollView, View } from "react-native";
@@ -239,7 +238,7 @@ const BalanceScreen = () => {
 
   return (
     <Screen>
-      <TopBar title={group.name} />
+      <Stack.Title>{group.name}</Stack.Title>
       <BalanceScreenContent group={group} />
     </Screen>
   );

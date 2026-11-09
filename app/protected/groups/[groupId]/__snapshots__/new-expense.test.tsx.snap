@@ -27,904 +27,917 @@ exports[`NewExpenseScreen should render correctly 1`] = `
       }
     }
   >
-    <RNCSafeAreaView
-      edges={
-        {
-          "bottom": "additive",
-          "left": "additive",
-          "right": "additive",
-          "top": "additive",
-        }
-      }
+    <View
+      onLayout={[Function]}
       style={
         [
           {
-            "backgroundColor": "hsl(0 0% 94%)",
             "flex": 1,
-            "padding": 8,
           },
           undefined,
         ]
       }
     >
-      <View
+      <RNSScreenStack
+        nativeContainerBackgroundColor="rgb(242, 242, 242)"
         style={
           {
-            "alignItems": "center",
-            "flexDirection": "row",
-            "marginBottom": 16,
+            "flex": 1,
           }
         }
       >
-        <View
-          accessibilityState={
-            {
-              "busy": undefined,
-              "checked": undefined,
-              "disabled": undefined,
-              "expanded": undefined,
-              "selected": undefined,
-            }
-          }
-          accessibilityValue={
-            {
-              "max": undefined,
-              "min": undefined,
-              "now": undefined,
-              "text": undefined,
-            }
-          }
-          accessible={true}
+        <RNSScreen
+          activityState={2}
+          androidResetScreenShadowStateOnOrientationChangeEnabled={true}
+          aria-hidden={false}
+          bottomScrollEdgeEffect="automatic"
           collapsable={false}
-          focusable={true}
-          onBlur={[Function]}
-          onClick={[Function]}
-          onFocus={[Function]}
-          onResponderGrant={[Function]}
-          onResponderMove={[Function]}
-          onResponderRelease={[Function]}
-          onResponderTerminate={[Function]}
-          onResponderTerminationRequest={[Function]}
-          onStartShouldSetResponder={[Function]}
+          fullScreenSwipeEnabled="undefined"
+          fullScreenSwipeShadowEnabled={true}
+          gestureResponseDistance={
+            {
+              "bottom": -1,
+              "end": -1,
+              "start": -1,
+              "top": -1,
+            }
+          }
+          hasLargeHeader={false}
+          iosOrientationInheritanceFixEnabled={true}
+          leftScrollEdgeEffect="automatic"
+          nativeBackButtonDismissalEnabled={false}
+          onAppear={[Function]}
+          onDisappear={[Function]}
+          onDismissed={[Function]}
+          onGestureCancel={[Function]}
+          onHeaderBackButtonClicked={[Function]}
+          onHeaderHeightChange={[Function]}
+          onNativeDismissCancelled={[Function]}
+          onSheetDetentChanged={[Function]}
+          onTransitionProgress={[Function]}
+          onWillAppear={[Function]}
+          onWillDisappear={[Function]}
+          preventNativeDismiss={false}
+          replaceAnimation="push"
+          rightScrollEdgeEffect="automatic"
+          screenId="groups/[groupId]/new-expense:0-0-0"
+          sheetAllowedDetents={
+            [
+              1,
+            ]
+          }
+          sheetCornerRadius={-1}
+          sheetDefaultResizeAnimationEnabled={true}
+          sheetElevation={24}
+          sheetExpandsWhenScrolledToEdge={true}
+          sheetGrabberVisible={false}
+          sheetInitialDetent={0}
+          sheetInitialDetentIndex={0}
+          sheetLargestUndimmedDetent={-1}
+          sheetLargestUndimmedDetentIndex={-1}
+          sheetShouldOverflowTopInset={false}
+          stackPresentation="push"
           style={
             {
-              "backgroundColor": "white",
-              "borderRadius": 24,
-              "padding": 8,
+              "bottom": 0,
+              "left": 0,
+              "position": "absolute",
+              "right": 0,
+              "top": 0,
+              "zIndex": undefined,
             }
           }
-          testID="topbar-back-button"
+          swipeDirection="horizontal"
+          synchronousShadowStateUpdatesEnabled={true}
+          topScrollEdgeEffect="automatic"
         >
-          <Text
-            allowFontScaling={false}
-            selectable={false}
+          <RNSScreenContentWrapper
+            collapsable={false}
             style={
               [
                 {
-                  "color": "hsl(0 0% 40%)",
-                  "fontSize": 24,
+                  "flex": 1,
                 },
-                undefined,
-                {
-                  "fontFamily": "ionicons",
-                  "fontStyle": "normal",
-                  "fontWeight": "normal",
-                },
-                {},
+                [
+                  {
+                    "backgroundColor": "rgb(242, 242, 242)",
+                  },
+                  {
+                    "backgroundColor": "hsl(0 0% 94%)",
+                  },
+                ],
               ]
             }
           >
-            
-          </Text>
-        </View>
-        <Text
-          style={
-            [
-              {
-                "fontSize": 22,
-                "fontWeight": "400",
-                "lineHeight": 28,
-              },
-              {
-                "marginLeft": 16,
-              },
-            ]
-          }
-        >
-          Create an expense
-        </Text>
-        <View
-          style={
-            {
-              "flexDirection": "row",
-              "gap": 8,
-              "marginLeft": "auto",
-            }
-          }
-        >
-          <View
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
+            <RNCSafeAreaView
+              edges={
+                {
+                  "bottom": "additive",
+                  "left": "additive",
+                  "right": "additive",
+                  "top": "off",
+                }
               }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              {
-                "backgroundColor": "white",
-                "borderRadius": 24,
-                "padding": 8,
-              }
-            }
-          >
-            <Text
-              accessibilityLabel="Save"
-              allowFontScaling={false}
-              selectable={false}
               style={
                 [
                   {
-                    "color": "black",
-                    "fontSize": 24,
+                    "backgroundColor": "hsl(0 0% 94%)",
+                    "flex": 1,
+                    "padding": 8,
                   },
                   undefined,
-                  {
-                    "fontFamily": "ionicons",
-                    "fontStyle": "normal",
-                    "fontWeight": "normal",
-                  },
-                  {},
                 ]
               }
             >
-              
-            </Text>
-          </View>
-        </View>
-      </View>
-      <RCTScrollView
-        alwaysBounceVertical={false}
-        showsVerticalScrollIndicator={false}
-      >
-        <View>
-          <View
+              <RCTScrollView
+                alwaysBounceVertical={false}
+                showsVerticalScrollIndicator={false}
+              >
+                <View>
+                  <View
+                    style={
+                      {
+                        "flex": 1,
+                        "gap": 16,
+                      }
+                    }
+                  >
+                    <View
+                      accessibilityRole="button"
+                      accessibilityState={
+                        {
+                          "busy": undefined,
+                          "checked": undefined,
+                          "disabled": undefined,
+                          "expanded": undefined,
+                          "selected": undefined,
+                        }
+                      }
+                      accessibilityValue={
+                        {
+                          "max": undefined,
+                          "min": undefined,
+                          "now": undefined,
+                          "text": undefined,
+                        }
+                      }
+                      accessible={true}
+                      collapsable={false}
+                      focusable={true}
+                      onBlur={[Function]}
+                      onClick={[Function]}
+                      onFocus={[Function]}
+                      onResponderGrant={[Function]}
+                      onResponderMove={[Function]}
+                      onResponderRelease={[Function]}
+                      onResponderTerminate={[Function]}
+                      onResponderTerminationRequest={[Function]}
+                      onStartShouldSetResponder={[Function]}
+                      style={
+                        [
+                          [
+                            {
+                              "alignItems": "center",
+                              "borderRadius": 40,
+                              "flexDirection": "row",
+                              "gap": 8,
+                              "height": 40,
+                              "justifyContent": "center",
+                              "paddingHorizontal": 16,
+                            },
+                            {
+                              "backgroundColor": "transparent",
+                            },
+                            undefined,
+                          ],
+                          {
+                            "overflow": "hidden",
+                          },
+                        ]
+                      }
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        selectable={false}
+                        style={
+                          [
+                            {
+                              "color": "hsl(200 40% 50%)",
+                              "fontSize": 20,
+                            },
+                            undefined,
+                            {
+                              "fontFamily": "ionicons",
+                              "fontStyle": "normal",
+                              "fontWeight": "normal",
+                            },
+                            {},
+                          ]
+                        }
+                      >
+                        
+                      </Text>
+                      <Text
+                        style={
+                          [
+                            {
+                              "fontSize": 16,
+                              "fontWeight": "400",
+                              "lineHeight": 24,
+                            },
+                            {
+                              "color": "hsl(200 40% 50%)",
+                            },
+                          ]
+                        }
+                      >
+                        Scan a receipt
+                      </Text>
+                    </View>
+                    <View
+                      style={
+                        {
+                          "gap": 1,
+                        }
+                      }
+                    >
+                      <View
+                        style={
+                          [
+                            {
+                              "alignItems": "center",
+                              "backgroundColor": "#fff",
+                              "borderRadius": 8,
+                              "flexDirection": "row",
+                              "height": 55,
+                              "paddingHorizontal": 16,
+                            },
+                            {
+                              "borderBottomLeftRadius": 0,
+                              "borderBottomRightRadius": 0,
+                            },
+                          ]
+                        }
+                      >
+                        <Text
+                          style={
+                            [
+                              {
+                                "fontSize": 16,
+                                "fontWeight": "400",
+                                "lineHeight": 24,
+                              },
+                            ]
+                          }
+                        >
+                          Title
+                        </Text>
+                        <View
+                          style={
+                            {
+                              "flex": 1,
+                              "justifyContent": "center",
+                            }
+                          }
+                        >
+                          <TextInput
+                            accessibilityLabel="Title"
+                            onChangeText={[Function]}
+                            placeholderTextColor="#888"
+                            style={
+                              {
+                                "flex": 1,
+                                "fontSize": 16,
+                                "paddingBottom": 0,
+                                "paddingTop": 0,
+                                "textAlign": "right",
+                              }
+                            }
+                            value=""
+                          />
+                        </View>
+                      </View>
+                      <View
+                        style={
+                          [
+                            {
+                              "alignItems": "center",
+                              "backgroundColor": "#fff",
+                              "borderRadius": 8,
+                              "flexDirection": "row",
+                              "height": 55,
+                              "paddingHorizontal": 16,
+                            },
+                            {
+                              "borderTopLeftRadius": 0,
+                              "borderTopRightRadius": 0,
+                            },
+                          ]
+                        }
+                      >
+                        <Text
+                          style={
+                            [
+                              {
+                                "fontSize": 16,
+                                "fontWeight": "400",
+                                "lineHeight": 24,
+                              },
+                            ]
+                          }
+                        >
+                          Amount
+                        </Text>
+                        <View
+                          style={
+                            {
+                              "flex": 1,
+                              "justifyContent": "center",
+                            }
+                          }
+                        >
+                          <TextInput
+                            accessibilityLabel="Amount"
+                            keyboardType="decimal-pad"
+                            onChangeText={[Function]}
+                            placeholder="0.00"
+                            placeholderTextColor="#888"
+                            style={
+                              {
+                                "flex": 1,
+                                "fontSize": 16,
+                                "paddingBottom": 0,
+                                "paddingTop": 0,
+                                "textAlign": "right",
+                              }
+                            }
+                            testID="float-input"
+                            value="0"
+                          />
+                        </View>
+                        <View
+                          style={
+                            {
+                              "marginLeft": 2,
+                            }
+                          }
+                        >
+                          <Text
+                            style={
+                              [
+                                {
+                                  "fontSize": 16,
+                                  "fontWeight": "400",
+                                  "lineHeight": 24,
+                                },
+                              ]
+                            }
+                          >
+                            EUR
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                    <View>
+                      <Text
+                        style={
+                          [
+                            {
+                              "fontSize": 16,
+                              "fontWeight": "500",
+                              "lineHeight": 24,
+                            },
+                            [
+                              {
+                                "marginBottom": 2,
+                                "textTransform": "uppercase",
+                              },
+                              undefined,
+                            ],
+                          ]
+                        }
+                      >
+                        Paid by
+                      </Text>
+                      <View
+                        style={
+                          [
+                            {
+                              "flexDirection": "row",
+                              "flexWrap": "wrap",
+                              "gap": 8,
+                            },
+                            undefined,
+                          ]
+                        }
+                      >
+                        <View
+                          accessibilityLabel="Alice"
+                          accessibilityRole="button"
+                          accessibilityState={
+                            {
+                              "busy": undefined,
+                              "checked": undefined,
+                              "disabled": undefined,
+                              "expanded": undefined,
+                              "selected": true,
+                            }
+                          }
+                          accessibilityValue={
+                            {
+                              "max": undefined,
+                              "min": undefined,
+                              "now": undefined,
+                              "text": undefined,
+                            }
+                          }
+                          accessible={true}
+                          collapsable={false}
+                          focusable={true}
+                          onBlur={[Function]}
+                          onClick={[Function]}
+                          onFocus={[Function]}
+                          onResponderGrant={[Function]}
+                          onResponderMove={[Function]}
+                          onResponderRelease={[Function]}
+                          onResponderTerminate={[Function]}
+                          onResponderTerminationRequest={[Function]}
+                          onStartShouldSetResponder={[Function]}
+                          style={
+                            {
+                              "backgroundColor": "hsl(200 80% 40%)",
+                              "borderRadius": 16,
+                              "paddingHorizontal": 12,
+                              "paddingVertical": 8,
+                            }
+                          }
+                        >
+                          <Text
+                            style={
+                              [
+                                {
+                                  "fontSize": 14,
+                                  "fontWeight": "400",
+                                  "lineHeight": 20,
+                                },
+                                {
+                                  "color": "white",
+                                },
+                              ]
+                            }
+                          >
+                            Alice
+                          </Text>
+                        </View>
+                        <View
+                          accessibilityLabel="Bob"
+                          accessibilityRole="button"
+                          accessibilityState={
+                            {
+                              "busy": undefined,
+                              "checked": undefined,
+                              "disabled": undefined,
+                              "expanded": undefined,
+                              "selected": false,
+                            }
+                          }
+                          accessibilityValue={
+                            {
+                              "max": undefined,
+                              "min": undefined,
+                              "now": undefined,
+                              "text": undefined,
+                            }
+                          }
+                          accessible={true}
+                          collapsable={false}
+                          focusable={true}
+                          onBlur={[Function]}
+                          onClick={[Function]}
+                          onFocus={[Function]}
+                          onResponderGrant={[Function]}
+                          onResponderMove={[Function]}
+                          onResponderRelease={[Function]}
+                          onResponderTerminate={[Function]}
+                          onResponderTerminationRequest={[Function]}
+                          onStartShouldSetResponder={[Function]}
+                          style={
+                            {
+                              "backgroundColor": "hsl(0 0% 88%)",
+                              "borderRadius": 16,
+                              "paddingHorizontal": 12,
+                              "paddingVertical": 8,
+                            }
+                          }
+                        >
+                          <Text
+                            style={
+                              [
+                                {
+                                  "fontSize": 14,
+                                  "fontWeight": "400",
+                                  "lineHeight": 20,
+                                },
+                                {
+                                  "color": "black",
+                                },
+                              ]
+                            }
+                          >
+                            Bob
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                    <View>
+                      <View
+                        style={
+                          {
+                            "gap": 8,
+                          }
+                        }
+                      >
+                        <Text
+                          style={
+                            [
+                              {
+                                "fontSize": 16,
+                                "fontWeight": "500",
+                                "lineHeight": 24,
+                              },
+                              [
+                                {
+                                  "marginBottom": 2,
+                                  "textTransform": "uppercase",
+                                },
+                                undefined,
+                              ],
+                            ]
+                          }
+                        >
+                          Split the expense
+                        </Text>
+                        <View
+                          style={
+                            [
+                              {
+                                "flexDirection": "row",
+                                "flexWrap": "wrap",
+                                "gap": 8,
+                              },
+                              undefined,
+                            ]
+                          }
+                        >
+                          <View
+                            accessibilityLabel="Equally"
+                            accessibilityRole="button"
+                            accessibilityState={
+                              {
+                                "busy": undefined,
+                                "checked": undefined,
+                                "disabled": undefined,
+                                "expanded": undefined,
+                                "selected": true,
+                              }
+                            }
+                            accessibilityValue={
+                              {
+                                "max": undefined,
+                                "min": undefined,
+                                "now": undefined,
+                                "text": undefined,
+                              }
+                            }
+                            accessible={true}
+                            collapsable={false}
+                            focusable={true}
+                            onBlur={[Function]}
+                            onClick={[Function]}
+                            onFocus={[Function]}
+                            onResponderGrant={[Function]}
+                            onResponderMove={[Function]}
+                            onResponderRelease={[Function]}
+                            onResponderTerminate={[Function]}
+                            onResponderTerminationRequest={[Function]}
+                            onStartShouldSetResponder={[Function]}
+                            style={
+                              {
+                                "backgroundColor": "hsl(200 80% 40%)",
+                                "borderRadius": 16,
+                                "paddingHorizontal": 12,
+                                "paddingVertical": 8,
+                              }
+                            }
+                          >
+                            <Text
+                              style={
+                                [
+                                  {
+                                    "fontSize": 14,
+                                    "fontWeight": "400",
+                                    "lineHeight": 20,
+                                  },
+                                  {
+                                    "color": "white",
+                                  },
+                                ]
+                              }
+                            >
+                              Equally
+                            </Text>
+                          </View>
+                          <View
+                            accessibilityLabel="Percentage"
+                            accessibilityRole="button"
+                            accessibilityState={
+                              {
+                                "busy": undefined,
+                                "checked": undefined,
+                                "disabled": undefined,
+                                "expanded": undefined,
+                                "selected": false,
+                              }
+                            }
+                            accessibilityValue={
+                              {
+                                "max": undefined,
+                                "min": undefined,
+                                "now": undefined,
+                                "text": undefined,
+                              }
+                            }
+                            accessible={true}
+                            collapsable={false}
+                            focusable={true}
+                            onBlur={[Function]}
+                            onClick={[Function]}
+                            onFocus={[Function]}
+                            onResponderGrant={[Function]}
+                            onResponderMove={[Function]}
+                            onResponderRelease={[Function]}
+                            onResponderTerminate={[Function]}
+                            onResponderTerminationRequest={[Function]}
+                            onStartShouldSetResponder={[Function]}
+                            style={
+                              {
+                                "backgroundColor": "hsl(0 0% 88%)",
+                                "borderRadius": 16,
+                                "paddingHorizontal": 12,
+                                "paddingVertical": 8,
+                              }
+                            }
+                          >
+                            <Text
+                              style={
+                                [
+                                  {
+                                    "fontSize": 14,
+                                    "fontWeight": "400",
+                                    "lineHeight": 20,
+                                  },
+                                  {
+                                    "color": "black",
+                                  },
+                                ]
+                              }
+                            >
+                              Percentage
+                            </Text>
+                          </View>
+                          <View
+                            accessibilityLabel="Amount"
+                            accessibilityRole="button"
+                            accessibilityState={
+                              {
+                                "busy": undefined,
+                                "checked": undefined,
+                                "disabled": undefined,
+                                "expanded": undefined,
+                                "selected": false,
+                              }
+                            }
+                            accessibilityValue={
+                              {
+                                "max": undefined,
+                                "min": undefined,
+                                "now": undefined,
+                                "text": undefined,
+                              }
+                            }
+                            accessible={true}
+                            collapsable={false}
+                            focusable={true}
+                            onBlur={[Function]}
+                            onClick={[Function]}
+                            onFocus={[Function]}
+                            onResponderGrant={[Function]}
+                            onResponderMove={[Function]}
+                            onResponderRelease={[Function]}
+                            onResponderTerminate={[Function]}
+                            onResponderTerminationRequest={[Function]}
+                            onStartShouldSetResponder={[Function]}
+                            style={
+                              {
+                                "backgroundColor": "hsl(0 0% 88%)",
+                                "borderRadius": 16,
+                                "paddingHorizontal": 12,
+                                "paddingVertical": 8,
+                              }
+                            }
+                          >
+                            <Text
+                              style={
+                                [
+                                  {
+                                    "fontSize": 14,
+                                    "fontWeight": "400",
+                                    "lineHeight": 20,
+                                  },
+                                  {
+                                    "color": "black",
+                                  },
+                                ]
+                              }
+                            >
+                              Amount
+                            </Text>
+                          </View>
+                        </View>
+                        <View
+                          style={
+                            [
+                              {
+                                "gap": 1,
+                              },
+                              undefined,
+                            ]
+                          }
+                        >
+                          <View
+                            style={
+                              {
+                                "alignItems": "center",
+                                "backgroundColor": "white",
+                                "borderBottomLeftRadius": 0,
+                                "borderBottomRightRadius": 0,
+                                "borderTopLeftRadius": 8,
+                                "borderTopRightRadius": 8,
+                                "flexDirection": "row",
+                                "height": 55,
+                                "justifyContent": "space-between",
+                                "paddingHorizontal": 16,
+                              }
+                            }
+                          >
+                            <Text
+                              numberOfLines={1}
+                              style={
+                                [
+                                  {
+                                    "fontSize": 16,
+                                    "fontWeight": "400",
+                                    "lineHeight": 24,
+                                  },
+                                ]
+                              }
+                            >
+                              Alice
+                            </Text>
+                            <Text
+                              style={
+                                [
+                                  {
+                                    "fontSize": 16,
+                                    "fontWeight": "400",
+                                    "lineHeight": 24,
+                                  },
+                                ]
+                              }
+                            >
+                              €0.00
+                            </Text>
+                          </View>
+                          <View
+                            style={
+                              {
+                                "alignItems": "center",
+                                "backgroundColor": "white",
+                                "borderBottomLeftRadius": 8,
+                                "borderBottomRightRadius": 8,
+                                "borderTopLeftRadius": 0,
+                                "borderTopRightRadius": 0,
+                                "flexDirection": "row",
+                                "height": 55,
+                                "justifyContent": "space-between",
+                                "paddingHorizontal": 16,
+                              }
+                            }
+                          >
+                            <Text
+                              numberOfLines={1}
+                              style={
+                                [
+                                  {
+                                    "fontSize": 16,
+                                    "fontWeight": "400",
+                                    "lineHeight": 24,
+                                  },
+                                ]
+                              }
+                            >
+                              Bob
+                            </Text>
+                            <Text
+                              style={
+                                [
+                                  {
+                                    "fontSize": 16,
+                                    "fontWeight": "400",
+                                    "lineHeight": 24,
+                                  },
+                                ]
+                              }
+                            >
+                              €0.00
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </RCTScrollView>
+            </RNCSafeAreaView>
+          </RNSScreenContentWrapper>
+          <RNSScreenStackHeaderConfig
+            backButtonInCustomView={false}
+            backTitleVisible={false}
+            backgroundColor="hsl(0 0% 94%)"
+            color="black"
+            consumeBottomInset={true}
+            consumeLeftInset={true}
+            consumeRightInset={true}
+            consumeTopInset={true}
+            direction="ltr"
+            disableBackButtonMenu={false}
+            experimental_userInterfaceStyle="light"
+            headerRightBarButtonItems={
+              [
+                {
+                  "accessibilityLabel": "Save",
+                  "badge": undefined,
+                  "buttonId": "0-right",
+                  "icon": {
+                    "name": "checkmark",
+                    "type": "sfSymbol",
+                  },
+                  "imageSource": undefined,
+                  "index": 0,
+                  "onPress": [Function],
+                  "selected": false,
+                  "sfSymbolName": "checkmark",
+                  "sharesBackground": true,
+                  "templateSource": undefined,
+                  "tintColor": undefined,
+                  "title": "",
+                  "titleStyle": {
+                    "color": undefined,
+                    "fontFamily": "System",
+                    "fontWeight": "400",
+                  },
+                  "type": "button",
+                  "xcassetName": undefined,
+                },
+              ]
+            }
+            hidden={false}
+            hideBackButton={false}
+            hideShadow={true}
+            largeTitleHideShadow={false}
+            legacyTopInsetBehavior={false}
+            onPressHeaderBarButtonItem={[Function]}
+            onPressHeaderBarButtonMenuItem={[Function]}
+            pointerEvents="box-none"
             style={
               {
-                "flex": 1,
-                "gap": 16,
+                "alignItems": "center",
+                "flexDirection": "row",
+                "justifyContent": "space-between",
+                "position": "absolute",
+                "width": "100%",
               }
             }
-          >
-            <View
-              accessibilityRole="button"
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                [
-                  [
-                    {
-                      "alignItems": "center",
-                      "borderRadius": 40,
-                      "flexDirection": "row",
-                      "gap": 8,
-                      "height": 40,
-                      "justifyContent": "center",
-                      "paddingHorizontal": 16,
-                    },
-                    {
-                      "backgroundColor": "transparent",
-                    },
-                    undefined,
-                  ],
-                  {
-                    "overflow": "hidden",
-                  },
-                ]
-              }
-            >
-              <Text
-                allowFontScaling={false}
-                selectable={false}
-                style={
-                  [
-                    {
-                      "color": "hsl(200 40% 50%)",
-                      "fontSize": 20,
-                    },
-                    undefined,
-                    {
-                      "fontFamily": "ionicons",
-                      "fontStyle": "normal",
-                      "fontWeight": "normal",
-                    },
-                    {},
-                  ]
-                }
-              >
-                
-              </Text>
-              <Text
-                style={
-                  [
-                    {
-                      "fontSize": 16,
-                      "fontWeight": "400",
-                      "lineHeight": 24,
-                    },
-                    {
-                      "color": "hsl(200 40% 50%)",
-                    },
-                  ]
-                }
-              >
-                Scan a receipt
-              </Text>
-            </View>
-            <View
-              style={
-                {
-                  "gap": 1,
-                }
-              }
-            >
-              <View
-                style={
-                  [
-                    {
-                      "alignItems": "center",
-                      "backgroundColor": "#fff",
-                      "borderRadius": 8,
-                      "flexDirection": "row",
-                      "height": 55,
-                      "paddingHorizontal": 16,
-                    },
-                    {
-                      "borderBottomLeftRadius": 0,
-                      "borderBottomRightRadius": 0,
-                    },
-                  ]
-                }
-              >
-                <Text
-                  style={
-                    [
-                      {
-                        "fontSize": 16,
-                        "fontWeight": "400",
-                        "lineHeight": 24,
-                      },
-                    ]
-                  }
-                >
-                  Title
-                </Text>
-                <View
-                  style={
-                    {
-                      "flex": 1,
-                      "justifyContent": "center",
-                    }
-                  }
-                >
-                  <TextInput
-                    accessibilityLabel="Title"
-                    onChangeText={[Function]}
-                    placeholderTextColor="#888"
-                    style={
-                      {
-                        "flex": 1,
-                        "fontSize": 16,
-                        "paddingBottom": 0,
-                        "paddingTop": 0,
-                        "textAlign": "right",
-                      }
-                    }
-                    value=""
-                  />
-                </View>
-              </View>
-              <View
-                style={
-                  [
-                    {
-                      "alignItems": "center",
-                      "backgroundColor": "#fff",
-                      "borderRadius": 8,
-                      "flexDirection": "row",
-                      "height": 55,
-                      "paddingHorizontal": 16,
-                    },
-                    {
-                      "borderTopLeftRadius": 0,
-                      "borderTopRightRadius": 0,
-                    },
-                  ]
-                }
-              >
-                <Text
-                  style={
-                    [
-                      {
-                        "fontSize": 16,
-                        "fontWeight": "400",
-                        "lineHeight": 24,
-                      },
-                    ]
-                  }
-                >
-                  Amount
-                </Text>
-                <View
-                  style={
-                    {
-                      "flex": 1,
-                      "justifyContent": "center",
-                    }
-                  }
-                >
-                  <TextInput
-                    accessibilityLabel="Amount"
-                    keyboardType="decimal-pad"
-                    onChangeText={[Function]}
-                    placeholder="0.00"
-                    placeholderTextColor="#888"
-                    style={
-                      {
-                        "flex": 1,
-                        "fontSize": 16,
-                        "paddingBottom": 0,
-                        "paddingTop": 0,
-                        "textAlign": "right",
-                      }
-                    }
-                    testID="float-input"
-                    value="0"
-                  />
-                </View>
-                <View
-                  style={
-                    {
-                      "marginLeft": 2,
-                    }
-                  }
-                >
-                  <Text
-                    style={
-                      [
-                        {
-                          "fontSize": 16,
-                          "fontWeight": "400",
-                          "lineHeight": 24,
-                        },
-                      ]
-                    }
-                  >
-                    EUR
-                  </Text>
-                </View>
-              </View>
-            </View>
-            <View>
-              <Text
-                style={
-                  [
-                    {
-                      "fontSize": 16,
-                      "fontWeight": "500",
-                      "lineHeight": 24,
-                    },
-                    [
-                      {
-                        "marginBottom": 2,
-                        "textTransform": "uppercase",
-                      },
-                      undefined,
-                    ],
-                  ]
-                }
-              >
-                Paid by
-              </Text>
-              <View
-                style={
-                  [
-                    {
-                      "flexDirection": "row",
-                      "flexWrap": "wrap",
-                      "gap": 8,
-                    },
-                    undefined,
-                  ]
-                }
-              >
-                <View
-                  accessibilityLabel="Alice"
-                  accessibilityRole="button"
-                  accessibilityState={
-                    {
-                      "busy": undefined,
-                      "checked": undefined,
-                      "disabled": undefined,
-                      "expanded": undefined,
-                      "selected": true,
-                    }
-                  }
-                  accessibilityValue={
-                    {
-                      "max": undefined,
-                      "min": undefined,
-                      "now": undefined,
-                      "text": undefined,
-                    }
-                  }
-                  accessible={true}
-                  collapsable={false}
-                  focusable={true}
-                  onBlur={[Function]}
-                  onClick={[Function]}
-                  onFocus={[Function]}
-                  onResponderGrant={[Function]}
-                  onResponderMove={[Function]}
-                  onResponderRelease={[Function]}
-                  onResponderTerminate={[Function]}
-                  onResponderTerminationRequest={[Function]}
-                  onStartShouldSetResponder={[Function]}
-                  style={
-                    {
-                      "backgroundColor": "hsl(200 80% 40%)",
-                      "borderRadius": 16,
-                      "paddingHorizontal": 12,
-                      "paddingVertical": 8,
-                    }
-                  }
-                >
-                  <Text
-                    style={
-                      [
-                        {
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "lineHeight": 20,
-                        },
-                        {
-                          "color": "white",
-                        },
-                      ]
-                    }
-                  >
-                    Alice
-                  </Text>
-                </View>
-                <View
-                  accessibilityLabel="Bob"
-                  accessibilityRole="button"
-                  accessibilityState={
-                    {
-                      "busy": undefined,
-                      "checked": undefined,
-                      "disabled": undefined,
-                      "expanded": undefined,
-                      "selected": false,
-                    }
-                  }
-                  accessibilityValue={
-                    {
-                      "max": undefined,
-                      "min": undefined,
-                      "now": undefined,
-                      "text": undefined,
-                    }
-                  }
-                  accessible={true}
-                  collapsable={false}
-                  focusable={true}
-                  onBlur={[Function]}
-                  onClick={[Function]}
-                  onFocus={[Function]}
-                  onResponderGrant={[Function]}
-                  onResponderMove={[Function]}
-                  onResponderRelease={[Function]}
-                  onResponderTerminate={[Function]}
-                  onResponderTerminationRequest={[Function]}
-                  onStartShouldSetResponder={[Function]}
-                  style={
-                    {
-                      "backgroundColor": "hsl(0 0% 88%)",
-                      "borderRadius": 16,
-                      "paddingHorizontal": 12,
-                      "paddingVertical": 8,
-                    }
-                  }
-                >
-                  <Text
-                    style={
-                      [
-                        {
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "lineHeight": 20,
-                        },
-                        {
-                          "color": "black",
-                        },
-                      ]
-                    }
-                  >
-                    Bob
-                  </Text>
-                </View>
-              </View>
-            </View>
-            <View>
-              <View
-                style={
-                  {
-                    "gap": 8,
-                  }
-                }
-              >
-                <Text
-                  style={
-                    [
-                      {
-                        "fontSize": 16,
-                        "fontWeight": "500",
-                        "lineHeight": 24,
-                      },
-                      [
-                        {
-                          "marginBottom": 2,
-                          "textTransform": "uppercase",
-                        },
-                        undefined,
-                      ],
-                    ]
-                  }
-                >
-                  Split the expense
-                </Text>
-                <View
-                  style={
-                    [
-                      {
-                        "flexDirection": "row",
-                        "flexWrap": "wrap",
-                        "gap": 8,
-                      },
-                      undefined,
-                    ]
-                  }
-                >
-                  <View
-                    accessibilityLabel="Equally"
-                    accessibilityRole="button"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": undefined,
-                        "disabled": undefined,
-                        "expanded": undefined,
-                        "selected": true,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onBlur={[Function]}
-                    onClick={[Function]}
-                    onFocus={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
-                    style={
-                      {
-                        "backgroundColor": "hsl(200 80% 40%)",
-                        "borderRadius": 16,
-                        "paddingHorizontal": 12,
-                        "paddingVertical": 8,
-                      }
-                    }
-                  >
-                    <Text
-                      style={
-                        [
-                          {
-                            "fontSize": 14,
-                            "fontWeight": "400",
-                            "lineHeight": 20,
-                          },
-                          {
-                            "color": "white",
-                          },
-                        ]
-                      }
-                    >
-                      Equally
-                    </Text>
-                  </View>
-                  <View
-                    accessibilityLabel="Percentage"
-                    accessibilityRole="button"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": undefined,
-                        "disabled": undefined,
-                        "expanded": undefined,
-                        "selected": false,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onBlur={[Function]}
-                    onClick={[Function]}
-                    onFocus={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
-                    style={
-                      {
-                        "backgroundColor": "hsl(0 0% 88%)",
-                        "borderRadius": 16,
-                        "paddingHorizontal": 12,
-                        "paddingVertical": 8,
-                      }
-                    }
-                  >
-                    <Text
-                      style={
-                        [
-                          {
-                            "fontSize": 14,
-                            "fontWeight": "400",
-                            "lineHeight": 20,
-                          },
-                          {
-                            "color": "black",
-                          },
-                        ]
-                      }
-                    >
-                      Percentage
-                    </Text>
-                  </View>
-                  <View
-                    accessibilityLabel="Amount"
-                    accessibilityRole="button"
-                    accessibilityState={
-                      {
-                        "busy": undefined,
-                        "checked": undefined,
-                        "disabled": undefined,
-                        "expanded": undefined,
-                        "selected": false,
-                      }
-                    }
-                    accessibilityValue={
-                      {
-                        "max": undefined,
-                        "min": undefined,
-                        "now": undefined,
-                        "text": undefined,
-                      }
-                    }
-                    accessible={true}
-                    collapsable={false}
-                    focusable={true}
-                    onBlur={[Function]}
-                    onClick={[Function]}
-                    onFocus={[Function]}
-                    onResponderGrant={[Function]}
-                    onResponderMove={[Function]}
-                    onResponderRelease={[Function]}
-                    onResponderTerminate={[Function]}
-                    onResponderTerminationRequest={[Function]}
-                    onStartShouldSetResponder={[Function]}
-                    style={
-                      {
-                        "backgroundColor": "hsl(0 0% 88%)",
-                        "borderRadius": 16,
-                        "paddingHorizontal": 12,
-                        "paddingVertical": 8,
-                      }
-                    }
-                  >
-                    <Text
-                      style={
-                        [
-                          {
-                            "fontSize": 14,
-                            "fontWeight": "400",
-                            "lineHeight": 20,
-                          },
-                          {
-                            "color": "black",
-                          },
-                        ]
-                      }
-                    >
-                      Amount
-                    </Text>
-                  </View>
-                </View>
-                <View
-                  style={
-                    [
-                      {
-                        "gap": 1,
-                      },
-                      undefined,
-                    ]
-                  }
-                >
-                  <View
-                    style={
-                      {
-                        "alignItems": "center",
-                        "backgroundColor": "white",
-                        "borderBottomLeftRadius": 0,
-                        "borderBottomRightRadius": 0,
-                        "borderTopLeftRadius": 8,
-                        "borderTopRightRadius": 8,
-                        "flexDirection": "row",
-                        "height": 55,
-                        "justifyContent": "space-between",
-                        "paddingHorizontal": 16,
-                      }
-                    }
-                  >
-                    <Text
-                      numberOfLines={1}
-                      style={
-                        [
-                          {
-                            "fontSize": 16,
-                            "fontWeight": "400",
-                            "lineHeight": 24,
-                          },
-                        ]
-                      }
-                    >
-                      Alice
-                    </Text>
-                    <Text
-                      style={
-                        [
-                          {
-                            "fontSize": 16,
-                            "fontWeight": "400",
-                            "lineHeight": 24,
-                          },
-                        ]
-                      }
-                    >
-                      €0.00
-                    </Text>
-                  </View>
-                  <View
-                    style={
-                      {
-                        "alignItems": "center",
-                        "backgroundColor": "white",
-                        "borderBottomLeftRadius": 8,
-                        "borderBottomRightRadius": 8,
-                        "borderTopLeftRadius": 0,
-                        "borderTopRightRadius": 0,
-                        "flexDirection": "row",
-                        "height": 55,
-                        "justifyContent": "space-between",
-                        "paddingHorizontal": 16,
-                      }
-                    }
-                  >
-                    <Text
-                      numberOfLines={1}
-                      style={
-                        [
-                          {
-                            "fontSize": 16,
-                            "fontWeight": "400",
-                            "lineHeight": 24,
-                          },
-                        ]
-                      }
-                    >
-                      Bob
-                    </Text>
-                    <Text
-                      style={
-                        [
-                          {
-                            "fontSize": 16,
-                            "fontWeight": "400",
-                            "lineHeight": 24,
-                          },
-                        ]
-                      }
-                    >
-                      €0.00
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </View>
-        </View>
-      </RCTScrollView>
-    </RNCSafeAreaView>
+            synchronousShadowStateUpdatesEnabled={true}
+            title="Create an expense"
+            titleColor="black"
+            topInsetEnabled={false}
+            translucent={false}
+            userInterfaceStyle="light"
+          />
+        </RNSScreen>
+      </RNSScreenStack>
+    </View>
   </RNCSafeAreaView>
 </RNCSafeAreaProvider>
 `;

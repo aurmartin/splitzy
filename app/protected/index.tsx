@@ -5,7 +5,6 @@ import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { tables } from "@/lib/db/schema";
-import { Env } from "@/lib/env";
 import { Group, useGroups } from "@/lib/groups";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -64,24 +63,6 @@ const Groups = React.memo(function Groups() {
   );
 });
 
-const ScreenTitle = React.memo(function ScreenTitle() {
-  const title = React.useMemo(() => {
-    if (Env.APP_ENV === "development") {
-      return "Splitzy Dev";
-    }
-    if (Env.APP_ENV === "preview") {
-      return "Splitzy Preview";
-    }
-    return "Splitzy";
-  }, []);
-
-  return (
-    <Text type="display" style={{ marginTop: 16, marginBottom: 16 }}>
-      {title}
-    </Text>
-  );
-});
-
 export default function GroupsScreen() {
   const router = useRouter();
 
@@ -91,8 +72,6 @@ export default function GroupsScreen() {
 
   return (
     <Screen>
-      <ScreenTitle />
-
       <Groups />
 
       <FAB onPress={onAddClick}>

@@ -2,6 +2,7 @@ import NewExpenseScreen from "@/app/protected/groups/[groupId]/new-expense";
 import { tables } from "@/lib/db/schema";
 import { system } from "@/lib/test-setup";
 import { createGroup } from "@/lib/test-factories";
+import { pressHeaderButton } from "@/lib/test-header";
 import { renderRouter } from "@/lib/test-utils";
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { useActionSheet } from "@expo/react-native-action-sheet";
@@ -41,7 +42,7 @@ describe("NewExpenseScreen", () => {
     await user.type(screen.getByLabelText("Title"), "Test expense");
     await user.type(screen.getAllByLabelText(/Amount/)[0], "100");
     await user.press(screen.getByRole("button", { name: /Alice/ }));
-    await user.press(screen.getByLabelText("Save"));
+    await pressHeaderButton("Save");
 
     await waitFor(async () => {
       const expenses = await system.db
@@ -63,7 +64,7 @@ describe("NewExpenseScreen", () => {
     });
 
     await user.clear(screen.getByLabelText("Title"));
-    await user.press(screen.getByLabelText("Save"));
+    await pressHeaderButton("Save");
 
     await screen.findByText("Please enter a title");
   });

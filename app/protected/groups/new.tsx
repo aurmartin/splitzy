@@ -5,8 +5,7 @@ import { ListGroup } from "@/components/list-group";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
-import { TopBar } from "@/components/top-bar";
-import { TopBarSaveAction } from "@/components/top-bar-action";
+import { HeaderActions } from "@/components/header-actions";
 import { getDeviceCurrency } from "@/lib/currency";
 import { type Currency } from "@/lib/currency-codes";
 import { useAddGroup } from "@/lib/groups";
@@ -63,7 +62,8 @@ const GroupForm = () => {
 
   return (
     <Screen>
-      <TopBar title={t("newGroup.title")} rightActions={<TopBarSaveAction key="create" onPress={handleSubmit} />} />
+      <Stack.Title>{t("newGroup.title")}</Stack.Title>
+      <HeaderActions actions={[{ label: t("common.save"), icon: "save", onPress: handleSubmit }]} />
       <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <TextInput value={name} onChangeText={setName} placeholder={t("common.name")} />
 
@@ -100,12 +100,5 @@ const GroupForm = () => {
 };
 
 export default function NewGroupScreen() {
-  const { t } = useTranslation();
-
-  return (
-    <View style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: t("newGroup.screenTitle") }} />
-      <GroupForm />
-    </View>
-  );
+  return <GroupForm />;
 }

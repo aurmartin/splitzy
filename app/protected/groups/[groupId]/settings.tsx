@@ -7,13 +7,12 @@ import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
-import { TopBar } from "@/components/top-bar";
-import { TopBarSaveAction } from "@/components/top-bar-action";
+import { HeaderActions } from "@/components/header-actions";
 import { DisplayableError } from "@/lib/displayable-error";
 import { useExpenses } from "@/lib/expenses";
 import { deleteGroup, getMe, getMembersInExpenses, leaveGroup, updateGroup, useGroup, type Group } from "@/lib/groups";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, View } from "react-native";
@@ -115,7 +114,8 @@ function GroupSettingsForm({ group }: { group: Group }) {
 
   return (
     <Screen>
-      <TopBar title={t("groupSettings.title")} rightActions={<TopBarSaveAction key="save" onPress={handleSave} />} />
+      <Stack.Title>{t("groupSettings.title")}</Stack.Title>
+      <HeaderActions actions={[{ label: t("common.save"), icon: "save", onPress: handleSave }]} />
 
       <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <Label>{t("common.name")}</Label>

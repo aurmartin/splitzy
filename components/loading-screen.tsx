@@ -1,12 +1,13 @@
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Screen } from "@/components/screen";
+import { type Edge } from "react-native-safe-area-context";
 import { Colors } from "@/lib/constants";
 import { Text } from "@/components/text";
 
-export default function LoadingScreen(props: { message: string }) {
+export default function LoadingScreen(props: { message: string; edges?: Edge[] }) {
   return (
-    <Screen>
+    <Screen edges={props.edges}>
       <View
         style={{
           flex: 1,

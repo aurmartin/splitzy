@@ -5,8 +5,7 @@ import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
-import { TopBar } from "@/components/top-bar";
-import { TopBarAction } from "@/components/top-bar-action";
+import { HeaderActions } from "@/components/header-actions";
 import { useBalance } from "@/lib/balance";
 import { getAbsoluteAmount, getAmountColor } from "@/lib/currency";
 import { Env } from "@/lib/env";
@@ -15,7 +14,7 @@ import { Group, useGroup, useMe, getMe } from "@/lib/groups";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { Ionicons } from "@expo/vector-icons";
-import { Redirect, router, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, router, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -260,19 +259,20 @@ const GroupScreen = React.memo(function GroupScreen() {
 
   return (
     <Screen style={{ paddingBottom: 0 }}>
-      <TopBar
-        title={group.name}
-        rightActions={
-          <>
-            <TopBarAction key="share" label={t("group.share")} iconName="share-outline" onPress={shareGroup} />
-            <TopBarAction
-              key="settings"
-              label={t("group.settings")}
-              iconName="settings-outline"
-              onPress={() => router.navigate(`/protected/groups/${group.id}/settings`)}
-            />
-          </>
-        }
+      <Stack.Title>{group.name}</Stack.Title>
+      <HeaderActions
+        actions={[
+          {
+            label: t("group.share"),
+            icon: "share",
+            onPress: shareGroup,
+          },
+          {
+            label: t("group.settings"),
+            icon: "settings",
+            onPress: () => router.navigate(`/protected/groups/${group.id}/settings`),
+          },
+        ]}
       />
 
       <BalanceDisplay group={group} />

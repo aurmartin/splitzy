@@ -11,7 +11,7 @@ import { Text } from "react-native";
 const routerContext = {
   "/redirect": () => <RedirectScreen />,
   "/login": () => <Text>Login Page</Text>,
-  "/protected": () => <Text>Protected</Text>,
+  "/protected/index": () => <Text>Protected</Text>,
 };
 
 jest.mock("@sentry/react-native", () => ({

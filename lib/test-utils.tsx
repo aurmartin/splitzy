@@ -1,3 +1,4 @@
+import ProtectedLayout from "@/app/protected/_layout";
 import { SnackBarProvider } from "@/components/snack-bar";
 import { SystemProvider } from "@/components/system-provider";
 import { Database, tables } from "@/lib/db/schema";
@@ -5,7 +6,7 @@ import { System } from "@/lib/system";
 import { render, type RenderOptions } from "@testing-library/react-native";
 import BetterSqliteDatabase from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { RenderRouterOptions, renderRouter, type MockContextConfig } from "expo-router/testing-library";
+import { RenderRouterOptions, renderRouter } from "expo-router/testing-library";
 import React, { type ReactElement } from "react";
 
 const AllTheProviders = ({ children, system }: { children: ReactElement; system: System | null }) => {
@@ -24,16 +25,14 @@ const customRender = (ui: ReactElement, system: System | null, options?: Omit<Re
   return render(ui, { wrapper, ...options });
 };
 
-const customRenderRouter = (
-  context: MockContextConfig,
-  system: System,
-  options?: Omit<RenderRouterOptions, "wrapper">,
-) => {
+type RouterContext = Record<string, () => ReactElement>;
+
+const customRenderRouter = (context: RouterContext, system: System, options?: Omit<RenderRouterOptions, "wrapper">) => {
   const wrapper = ({ children }: { children: ReactElement }) => (
     <AllTheProviders system={system}>{children}</AllTheProviders>
   );
 
-  return renderRouter(context, { ...options, wrapper });
+  return renderRouter({ "/protected/_layout": ProtectedLayout, ...context }, { ...options, wrapper });
 };
 
 const createDatabase = () => {
@@ -48,4 +47,9 @@ const clearDatabase = (db: Database) => {
 };
 
 export * from "@testing-library/react-native";
-export { clearDatabase, createDatabase, customRender as render, customRenderRouter as renderRouter };
+export {
+  clearDatabase,
+  createDatabase,
+  customRender as render,
+  customRenderRouter as renderRouter,
+};
