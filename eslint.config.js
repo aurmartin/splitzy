@@ -35,6 +35,17 @@ module.exports = defineConfig([
     },
   },
   {
+    // Integration tests read the Supabase service role key, which must stay out of `Env`: its client
+    // variables are copied into the app config's `extra` and so shipped in the app.
+    ignores: ["env.js", "lib/env.js", "test/integration/**"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "process", property: "env", message: "Use `Env` from `@/lib/env`, which is validated." },
+      ],
+    },
+  },
+  {
     ignores: [
       "**/node_modules",
       ".claude/**/*",
