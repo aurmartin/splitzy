@@ -3,13 +3,33 @@ import { System } from "@/lib/system";
 import { Money, type Currency } from "@/lib/money";
 import { desc, eq } from "drizzle-orm";
 
-import type { Expense, Receipt, Split } from "./types";
+import type { Expense, Receipt } from "./types";
 
+// The JSON shapes of `splitExpense` and `receipt` as stored in SQLite.
 type MoneyRecord = {
   amount: number;
   currency: Currency;
   precision: number;
 };
+
+type ReceiptRecord = {
+  title: string;
+  date: string;
+  total: MoneyRecord;
+  items: {
+    description: string;
+    humanReadableDescription: string;
+    price: MoneyRecord;
+    paid_for: string[];
+  }[];
+};
+
+type SplitRecord = { total: MoneyRecord; members: string[] } & (
+  | { type: "percentage"; ratios: { [member: string]: number } }
+  | { type: "equal" }
+  | { type: "amount"; amounts: Record<string, MoneyRecord> }
+  | { type: "receipt"; receipt: ReceiptRecord }
+);
 
 function getExpense(system: System, id: string): Expense | null {
   const rows = system.db.select().from(expensesTable).where(eq(expensesTable.id, id)).limit(1).all();
@@ -88,28 +108,26 @@ function decodeExpenseRecord(record: ExpenseRecord): Expense {
   };
 }
 
-function decodeSplitExpense(decoded: any): Expense["splitExpense"] {
+function decodeSplitExpense(decoded: SplitRecord): Expense["splitExpense"] {
   const total = Money.create({
     amount: decoded.total.amount,
     currency: decoded.total.currency,
     precision: decoded.total.precision,
   });
 
-  const members = decoded.members as string[];
-  const type = decoded.type as Split["type"];
+  const { members } = decoded;
 
-  switch (type) {
+  switch (decoded.type) {
     case "percentage":
-      return { type, total, members, ratios: decoded.ratios };
+      return { type: decoded.type, total, members, ratios: decoded.ratios };
     case "equal":
-      return { type, total, members };
+      return { type: decoded.type, total, members };
     case "amount":
-      const amounts = decoded.amounts as Record<string, MoneyRecord>;
       return {
-        type,
+        type: decoded.type,
         total,
         members,
-        amounts: Object.entries(amounts).reduce(
+        amounts: Object.entries(decoded.amounts).reduce(
           (acc, [member, amount]) => {
             acc[member] = Money.create({
               amount: amount.amount,
@@ -124,7 +142,7 @@ function decodeSplitExpense(decoded: any): Expense["splitExpense"] {
       };
     case "receipt":
       return {
-        type,
+        type: decoded.type,
         total,
         members,
         receipt: decodeReceipt(decoded.receipt)!,
@@ -132,7 +150,7 @@ function decodeSplitExpense(decoded: any): Expense["splitExpense"] {
   }
 }
 
-function decodeReceipt(decoded: any): Receipt | null {
+function decodeReceipt(decoded: ReceiptRecord | null): Receipt | null {
   if (decoded === null) {
     return null;
   }
@@ -145,7 +163,7 @@ function decodeReceipt(decoded: any): Receipt | null {
       currency: decoded.total.currency,
       precision: decoded.total.precision,
     }),
-    items: decoded.items.map((item: any) => ({
+    items: decoded.items.map((item) => ({
       description: item.description,
       humanReadableDescription: item.humanReadableDescription,
       price: Money.create({

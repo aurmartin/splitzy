@@ -1,10 +1,10 @@
-import type { Database } from "@/lib/db/schema";
-import { SyncableTable, syncQueue, tables } from "@/lib/db/schema";
-import { RemoteOperation, type SyncOperation } from "@/lib/operation";
+import { SyncableTable, syncQueue, tables, type Database, type SyncQueueRecord } from "@/lib/db/schema";
+import { RemoteOperation, type Row, type SyncOperation } from "@/lib/operation";
 import type { SupabaseConnector } from "@/lib/supabase-connector";
 import { asyncTime, createLogger, generateId } from "@/lib/utils";
 import NetInfo from "@react-native-community/netinfo";
 import * as Sentry from "@sentry/react-native";
+import type { PostgrestError } from "@supabase/supabase-js";
 import { asc, eq, getTableName } from "drizzle-orm";
 
 type TableListener = () => void;
@@ -22,6 +22,11 @@ const FATAL_RESPONSE_CODES = [
   // INSUFFICIENT PRIVILEGE - typically a row-level security violation
   new RegExp("^42501$"),
 ];
+
+const getErrorCode = (error: unknown) =>
+  typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+    ? error.code
+    : undefined;
 
 class SyncEngine {
   private supabaseConnector: SupabaseConnector;
@@ -127,7 +132,7 @@ class SyncEngine {
     this.notifyTableListeners(table);
   }
 
-  async insert(table: SyncableTable, id: string, data: Record<string, any>) {
+  async insert(table: SyncableTable, id: string, data: Record<string, unknown>) {
     const updateFields = { ...data, id };
 
     logger.debug("Insert operation table =", getTableName(table), "- id =", id);
@@ -156,7 +161,7 @@ class SyncEngine {
     }
   }
 
-  async update(table: SyncableTable, id: string, data: Record<string, any>) {
+  async update(table: SyncableTable, id: string, data: Record<string, unknown>) {
     const updateFields = { ...data, id };
 
     logger.debug("Update operation table =", getTableName(table), "- id =", id);
@@ -265,14 +270,14 @@ class SyncEngine {
       } else {
         logger.warn(`syncTableFromRemote(${getTableName(table)}) found no data in supabase.`);
       }
-    } catch (error: any) {
+    } catch (error) {
       Sentry.captureException(error, { level: "error" });
-      logger.error("Error refreshing table", getTableName(table), error?.message || error);
+      logger.error("Error refreshing table", getTableName(table), error instanceof Error ? error.message : error);
       throw error;
     }
   }
 
-  private mergeLocalOperations(entity: any, operations: SyncOperation[]) {
+  private mergeLocalOperations(entity: Row, operations: SyncOperation[]): Row | null {
     let result = entity;
 
     for (const operation of operations) {
@@ -337,24 +342,22 @@ class SyncEngine {
       );
 
       try {
-        let result: any;
+        let result: { error: PostgrestError | null };
+        const data = { ...operation.changes, id: operation.entityId };
 
-        if (operation.operationType === "insert") {
-          const data: any = {
-            ...operation.changes,
-            id: operation.entityId,
-          };
-
-          result = await this.supabaseConnector.insert(operation.entityTable, data);
-        } else if (operation.operationType === "update") {
-          const data: any = {
-            ...operation.changes,
-            id: operation.entityId,
-          };
-
-          result = await this.supabaseConnector.update(operation.entityTable, operation.entityId, data);
-        } else if (operation.operationType === "delete") {
-          result = await this.supabaseConnector.delete(operation.entityTable, operation.entityId);
+        switch (operation.operationType) {
+          case "insert":
+            result = await this.supabaseConnector.insert(operation.entityTable, data);
+            break;
+          case "update":
+            result = await this.supabaseConnector.update(operation.entityTable, operation.entityId, data);
+            break;
+          case "delete":
+            result = await this.supabaseConnector.delete(operation.entityTable, operation.entityId);
+            break;
+          default:
+            // `operationType` is free text in SQLite: never fall back to a remote delete.
+            throw new Error(`Unknown operation type: ${operation.operationType satisfies never}`);
         }
 
         if (result.error) {
@@ -363,11 +366,12 @@ class SyncEngine {
 
         // Remove the operation from the queue
         await this.db.delete(syncQueue).where(eq(syncQueue.id, operation.id));
-      } catch (error: any) {
+      } catch (error) {
         Sentry.captureException(error, { level: "error" });
         logger.error("Error processing operation.", operation, error);
 
-        if (typeof error.code == "string" && FATAL_RESPONSE_CODES.some((regex) => regex.test(error.code))) {
+        const code = getErrorCode(error);
+        if (code !== undefined && FATAL_RESPONSE_CODES.some((regex) => regex.test(code))) {
           await this.rollback(operation);
         } else {
           throw error;
@@ -424,7 +428,7 @@ class SyncEngine {
     return rows.map((row) => this.decodeOperation(row));
   }
 
-  private decodeOperation(row: any): SyncOperation {
+  private decodeOperation(row: SyncQueueRecord): SyncOperation {
     return {
       id: row.id,
       operationType: row.operationType as SyncOperation["operationType"],

@@ -3,7 +3,6 @@ import { DimensionValue, View, ViewStyle } from "react-native";
 
 type ListGroupChildProps = {
   style?: ViewStyle;
-  [key: string]: any;
 };
 
 type ListGroupProps = {

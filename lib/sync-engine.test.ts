@@ -5,6 +5,7 @@ import { waitFor } from "@/test/test-utils";
 import { generateId } from "@/lib/utils";
 import { expect } from "@jest/globals";
 import { type RealtimePostgresChangesPayload } from "@/lib/supabase-connector";
+import { type Row } from "@/lib/operation";
 
 const group = buildGroup();
 
@@ -25,7 +26,7 @@ const buildRealtimeMessage = (
   eventType: "INSERT" | "UPDATE" | "DELETE",
   table: "groups" | "expenses",
   entity: GroupRecord | ExpenseRecord,
-): RealtimePostgresChangesPayload<any> => ({
+): RealtimePostgresChangesPayload<Row> => ({
   eventType,
   new: entity,
   old: eventType === "DELETE" ? entity : {},

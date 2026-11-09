@@ -77,7 +77,8 @@ const MemoryUsageInfo = () => {
   useEffect(() => {
     if (Platform.OS === "web") {
       const interval = setInterval(() => {
-        setUsed((performance as any).memory.usedJSHeapSize);
+        // `performance.memory` is a non-standard Chrome API, missing from the DOM typings.
+        setUsed((performance as Performance & { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize);
       }, 500);
       return () => clearInterval(interval);
     }

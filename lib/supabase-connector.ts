@@ -6,7 +6,7 @@ import {
 } from "@supabase/supabase-js";
 import { tables } from "./db/schema";
 import { Env } from "./env";
-import type { OperationType, RemoteOperation } from "./operation";
+import type { OperationType, RemoteOperation, Row } from "./operation";
 import { System } from "./system";
 import { createLogger } from "./utils";
 
@@ -98,19 +98,19 @@ export class SupabaseConnector {
   private realtimeSubscribeToTable(table: TableName) {
     this.client
       .channel(table)
-      .on("postgres_changes", { event: "*", schema: "public", table }, (message) =>
+      .on<Row>("postgres_changes", { event: "*", schema: "public", table }, (message) =>
         this.handleRealtimeMessage(table, message),
       )
       .subscribe();
   }
 
-  handleRealtimeMessage(table: TableName, payload: RealtimePostgresChangesPayload<any>) {
+  handleRealtimeMessage(table: TableName, payload: RealtimePostgresChangesPayload<Row>) {
     const remoteOperation = this.remoteOperationFromPayload(table, payload);
 
     this.realtimeEventListeners[table].forEach((listener) => listener(remoteOperation));
   }
 
-  private remoteOperationFromPayload(table: TableName, payload: RealtimePostgresChangesPayload<any>): RemoteOperation {
+  private remoteOperationFromPayload(table: TableName, payload: RealtimePostgresChangesPayload<Row>): RemoteOperation {
     let type: OperationType;
     let entityId: string;
 
@@ -125,7 +125,8 @@ export class SupabaseConnector {
         break;
       case "DELETE":
         type = "delete";
-        entityId = payload.old.id;
+        // `old` only holds the replica identity columns, which always include the primary key.
+        entityId = payload.old.id!;
         break;
     }
 
@@ -180,8 +181,8 @@ export class SupabaseConnector {
   async selectAll(
     table: string,
     pageSize = SELECT_PAGE_SIZE,
-  ): Promise<{ data: any[]; error: null } | { data: null; error: PostgrestError }> {
-    const rows: any[] = [];
+  ): Promise<{ data: Row[]; error: null } | { data: null; error: PostgrestError }> {
+    const rows: Row[] = [];
     let lastId: string | undefined;
 
     while (true) {
@@ -205,11 +206,11 @@ export class SupabaseConnector {
     }
   }
 
-  insert(table: string, data: Record<string, any>) {
+  insert(table: string, data: Record<string, unknown>) {
     return this.client.from(table).insert(data);
   }
 
-  update(table: string, id: string, data: Record<string, any>) {
+  update(table: string, id: string, data: Record<string, unknown>) {
     return this.client.from(table).update(data).eq("id", id);
   }
 

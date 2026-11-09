@@ -61,12 +61,12 @@ export default function LoginScreen() {
         type: "success",
         payload: t("login.checkEmail"),
       });
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error in signInWithEmail", error);
 
       dispatch({
         type: "error",
-        payload: error?.message || t("common.error"),
+        payload: (error instanceof Error && error.message) || t("common.error"),
       });
     }
   }, [dispatch, system.supabaseConnector, email, t]);

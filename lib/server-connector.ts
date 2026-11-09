@@ -29,7 +29,7 @@ class ServerConnector {
     return { Authorization: `Bearer ${accessToken}` };
   }
 
-  async post(path: string, body: any) {
+  async post(path: string, body: unknown) {
     const authHeaders = await this.authHeaders();
     const headers = {
       ...authHeaders,

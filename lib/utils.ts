@@ -22,17 +22,17 @@ export const asyncTime = async <T>(name: string, fn: () => Promise<T>): Promise<
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
-const doLog = (level: LogLevel, module: string, ...args: any[]) => {
+const doLog = (level: LogLevel, module: string, ...args: unknown[]) => {
   const timestamp = new Date().toISOString();
   console[level](`${timestamp} ${module}:`, ...args);
 };
 
 export const createLogger = (module: string) => {
   return {
-    debug: (...args: any[]) => doLog("debug", module, ...args),
-    info: (...args: any[]) => doLog("info", module, ...args),
-    warn: (...args: any[]) => doLog("warn", module, ...args),
-    error: (...args: any[]) => doLog("error", module, ...args),
+    debug: (...args: unknown[]) => doLog("debug", module, ...args),
+    info: (...args: unknown[]) => doLog("info", module, ...args),
+    warn: (...args: unknown[]) => doLog("warn", module, ...args),
+    error: (...args: unknown[]) => doLog("error", module, ...args),
   };
 };
 
