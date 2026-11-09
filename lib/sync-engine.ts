@@ -376,11 +376,11 @@ class SyncEngine {
         // Remove the operation from the queue
         await this.db.delete(syncQueue).where(eq(syncQueue.id, operation.id));
       } catch (error) {
-        Sentry.captureException(error, { level: "error" });
         logger.error("Error processing operation.", operation, error);
 
         const code = getErrorCode(error);
         if (code !== undefined && FATAL_RESPONSE_CODES.some((regex) => regex.test(code))) {
+          Sentry.captureException(error, { level: "error" });
           await this.rollback(operation);
         } else {
           throw error;
