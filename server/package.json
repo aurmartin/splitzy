@@ -2,11 +2,13 @@
   "name": "server",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "start": "tsx --env-file-if-exists=.env index.ts",
-    "watch": "nodemon --ext 'ts' --exec 'tsx --env-file-if-exists=.env index.ts'"
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "watch": "nodemon --ext ts --exec \"tsx --env-file-if-exists=.env index.ts\"",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -15,15 +17,16 @@
     "@google/genai": "^3.6.1",
     "@supabase/supabase-js": "^2.119.0",
     "express": "^5.3.0",
-    "morgan": "^1.12.1",
-    "tsx": "^4.23.15"
+    "morgan": "^1.12.1"
   },
   "private": true,
   "packageManager": "pnpm@10.10.0+sha512.d615db246fe70f25dcfea6d8d73dee782ce23e2245e3c4f6f888249fb568149318637dca73c2c5c8ef2a4ca0d5657fb9567188bfab47f566d1ee6ce987815c39",
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/morgan": "^1.9.10",
+    "@types/node": "^24.19.2",
     "nodemon": "^3.1.14",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }
