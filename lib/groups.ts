@@ -69,19 +69,26 @@ const _addGroup = async (system: System, params: GroupCreateParams) => {
 export const useImportGroup = () => {
   const system = useSystem();
 
-  return useCallback(
-    async (groupId: string) => {
-      const user = await system.supabaseConnector.getUser();
+  return useCallback(async (groupId: string) => importGroup(system, groupId), [system]);
+};
 
-      await system.supabaseConnector.insert("members", {
-        user_id: user.data.user!.id,
-        group_id: groupId,
-      });
+export const importGroup = async (system: System, groupId: string) => {
+  const { data, error: userError } = await system.supabaseConnector.getUser();
 
-      await system.syncEngine.syncTableFromRemote(groupsTable);
-    },
-    [system],
-  );
+  if (userError) {
+    throw userError;
+  }
+
+  const { error } = await system.supabaseConnector.insert("members", {
+    user_id: data.user.id,
+    group_id: groupId,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  await system.syncEngine.syncTableFromRemote(groupsTable);
 };
 
 const checkGroupCreateParams = (params: GroupCreateParams) => {

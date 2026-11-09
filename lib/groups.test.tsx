@@ -1,6 +1,6 @@
 import { tables } from "@/lib/db/schema";
 import { DisplayableError } from "@/lib/displayable-error";
-import { deleteGroup, getGroupRow, getMe, leaveGroup, updateGroup, useGroups } from "@/lib/groups";
+import { deleteGroup, getGroupRow, getMe, importGroup, leaveGroup, updateGroup, useGroups } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { render, screen } from "@/test/test-utils";
@@ -141,5 +141,43 @@ describe("leaveGroup", () => {
 
     expect(getGroupRow(system, groupId)).toBeDefined();
     expect(getMe(system, groupId)).toBe("Alice");
+  });
+});
+
+describe("importGroup", () => {
+  let getUser: jest.SpyInstance;
+
+  beforeEach(() => {
+    getUser = jest
+      .spyOn(system.supabaseConnector, "getUser")
+      .mockResolvedValue({ data: { user: { id: "user-1" } }, error: null } as never);
+  });
+
+  afterEach(() => getUser.mockRestore());
+
+  it("joins the group, then syncs groups from Supabase", async () => {
+    const syncTableFromRemote = jest.spyOn(system.syncEngine, "syncTableFromRemote");
+
+    try {
+      await importGroup(system, "group-2");
+
+      expect(system.supabaseConnector.insert).toHaveBeenCalledWith("members", {
+        user_id: "user-1",
+        group_id: "group-2",
+      });
+      expect(syncTableFromRemote).toHaveBeenCalled();
+    } finally {
+      syncTableFromRemote.mockRestore();
+    }
+  });
+
+  it("fails when Supabase refuses the membership", async () => {
+    (system.supabaseConnector.insert as jest.Mock).mockResolvedValueOnce({
+      error: { message: "new row violates row-level security policy" },
+    });
+
+    await expect(importGroup(system, "group-2")).rejects.toEqual({
+      message: "new row violates row-level security policy",
+    });
   });
 });
