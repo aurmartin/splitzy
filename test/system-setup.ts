@@ -1,5 +1,5 @@
 import { System } from "@/lib/system";
-import { clearDatabase, createDatabase } from "@/lib/test-utils";
+import { clearDatabase, createDatabase } from "@/test/test-utils";
 
 let system: System;
 

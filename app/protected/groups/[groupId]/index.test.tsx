@@ -1,10 +1,10 @@
 import GroupScreen from "@/app/protected/groups/[groupId]/index";
 import { tables } from "@/lib/db/schema";
 import { encodeGroup, removeMe, setMe } from "@/lib/groups";
-import { system } from "@/lib/test-setup";
-import { buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/lib/test-factories";
-import { getHeaderItemLabels, getHeaderTitle, pressHeaderButton } from "@/lib/test-header";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/test/factories";
+import { getHeaderItemLabels, getHeaderTitle, pressHeaderButton } from "@/test/header";
+import { renderRouter } from "@/test/test-utils";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { eq } from "drizzle-orm";
 import { Share, Text } from "react-native";

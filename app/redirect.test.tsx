@@ -1,9 +1,9 @@
 import RedirectScreen from "@/app/redirect";
 import { SupabaseConnector } from "@/lib/supabase-connector";
-import { system } from "@/lib/test-setup";
+import { system } from "@/test/system-setup";
 import * as Sentry from "@sentry/react-native";
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
-import { renderRouter } from "@/lib/test-utils";
+import { renderRouter } from "@/test/test-utils";
 import { screen } from "@testing-library/react-native";
 import * as Linking from "expo-linking";
 import { Text } from "react-native";

@@ -1,7 +1,7 @@
 import { ExpenseRecord, GroupRecord, tables } from "@/lib/db/schema";
-import { system } from "@/lib/test-setup";
-import { buildExpenseRecord, buildGroup, buildGroupRecord } from "@/lib/test-factories";
-import { waitFor } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildExpenseRecord, buildGroup, buildGroupRecord } from "@/test/factories";
+import { waitFor } from "@/test/test-utils";
 import { generateId } from "@/lib/utils";
 import { expect } from "@jest/globals";
 import { type RealtimePostgresChangesPayload } from "@/lib/supabase-connector";

@@ -4,8 +4,8 @@ import { Env } from "@/lib/env";
 import type { Expense } from "@/lib/expenses";
 import { encodeExpense } from "@/lib/expenses/repository";
 import { encodeGroup, type Group } from "@/lib/groups";
-import { admin, type TestUser } from "@/lib/integration-test-setup";
-import { buildExpense, buildGroup } from "@/lib/test-factories";
+import { admin, type TestUser } from "@/test/integration/supabase";
+import { buildExpense, buildGroup } from "@/test/factories";
 
 const signIn = async (user: TestUser): Promise<Session> => {
   const client = createClient(Env.SUPABASE_URL, Env.SUPABASE_ANON_KEY, {

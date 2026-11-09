@@ -1,8 +1,8 @@
 import { createReceiptSplit } from "@/components/split-input/receipt-split";
 import { computeBalance } from "@/lib/balance";
 import { Money, type Currency } from "@/lib/money";
-import { buildExpense, buildGroup } from "@/lib/test-factories";
-import { system } from "@/lib/test-setup";
+import { buildExpense, buildGroup } from "@/test/factories";
+import { system } from "@/test/system-setup";
 
 const { ServerConnector } = jest.requireActual<typeof import("@/lib/server-connector")>("@/lib/server-connector");
 

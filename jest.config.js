@@ -1,6 +1,6 @@
 module.exports = {
   preset: "jest-expo",
-  setupFiles: ["./jest.setup.ts"],
+  setupFiles: ["<rootDir>/test/jest.setup.ts"],
   transform: {
     "^.+\\.mjs$": "babel-jest",
   },

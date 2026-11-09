@@ -1,7 +1,7 @@
 import { HeaderActions } from "@/components/header-actions";
-import { system } from "@/lib/test-setup";
-import { getHeaderItemLabels } from "@/lib/test-header";
-import { act, fireEvent, renderRouter, screen } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { getHeaderItemLabels } from "@/test/header";
+import { act, fireEvent, renderRouter, screen } from "@/test/test-utils";
 import React from "react";
 import { Pressable, Text } from "react-native";
 

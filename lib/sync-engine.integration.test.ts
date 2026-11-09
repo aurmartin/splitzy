@@ -1,11 +1,11 @@
 import { syncQueue, tables } from "@/lib/db/schema";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import { encodeGroup, getGroupRow } from "@/lib/groups";
-import { admin, createTestUser, type TestUser } from "@/lib/integration-test-setup";
-import { createTestExpenses, createTestGroup, renameGroup, signIn, waitUntil } from "@/lib/integration-test-utils";
+import { admin, createTestUser, type TestUser } from "@/test/integration/supabase";
+import { createTestExpenses, createTestGroup, renameGroup, signIn, waitUntil } from "@/test/integration/utils";
 import { System } from "@/lib/system";
-import { buildExpense, buildGroup } from "@/lib/test-factories";
-import { createDatabase } from "@/lib/test-utils";
+import { buildExpense, buildGroup } from "@/test/factories";
+import { createDatabase } from "@/test/test-utils";
 
 jest.unmock("@/lib/supabase-connector");
 

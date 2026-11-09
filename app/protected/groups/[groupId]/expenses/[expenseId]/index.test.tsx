@@ -1,9 +1,9 @@
 import ShowExpenseScreen from "@/app/protected/groups/[groupId]/expenses/[expenseId]/index";
 import { ExpensesRepository } from "@/lib/expenses/repository";
-import { system } from "@/lib/test-setup";
-import { buildGroup, createExpense, createGroup } from "@/lib/test-factories";
-import { pressHeaderMenuItem } from "@/lib/test-header";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildGroup, createExpense, createGroup } from "@/test/factories";
+import { pressHeaderMenuItem } from "@/test/header";
+import { renderRouter } from "@/test/test-utils";
 import { Alert, type AlertButton, Text } from "react-native";
 
 const group = buildGroup({ name: "Trip", members: ["Alice", "Bob"] });

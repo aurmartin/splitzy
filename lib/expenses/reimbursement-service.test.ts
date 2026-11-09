@@ -3,7 +3,7 @@ import { DisplayableError } from "@/lib/displayable-error";
 import { ExpenseService, ExpensesRepository, ReimbursementService } from "@/lib/expenses";
 import { type Group } from "@/lib/groups";
 import { Money } from "@/lib/money";
-import { system } from "@/lib/test-setup";
+import { system } from "@/test/system-setup";
 
 const eur = (amount: number) => Money.create({ amount, currency: "EUR" });
 

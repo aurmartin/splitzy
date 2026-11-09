@@ -1,6 +1,6 @@
-import { system } from "@/lib/test-setup";
-import { act, render, screen } from "@/lib/test-utils";
-import { buildExpense, buildGroup } from "@/lib/test-factories";
+import { system } from "@/test/system-setup";
+import { act, render, screen } from "@/test/test-utils";
+import { buildExpense, buildGroup } from "@/test/factories";
 import { Text, View } from "react-native";
 
 import { useExpense, useExpenses } from "./hooks";

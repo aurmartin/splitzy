@@ -31,8 +31,8 @@ jest.mock("expo-image-picker", () => ({
   }),
 }));
 
-jest.mock("./lib/env", () => {
-  return { Env: require("./env").ClientEnv };
+jest.mock("@/lib/env", () => {
+  return { Env: require("@/env").ClientEnv };
 });
 
 jest.mock("@/lib/supabase-connector");

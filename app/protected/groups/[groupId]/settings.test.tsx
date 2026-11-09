@@ -1,9 +1,9 @@
 import GroupSettingsScreen from "@/app/protected/groups/[groupId]/settings";
 import { getGroupRow, getMe } from "@/lib/groups";
-import { system } from "@/lib/test-setup";
-import { buildGroup, createExpense, createGroup } from "@/lib/test-factories";
-import { pressHeaderButton } from "@/lib/test-header";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildGroup, createExpense, createGroup } from "@/test/factories";
+import { pressHeaderButton } from "@/test/header";
+import { renderRouter } from "@/test/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Alert, type AlertButton, Text } from "react-native";
 

@@ -1,9 +1,9 @@
 import { Text } from "@/components/text";
 import { groupsTable } from "@/lib/db/schema";
-import { system } from "@/lib/test-setup";
-import { buildGroupRecord, createGroup } from "@/lib/test-factories";
-import { getHeaderTitle } from "@/lib/test-header";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildGroupRecord, createGroup } from "@/test/factories";
+import { getHeaderTitle } from "@/test/header";
+import { renderRouter } from "@/test/test-utils";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import GroupsScreen from ".";
 

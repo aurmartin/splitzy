@@ -1,9 +1,9 @@
 import BalanceScreen from "@/app/protected/groups/[groupId]/balance";
 import { ExpensesRepository, ReimbursementService } from "@/lib/expenses";
 import { Money } from "@/lib/money";
-import { system } from "@/lib/test-setup";
-import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/lib/test-factories";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
+import { renderRouter } from "@/test/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Alert, type AlertButton, Text } from "react-native";
 

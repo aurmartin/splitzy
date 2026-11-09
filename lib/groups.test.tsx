@@ -1,9 +1,9 @@
 import { tables } from "@/lib/db/schema";
 import { DisplayableError } from "@/lib/displayable-error";
 import { deleteGroup, getGroupRow, getMe, leaveGroup, updateGroup, useGroups } from "@/lib/groups";
-import { system } from "@/lib/test-setup";
-import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/lib/test-factories";
-import { render, screen } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
+import { render, screen } from "@/test/test-utils";
 import { eq } from "drizzle-orm";
 import { Text } from "react-native";
 

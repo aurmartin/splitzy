@@ -1,6 +1,6 @@
 import LoginScreen from "@/app/login";
-import { system } from "@/lib/test-setup";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { renderRouter } from "@/test/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 

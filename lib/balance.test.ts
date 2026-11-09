@@ -1,6 +1,6 @@
 import { computeBalance, computeOptimalReimbursements } from "./balance";
 import { Money } from "@/lib/money";
-import { buildAmountSplit, buildExpense, buildGroup } from "@/lib/test-factories";
+import { buildAmountSplit, buildExpense, buildGroup } from "@/test/factories";
 
 describe("balance computation", () => {
   it("should handle empty expenses", () => {

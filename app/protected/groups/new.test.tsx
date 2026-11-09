@@ -1,8 +1,8 @@
 import NewGroupScreen from "@/app/protected/groups/new";
 import { groupsTable } from "@/lib/db/schema";
-import { system } from "@/lib/test-setup";
-import { pressHeaderButton } from "@/lib/test-header";
-import { renderRouter } from "@/lib/test-utils";
+import { system } from "@/test/system-setup";
+import { pressHeaderButton } from "@/test/header";
+import { renderRouter } from "@/test/test-utils";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 

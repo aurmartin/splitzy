@@ -1,5 +1,5 @@
 import { useSnackBar } from "@/components/snack-bar";
-import { render, screen } from "@/lib/test-utils";
+import { render, screen } from "@/test/test-utils";
 import { render as baseRender } from "@testing-library/react-native";
 import * as React from "react";
 import { View } from "react-native";

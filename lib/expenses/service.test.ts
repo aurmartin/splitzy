@@ -2,7 +2,7 @@ import { expensesTable } from "@/lib/db/schema";
 import { ExpenseService } from "@/lib/expenses";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import { System } from "@/lib/system";
-import { system } from "@/lib/test-setup";
+import { system } from "@/test/system-setup";
 import {
   buildAmountSplit,
   buildEqualSplit,
@@ -10,7 +10,7 @@ import {
   buildGroup,
   buildPercentageSplit,
   buildReceipt,
-} from "@/lib/test-factories";
+} from "@/test/factories";
 import { generateId } from "@/lib/utils";
 import { DisplayableError } from "@/lib/displayable-error";
 import { eq } from "drizzle-orm";
