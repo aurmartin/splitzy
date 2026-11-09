@@ -43,13 +43,24 @@ exports[`FAB renders correctly 1`] = `
     onStartShouldSetResponder={[Function]}
     style={
       [
-        {
-          "backgroundColor": "hsl(200 40% 50%)",
-          "borderRadius": 16,
-          "elevation": 2,
-          "padding": 16,
-          "shadowColor": "black",
-        },
+        [
+          {
+            "borderRadius": 16,
+            "elevation": 2,
+            "padding": 16,
+            "shadowColor": "black",
+          },
+          {
+            "backgroundColor": {
+              "dynamic": {
+                "dark": "#1B9AA3",
+                "highContrastDark": undefined,
+                "highContrastLight": undefined,
+                "light": "#0E727A",
+              },
+            },
+          },
+        ],
         {
           "overflow": "hidden",
         },

@@ -16,7 +16,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
       [
         {
           "alignItems": "center",
-          "backgroundColor": "#fff",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderRadius": 8,
           "flexDirection": "row",
           "height": 55,
@@ -24,7 +28,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
         },
         {
           "alignItems": "center",
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderBottomLeftRadius": 0,
           "borderBottomRightRadius": 0,
           "borderTopLeftRadius": 8,
@@ -40,6 +48,13 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
     <Text
       style={
         [
+          {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
           {
             "fontSize": 16,
             "fontWeight": "400",
@@ -63,9 +78,30 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
         keyboardType="decimal-pad"
         onChangeText={[Function]}
         placeholder="0.00"
-        placeholderTextColor="#888"
+        placeholderTextColor={
+          {
+            "semantic": [
+              "placeholderText",
+            ],
+          }
+        }
+        selectionColor={
+          {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          }
+        }
         style={
           {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
             "flex": 1,
             "fontSize": 16,
             "paddingBottom": 0,
@@ -122,7 +158,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
           style={
             [
               {
-                "color": "black",
+                "color": {
+                  "semantic": [
+                    "secondaryLabel",
+                  ],
+                },
                 "fontSize": 18,
               },
               undefined,
@@ -145,7 +185,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
       [
         {
           "alignItems": "center",
-          "backgroundColor": "#fff",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderRadius": 8,
           "flexDirection": "row",
           "height": 55,
@@ -153,7 +197,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
         },
         {
           "alignItems": "center",
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderBottomLeftRadius": 0,
           "borderBottomRightRadius": 0,
           "borderTopLeftRadius": 0,
@@ -169,6 +217,13 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
     <Text
       style={
         [
+          {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
           {
             "fontSize": 16,
             "fontWeight": "400",
@@ -192,9 +247,30 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
         keyboardType="decimal-pad"
         onChangeText={[Function]}
         placeholder="0.00"
-        placeholderTextColor="#888"
+        placeholderTextColor={
+          {
+            "semantic": [
+              "placeholderText",
+            ],
+          }
+        }
+        selectionColor={
+          {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          }
+        }
         style={
           {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
             "flex": 1,
             "fontSize": 16,
             "paddingBottom": 0,
@@ -212,7 +288,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
       [
         {
           "alignItems": "center",
-          "backgroundColor": "#fff",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderRadius": 8,
           "flexDirection": "row",
           "height": 55,
@@ -220,7 +300,11 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
         },
         {
           "alignItems": "center",
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderBottomLeftRadius": 8,
           "borderBottomRightRadius": 8,
           "borderTopLeftRadius": 0,
@@ -236,6 +320,13 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
     <Text
       style={
         [
+          {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
           {
             "fontSize": 16,
             "fontWeight": "400",
@@ -259,9 +350,30 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
         keyboardType="decimal-pad"
         onChangeText={[Function]}
         placeholder="0.00"
-        placeholderTextColor="#888"
+        placeholderTextColor={
+          {
+            "semantic": [
+              "placeholderText",
+            ],
+          }
+        }
+        selectionColor={
+          {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          }
+        }
         style={
           {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
             "flex": 1,
             "fontSize": 16,
             "paddingBottom": 0,

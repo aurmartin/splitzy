@@ -34,16 +34,6 @@ describe("useSnackBar", () => {
     expect(screen.toJSON()).toMatchSnapshot();
   });
 
-  it("should throw with invalid type", async () => {
-    await expect(
-      render(
-        //@ts-ignore
-        <TestComponent message="test message" type="invalid" />,
-        null,
-      ),
-    ).rejects.toThrow();
-  });
-
   it("should throw without context", async () => {
     await expect(baseRender(<TestComponent message="test message" type="success" />)).rejects.toThrow();
   });

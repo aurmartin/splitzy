@@ -7,6 +7,7 @@ import { Text } from "@/components/text";
 import { tables } from "@/lib/db/schema";
 import type { Group } from "@/lib/groups";
 import { useGroups } from "@/lib/groups";
+import { useColors } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
@@ -16,6 +17,7 @@ import { FlatList } from "react-native";
 const GroupListItem = ({ group }: { group: Group }) => {
   const router = useRouter();
   const { t } = useTranslation();
+  const colors = useColors();
 
   const handlePress = React.useCallback(() => {
     router.push(`/protected/groups/${group.id}`);
@@ -24,7 +26,7 @@ const GroupListItem = ({ group }: { group: Group }) => {
   return (
     <Card key={group.id} onPress={handlePress}>
       <Text type="title">{group.name}</Text>
-      <Text style={{ color: "#888" }}>{group.members.join(", ") || t("groups.noMembers")}</Text>
+      <Text style={{ color: colors.secondaryLabel }}>{group.members.join(", ") || t("groups.noMembers")}</Text>
     </Card>
   );
 };
@@ -66,6 +68,7 @@ const Groups = React.memo(function Groups() {
 
 export default function GroupsScreen() {
   const router = useRouter();
+  const colors = useColors();
 
   const onAddClick = React.useCallback(() => {
     router.navigate("/protected/groups/new");
@@ -76,7 +79,7 @@ export default function GroupsScreen() {
       <Groups />
 
       <FAB onPress={onAddClick}>
-        <Ionicons name="add-outline" size={24} color="white" />
+        <Ionicons name="add-outline" size={24} color={colors.onAccent} />
       </FAB>
     </Screen>
   );

@@ -12,19 +12,19 @@ import { DisplayableError } from "@/lib/displayable-error";
 import { useExpenses } from "@/lib/expenses";
 import { deleteGroup, getMe, getMembersInExpenses, leaveGroup, updateGroup, useGroup } from "@/lib/groups";
 import type { Group } from "@/lib/groups";
+import { useColors } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, View } from "react-native";
 
-const iconColor = "hsl(0 0% 50%)";
-
 function GroupSettingsForm({ group }: { group: Group }) {
   const system = useSystem();
   const snackBar = useSnackBar();
   const expenses = useExpenses(group.id);
   const { t } = useTranslation();
+  const colors = useColors();
 
   const [name, setName] = React.useState(group.name);
   // Existing members can only be removed: expenses refer to them by name.
@@ -137,7 +137,7 @@ function GroupSettingsForm({ group }: { group: Group }) {
                   <Ionicons
                     name="trash-outline"
                     size={20}
-                    color={iconColor}
+                    color={colors.secondaryLabel}
                     accessibilityLabel={t("groupSettings.removeMember", { member })}
                     onPress={() => removeMember(member)}
                   />
@@ -156,7 +156,7 @@ function GroupSettingsForm({ group }: { group: Group }) {
                   <Ionicons
                     name="trash-outline"
                     size={20}
-                    color={iconColor}
+                    color={colors.secondaryLabel}
                     accessibilityLabel={t("groupSettings.cancelAdd")}
                     onPress={() => removeNewMember(index)}
                   />
@@ -165,7 +165,7 @@ function GroupSettingsForm({ group }: { group: Group }) {
             )),
           ]}
         </ListGroup>
-        <Text type="bodyMedium" style={{ color: iconColor, marginTop: 8, marginHorizontal: 16 }}>
+        <Text type="bodyMedium" style={{ color: colors.secondaryLabel, marginTop: 8, marginHorizontal: 16 }}>
           {t("groupSettings.removeMemberHint")}
         </Text>
 

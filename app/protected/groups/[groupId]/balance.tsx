@@ -8,7 +8,6 @@ import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { computeBalance, computeOptimalReimbursements } from "@/lib/balance";
 import type { Balance, Reimbursement } from "@/lib/balance";
-import { Colors, primaryHue } from "@/lib/constants";
 import { getAbsoluteAmount, getAmountColor } from "@/lib/currency";
 import { ReimbursementService, useExpenses } from "@/lib/expenses";
 import type { Expense } from "@/lib/expenses";
@@ -16,6 +15,7 @@ import type { Group } from "@/lib/groups";
 import { useGroup, useMe } from "@/lib/groups";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
+import { useColors } from "@/lib/theme";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -26,6 +26,7 @@ const RECENT_REIMBURSEMENTS_COUNT = 5;
 const MyBalance = React.memo(function MyBalance({ group, balance }: { group: Group; balance: Balance }) {
   const me = useMe(group.id);
   const { t } = useTranslation();
+  const colors = useColors();
 
   if (!me) return null;
 
@@ -39,7 +40,7 @@ const MyBalance = React.memo(function MyBalance({ group, balance }: { group: Gro
     <Card style={{ gap: 4, alignItems: "center", marginBottom: 24 }}>
       <Text>{message}</Text>
       {Money.isZero(myBalance) ? null : (
-        <Text type="headlineMedium" style={{ color: getAmountColor(myBalance) }}>
+        <Text type="headlineMedium" style={{ color: getAmountColor(myBalance, colors) }}>
           {Money.format(getAbsoluteAmount(myBalance), getDeviceLocale().languageTag)}
         </Text>
       )}
@@ -49,6 +50,7 @@ const MyBalance = React.memo(function MyBalance({ group, balance }: { group: Gro
 
 const GroupBalance = React.memo(function GroupBalance({ balance }: { balance: Balance }) {
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <>
@@ -57,7 +59,9 @@ const GroupBalance = React.memo(function GroupBalance({ balance }: { balance: Ba
         {Object.entries(balance).map(([name, amount]) => (
           <View key={name} style={{ justifyContent: "space-between" }}>
             <Text>{name}</Text>
-            <Text style={{ color: getAmountColor(amount) }}>{Money.format(amount, getDeviceLocale().languageTag)}</Text>
+            <Text style={{ color: getAmountColor(amount, colors) }}>
+              {Money.format(amount, getDeviceLocale().languageTag)}
+            </Text>
           </View>
         ))}
       </ListGroup>
@@ -67,6 +71,7 @@ const GroupBalance = React.memo(function GroupBalance({ balance }: { balance: Ba
 
 const SettleButton = (props: { onPress: () => void }) => {
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <Pressable
@@ -77,10 +82,11 @@ const SettleButton = (props: { onPress: () => void }) => {
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 16,
-        backgroundColor: pressed ? Colors.primaryLight : `hsl(${primaryHue} 40% 92%)`,
+        backgroundColor: colors.accentContainer,
+        opacity: pressed ? 0.6 : 1,
       })}
     >
-      <Text type="bodyMedium" style={{ color: Colors.primaryDark }}>
+      <Text type="bodyMedium" style={{ color: colors.onAccentContainer }}>
         {t("balance.markSettled")}
       </Text>
     </Pressable>
@@ -91,6 +97,7 @@ const Reimbursements = React.memo(function Reimbursements({ group, balance }: { 
   const system = useSystem();
   const snackBar = useSnackBar();
   const { t } = useTranslation();
+  const colors = useColors();
 
   const reimbursements = React.useMemo(() => computeOptimalReimbursements(balance), [balance]);
 
@@ -150,7 +157,7 @@ const Reimbursements = React.memo(function Reimbursements({ group, balance }: { 
                 <Trans
                   i18nKey="balance.owes"
                   values={{ from: reimbursement.from, to: reimbursement.to }}
-                  components={{ muted: <Text style={{ color: "gray" }} /> }}
+                  components={{ muted: <Text style={{ color: colors.secondaryLabel }} /> }}
                 />
               </Text>
               <Text type="titleMedium">{Money.format(reimbursement.amount, getDeviceLocale().languageTag)}</Text>
@@ -172,6 +179,7 @@ const RecentReimbursements = React.memo(function RecentReimbursements({
 }) {
   const recent = expenses.filter(ReimbursementService.isReimbursement).slice(0, RECENT_REIMBURSEMENTS_COUNT);
   const { t } = useTranslation();
+  const colors = useColors();
 
   if (recent.length === 0) {
     return null;
@@ -195,14 +203,14 @@ const RecentReimbursements = React.memo(function RecentReimbursements({
                     payer: reimbursement.payerName,
                     recipient: ReimbursementService.getRecipient(reimbursement),
                   }}
-                  components={{ muted: <Text style={{ color: "gray" }} /> }}
+                  components={{ muted: <Text style={{ color: colors.secondaryLabel }} /> }}
                 />
               </Text>
-              <Text type="bodyMedium" style={{ color: "hsl(0 0% 40%)" }}>
+              <Text type="bodyMedium" style={{ color: colors.secondaryLabel }}>
                 {formatDate(reimbursement.createdAt)}
               </Text>
             </View>
-            <Text style={{ color: "hsl(0 0% 40%)" }}>
+            <Text style={{ color: colors.secondaryLabel }}>
               {Money.format(reimbursement.splitExpense.total, getDeviceLocale().languageTag)}
             </Text>
           </Pressable>

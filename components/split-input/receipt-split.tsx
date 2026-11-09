@@ -7,9 +7,11 @@ import { produce } from "immer";
 import React from "react";
 import { View } from "react-native";
 import { ChipList } from "@/components/chip-list";
+import { useColors } from "@/lib/theme";
 
 const ReceiptSplitInput = (props: { value: ReceiptSplit; onChange: (value: ReceiptSplit) => void }) => {
   const { value, onChange } = props;
+  const colors = useColors();
 
   const toggleSelect = (itemIndex: number, member: string) => {
     onChange(
@@ -33,7 +35,7 @@ const ReceiptSplitInput = (props: { value: ReceiptSplit; onChange: (value: Recei
         style={{
           gap: 16,
           padding: 16,
-          backgroundColor: "white",
+          backgroundColor: colors.surface,
           borderTopLeftRadius: 8,
           borderTopRightRadius: 8,
         }}
@@ -57,7 +59,7 @@ const ReceiptSplitInput = (props: { value: ReceiptSplit; onChange: (value: Recei
         style={{
           padding: 16,
           gap: 8,
-          backgroundColor: "white",
+          backgroundColor: colors.surface,
           borderBottomLeftRadius: 8,
           borderBottomRightRadius: 8,
         }}
@@ -77,7 +79,12 @@ const ReceiptSplitInput = (props: { value: ReceiptSplit; onChange: (value: Recei
                   {item.humanReadableDescription}
                 </Text>
 
-                <Text numberOfLines={1} ellipsizeMode="middle" type="bodyMedium" style={{ color: "hsl(0, 0%, 40%)" }}>
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
+                  type="bodyMedium"
+                  style={{ color: colors.secondaryLabel }}
+                >
                   {item.description}
                 </Text>
               </View>

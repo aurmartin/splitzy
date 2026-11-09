@@ -15,6 +15,7 @@ import type { Group } from "@/lib/groups";
 import { useGroup, useMe, getMe } from "@/lib/groups";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
+import { useColors } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import type { TFunction } from "i18next";
@@ -50,6 +51,7 @@ const ReimbursementItem = (props: { group: Group; reimbursement: Reimbursement }
   const { group, reimbursement } = props;
   const router = useRouter();
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <Card
@@ -57,14 +59,14 @@ const ReimbursementItem = (props: { group: Group; reimbursement: Reimbursement }
       onPress={() => router.navigate(`/protected/groups/${group.id}/expenses/${reimbursement.id}`)}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Ionicons name="swap-horizontal" size={20} color="hsl(0 0% 40%)" />
-        <Text style={{ flex: 1, color: "hsl(0 0% 40%)" }} numberOfLines={1}>
+        <Ionicons name="swap-horizontal" size={20} color={colors.secondaryLabel} />
+        <Text style={{ flex: 1, color: colors.secondaryLabel }} numberOfLines={1}>
           {t("reimbursement.summary", {
             payer: reimbursement.payerName,
             recipient: ReimbursementService.getRecipient(reimbursement),
           })}
         </Text>
-        <Text style={{ color: "hsl(0 0% 40%)" }}>
+        <Text style={{ color: colors.secondaryLabel }}>
           {Money.format(reimbursement.splitExpense.total, getDeviceLocale().languageTag)}
         </Text>
       </View>
@@ -76,12 +78,13 @@ const ExpenseSummary = (props: { expense: Expense; me: string }) => {
   const { expense, me } = props;
   const amounts = useAmounts(expense);
   const { t } = useTranslation();
+  const colors = useColors();
 
   const payer = expense.payerName === me ? t("expense.you") : expense.payerName;
   const myShare = amounts[me];
 
   return (
-    <Text style={{ color: "hsl(0 0% 40%)" }}>
+    <Text style={{ color: colors.secondaryLabel }}>
       {myShare && !Money.isZero(myShare)
         ? t("expense.paidByWithShare", { payer, share: Money.format(myShare, getDeviceLocale().languageTag) })
         : t("expense.paidByLine", { payer })}
@@ -192,6 +195,7 @@ const BalanceDisplay = React.memo(function BalanceDisplay(props: { group: Group 
   const balance = useBalance(group);
   const me = useMe(group.id);
   const { t } = useTranslation();
+  const colors = useColors();
 
   const myBalance = balance[me];
   const message = myBalance.amount > 0 ? t("group.owed") : myBalance.amount < 0 ? t("group.owe") : t("group.settled");
@@ -200,7 +204,7 @@ const BalanceDisplay = React.memo(function BalanceDisplay(props: { group: Group 
     <View
       style={{
         alignItems: "center",
-        backgroundColor: "white",
+        backgroundColor: colors.surface,
         padding: 16,
         borderRadius: 10,
         marginBottom: 16,
@@ -208,7 +212,7 @@ const BalanceDisplay = React.memo(function BalanceDisplay(props: { group: Group 
     >
       <Text type="title">{message}</Text>
       {Money.isZero(myBalance) ? null : (
-        <Text type="title" style={{ color: getAmountColor(myBalance) }}>
+        <Text type="title" style={{ color: getAmountColor(myBalance, colors) }}>
           {Money.format(getAbsoluteAmount(myBalance), getDeviceLocale().languageTag)}
         </Text>
       )}
@@ -225,6 +229,7 @@ const GroupScreen = React.memo(function GroupScreen() {
   const group = useGroup(groupId);
   const system = useSystem();
   const { t } = useTranslation();
+  const colors = useColors();
 
   const shareGroup = React.useCallback(() => {
     if (!group) {
@@ -282,7 +287,7 @@ const GroupScreen = React.memo(function GroupScreen() {
       <Expenses group={group} />
 
       <FAB onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense`)}>
-        <Ionicons name="add-outline" size={24} color="white" />
+        <Ionicons name="add-outline" size={24} color={colors.onAccent} />
       </FAB>
     </Screen>
   );

@@ -4,7 +4,7 @@ import { allEdges, Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import { useSystem } from "@/components/system-provider";
-import { Colors } from "@/lib/constants";
+import { useColors } from "@/lib/theme";
 import { useRouter } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +33,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const system = useSystem();
   const { t } = useTranslation();
+  const colors = useColors();
 
   const [email, setEmail] = React.useState("");
   const [state, dispatch] = React.useReducer(promiseStateReducer, {
@@ -87,9 +88,9 @@ export default function LoginScreen() {
 
         <Text type="headlineMedium">{t("login.title")}</Text>
 
-        {state.error && <Text style={{ color: Colors.red }}>{state.error}</Text>}
+        {state.error && <Text style={{ color: colors.negative }}>{state.error}</Text>}
 
-        {state.success && <Text style={{ color: Colors.green }}>{state.success}</Text>}
+        {state.success && <Text style={{ color: colors.positive }}>{state.success}</Text>}
 
         <Text>{t("login.description")}</Text>
 

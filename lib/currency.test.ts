@@ -1,21 +1,24 @@
 import { Money } from "@/lib/money";
+import type { Colors } from "@/lib/theme";
 import * as Localization from "expo-localization";
 import { getAbsoluteAmount, getAmountColor, getDeviceCurrency, getMinorUnitAmount } from "./currency";
 
 describe("getAmountColor", () => {
-  it("should return green for positive amounts", () => {
+  const colors = { positive: "positive", negative: "negative", label: "label" } as unknown as Colors;
+
+  it("should return the positive color for positive amounts", () => {
     const amount = Money.create({ amount: 1000, currency: "EUR" });
-    expect(getAmountColor(amount)).toBe("hsl(120 70% 30%)");
+    expect(getAmountColor(amount, colors)).toBe("positive");
   });
 
-  it("should return red for negative amounts", () => {
+  it("should return the negative color for negative amounts", () => {
     const amount = Money.create({ amount: -1000, currency: "EUR" });
-    expect(getAmountColor(amount)).toBe("hsl(0 70% 30%)");
+    expect(getAmountColor(amount, colors)).toBe("negative");
   });
 
-  it("should return black for zero amounts", () => {
+  it("should return the label color for zero amounts", () => {
     const amount = Money.create({ amount: 0, currency: "EUR" });
-    expect(getAmountColor(amount)).toBe("black");
+    expect(getAmountColor(amount, colors)).toBe("label");
   });
 });
 

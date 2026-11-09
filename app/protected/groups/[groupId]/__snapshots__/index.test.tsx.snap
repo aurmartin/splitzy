@@ -122,9 +122,7 @@ exports[`GroupScreen should render correctly 1`] = `
                   {
                     "backgroundColor": "rgb(242, 242, 242)",
                   },
-                  {
-                    "backgroundColor": "hsl(0 0% 94%)",
-                  },
+                  undefined,
                 ],
               ]
             }
@@ -141,7 +139,11 @@ exports[`GroupScreen should render correctly 1`] = `
               style={
                 [
                   {
-                    "backgroundColor": "hsl(0 0% 94%)",
+                    "backgroundColor": {
+                      "semantic": [
+                        "systemGroupedBackground",
+                      ],
+                    },
                     "flex": 1,
                     "padding": 8,
                   },
@@ -155,7 +157,11 @@ exports[`GroupScreen should render correctly 1`] = `
                 style={
                   {
                     "alignItems": "center",
-                    "backgroundColor": "white",
+                    "backgroundColor": {
+                      "semantic": [
+                        "secondarySystemGroupedBackground",
+                      ],
+                    },
                     "borderRadius": 10,
                     "marginBottom": 16,
                     "padding": 16,
@@ -165,6 +171,13 @@ exports[`GroupScreen should render correctly 1`] = `
                 <Text
                   style={
                     [
+                      {
+                        "color": {
+                          "semantic": [
+                            "label",
+                          ],
+                        },
+                      },
                       {
                         "fontSize": 22,
                         "fontWeight": "400",
@@ -219,7 +232,11 @@ exports[`GroupScreen should render correctly 1`] = `
                           "paddingHorizontal": 16,
                         },
                         {
-                          "backgroundColor": "white",
+                          "backgroundColor": {
+                            "semantic": [
+                              "secondarySystemGroupedBackground",
+                            ],
+                          },
                         },
                         {
                           "marginTop": 8,
@@ -235,12 +252,26 @@ exports[`GroupScreen should render correctly 1`] = `
                     style={
                       [
                         {
+                          "color": {
+                            "semantic": [
+                              "label",
+                            ],
+                          },
+                        },
+                        {
                           "fontSize": 16,
                           "fontWeight": "400",
                           "lineHeight": 24,
                         },
                         {
-                          "color": "hsl(200 40% 50%)",
+                          "color": {
+                            "dynamic": {
+                              "dark": "#1B9AA3",
+                              "highContrastDark": undefined,
+                              "highContrastLight": undefined,
+                              "light": "#0E727A",
+                            },
+                          },
                         },
                       ]
                     }
@@ -309,6 +340,13 @@ exports[`GroupScreen should render correctly 1`] = `
                     style={
                       [
                         {
+                          "color": {
+                            "semantic": [
+                              "label",
+                            ],
+                          },
+                        },
+                        {
                           "fontSize": 16,
                           "fontWeight": "400",
                           "lineHeight": 24,
@@ -373,13 +411,24 @@ exports[`GroupScreen should render correctly 1`] = `
                   onStartShouldSetResponder={[Function]}
                   style={
                     [
-                      {
-                        "backgroundColor": "hsl(200 40% 50%)",
-                        "borderRadius": 16,
-                        "elevation": 2,
-                        "padding": 16,
-                        "shadowColor": "black",
-                      },
+                      [
+                        {
+                          "borderRadius": 16,
+                          "elevation": 2,
+                          "padding": 16,
+                          "shadowColor": "black",
+                        },
+                        {
+                          "backgroundColor": {
+                            "dynamic": {
+                              "dark": "#1B9AA3",
+                              "highContrastDark": undefined,
+                              "highContrastLight": undefined,
+                              "light": "#0E727A",
+                            },
+                          },
+                        },
+                      ],
                       {
                         "overflow": "hidden",
                       },
@@ -393,7 +442,7 @@ exports[`GroupScreen should render correctly 1`] = `
                     style={
                       [
                         {
-                          "color": "white",
+                          "color": "#FFFFFF",
                           "fontSize": 24,
                         },
                         undefined,
@@ -415,8 +464,20 @@ exports[`GroupScreen should render correctly 1`] = `
           <RNSScreenStackHeaderConfig
             backButtonInCustomView={false}
             backTitleVisible={false}
-            backgroundColor="hsl(0 0% 94%)"
-            color="black"
+            backgroundColor={
+              {
+                "semantic": [
+                  "systemGroupedBackground",
+                ],
+              }
+            }
+            color={
+              {
+                "semantic": [
+                  "label",
+                ],
+              }
+            }
             consumeBottomInset={true}
             consumeLeftInset={true}
             consumeRightInset={true}
@@ -497,7 +558,13 @@ exports[`GroupScreen should render correctly 1`] = `
             }
             synchronousShadowStateUpdatesEnabled={true}
             title="Test group"
-            titleColor="black"
+            titleColor={
+              {
+                "semantic": [
+                  "label",
+                ],
+              }
+            }
             topInsetEnabled={false}
             translucent={false}
             userInterfaceStyle="light"

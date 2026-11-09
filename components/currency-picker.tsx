@@ -5,6 +5,7 @@ import { Host, Picker } from "@expo/ui";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { useColors } from "@/lib/theme";
 
 type CurrencyPickerProps = {
   value: Currency;
@@ -14,13 +15,14 @@ type CurrencyPickerProps = {
 function CurrencyPicker(props: CurrencyPickerProps) {
   const { value, onChange } = props;
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <View
       style={{
         borderRadius: 8,
         paddingHorizontal: 16,
-        backgroundColor: "white",
+        backgroundColor: colors.surface,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",

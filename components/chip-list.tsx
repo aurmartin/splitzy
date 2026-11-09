@@ -1,4 +1,4 @@
-import { Colors } from "@/lib/constants";
+import { useColors } from "@/lib/theme";
 import type { StyleProp, ViewStyle } from "react-native";
 import { Pressable, View } from "react-native";
 import { Text } from "./text";
@@ -11,11 +11,12 @@ type ChipProps = {
 
 function Chip(props: ChipProps) {
   const { label, isSelected, onPress } = props;
+  const colors = useColors();
 
   const style = {
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: isSelected ? Colors.primaryDark : "hsl(0 0% 88%)",
+    backgroundColor: isSelected ? colors.accent : colors.fill,
     borderRadius: 16,
   };
 
@@ -27,7 +28,7 @@ function Chip(props: ChipProps) {
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
     >
-      <Text type="bodyMedium" style={{ color: isSelected ? "white" : "black" }}>
+      <Text type="bodyMedium" style={{ color: isSelected ? colors.onAccent : colors.label }}>
         {label}
       </Text>
     </Pressable>

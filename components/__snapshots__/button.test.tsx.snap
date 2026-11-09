@@ -45,7 +45,11 @@ exports[`renders correctly 1`] = `
           "paddingHorizontal": 16,
         },
         {
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
         },
         undefined,
       ],
@@ -59,12 +63,26 @@ exports[`renders correctly 1`] = `
     style={
       [
         {
+          "color": {
+            "semantic": [
+              "label",
+            ],
+          },
+        },
+        {
           "fontSize": 16,
           "fontWeight": "400",
           "lineHeight": 24,
         },
         {
-          "color": "hsl(200 40% 50%)",
+          "color": {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          },
         },
       ]
     }
@@ -119,7 +137,11 @@ exports[`renders correctly with style 1`] = `
           "paddingHorizontal": 16,
         },
         {
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
         },
         {
           "backgroundColor": "red",
@@ -135,12 +157,26 @@ exports[`renders correctly with style 1`] = `
     style={
       [
         {
+          "color": {
+            "semantic": [
+              "label",
+            ],
+          },
+        },
+        {
           "fontSize": 16,
           "fontWeight": "400",
           "lineHeight": 24,
         },
         {
-          "color": "hsl(200 40% 50%)",
+          "color": {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          },
         },
       ]
     }
@@ -195,7 +231,11 @@ exports[`renders correctly with type 1`] = `
           "paddingHorizontal": 16,
         },
         {
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
         },
         undefined,
       ],
@@ -209,12 +249,26 @@ exports[`renders correctly with type 1`] = `
     style={
       [
         {
+          "color": {
+            "semantic": [
+              "label",
+            ],
+          },
+        },
+        {
           "fontSize": 16,
           "fontWeight": "400",
           "lineHeight": 24,
         },
         {
-          "color": "hsl(200 40% 50%)",
+          "color": {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          },
         },
       ]
     }
@@ -269,7 +323,11 @@ exports[`renders disabled state correctly 1`] = `
           "paddingHorizontal": 16,
         },
         {
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
         },
         undefined,
       ],
@@ -283,12 +341,26 @@ exports[`renders disabled state correctly 1`] = `
     style={
       [
         {
+          "color": {
+            "semantic": [
+              "label",
+            ],
+          },
+        },
+        {
           "fontSize": 16,
           "fontWeight": "400",
           "lineHeight": 24,
         },
         {
-          "color": "hsl(200 40% 50%)",
+          "color": {
+            "dynamic": {
+              "dark": "#1B9AA3",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#0E727A",
+            },
+          },
         },
       ]
     }

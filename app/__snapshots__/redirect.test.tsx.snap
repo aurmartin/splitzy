@@ -39,7 +39,11 @@ exports[`RedirectScreen should render snapshot 1`] = `
       style={
         [
           {
-            "backgroundColor": "hsl(0 0% 94%)",
+            "backgroundColor": {
+              "semantic": [
+                "systemGroupedBackground",
+              ],
+            },
             "flex": 1,
             "padding": 8,
           },
@@ -58,12 +62,28 @@ exports[`RedirectScreen should render snapshot 1`] = `
         }
       >
         <ActivityIndicator
-          color="hsl(200 40% 50%)"
+          color={
+            {
+              "dynamic": {
+                "dark": "#1B9AA3",
+                "highContrastDark": undefined,
+                "highContrastLight": undefined,
+                "light": "#0E727A",
+              },
+            }
+          }
           size="large"
         />
         <Text
           style={
             [
+              {
+                "color": {
+                  "semantic": [
+                    "label",
+                  ],
+                },
+              },
               {
                 "fontSize": 16,
                 "fontWeight": "400",

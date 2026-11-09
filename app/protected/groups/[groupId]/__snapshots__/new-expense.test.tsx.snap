@@ -122,9 +122,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                   {
                     "backgroundColor": "rgb(242, 242, 242)",
                   },
-                  {
-                    "backgroundColor": "hsl(0 0% 94%)",
-                  },
+                  undefined,
                 ],
               ]
             }
@@ -141,7 +139,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
               style={
                 [
                   {
-                    "backgroundColor": "hsl(0 0% 94%)",
+                    "backgroundColor": {
+                      "semantic": [
+                        "systemGroupedBackground",
+                      ],
+                    },
                     "flex": 1,
                     "padding": 8,
                   },
@@ -222,7 +224,14 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         style={
                           [
                             {
-                              "color": "hsl(200 40% 50%)",
+                              "color": {
+                                "dynamic": {
+                                  "dark": "#1B9AA3",
+                                  "highContrastDark": undefined,
+                                  "highContrastLight": undefined,
+                                  "light": "#0E727A",
+                                },
+                              },
                               "fontSize": 20,
                             },
                             undefined,
@@ -241,12 +250,26 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         style={
                           [
                             {
+                              "color": {
+                                "semantic": [
+                                  "label",
+                                ],
+                              },
+                            },
+                            {
                               "fontSize": 16,
                               "fontWeight": "400",
                               "lineHeight": 24,
                             },
                             {
-                              "color": "hsl(200 40% 50%)",
+                              "color": {
+                                "dynamic": {
+                                  "dark": "#1B9AA3",
+                                  "highContrastDark": undefined,
+                                  "highContrastLight": undefined,
+                                  "light": "#0E727A",
+                                },
+                              },
                             },
                           ]
                         }
@@ -266,7 +289,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           [
                             {
                               "alignItems": "center",
-                              "backgroundColor": "#fff",
+                              "backgroundColor": {
+                                "semantic": [
+                                  "secondarySystemGroupedBackground",
+                                ],
+                              },
                               "borderRadius": 8,
                               "flexDirection": "row",
                               "height": 55,
@@ -282,6 +309,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         <Text
                           style={
                             [
+                              {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
+                              },
                               {
                                 "fontSize": 16,
                                 "fontWeight": "400",
@@ -303,9 +337,30 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           <TextInput
                             accessibilityLabel="Title"
                             onChangeText={[Function]}
-                            placeholderTextColor="#888"
+                            placeholderTextColor={
+                              {
+                                "semantic": [
+                                  "placeholderText",
+                                ],
+                              }
+                            }
+                            selectionColor={
+                              {
+                                "dynamic": {
+                                  "dark": "#1B9AA3",
+                                  "highContrastDark": undefined,
+                                  "highContrastLight": undefined,
+                                  "light": "#0E727A",
+                                },
+                              }
+                            }
                             style={
                               {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
                                 "flex": 1,
                                 "fontSize": 16,
                                 "paddingBottom": 0,
@@ -322,7 +377,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           [
                             {
                               "alignItems": "center",
-                              "backgroundColor": "#fff",
+                              "backgroundColor": {
+                                "semantic": [
+                                  "secondarySystemGroupedBackground",
+                                ],
+                              },
                               "borderRadius": 8,
                               "flexDirection": "row",
                               "height": 55,
@@ -338,6 +397,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         <Text
                           style={
                             [
+                              {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
+                              },
                               {
                                 "fontSize": 16,
                                 "fontWeight": "400",
@@ -361,9 +427,30 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             keyboardType="decimal-pad"
                             onChangeText={[Function]}
                             placeholder="0.00"
-                            placeholderTextColor="#888"
+                            placeholderTextColor={
+                              {
+                                "semantic": [
+                                  "placeholderText",
+                                ],
+                              }
+                            }
+                            selectionColor={
+                              {
+                                "dynamic": {
+                                  "dark": "#1B9AA3",
+                                  "highContrastDark": undefined,
+                                  "highContrastLight": undefined,
+                                  "light": "#0E727A",
+                                },
+                              }
+                            }
                             style={
                               {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
                                 "flex": 1,
                                 "fontSize": 16,
                                 "paddingBottom": 0,
@@ -386,6 +473,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             style={
                               [
                                 {
+                                  "color": {
+                                    "semantic": [
+                                      "label",
+                                    ],
+                                  },
+                                },
+                                {
                                   "fontSize": 16,
                                   "fontWeight": "400",
                                   "lineHeight": 24,
@@ -402,6 +496,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                       <Text
                         style={
                           [
+                            {
+                              "color": {
+                                "semantic": [
+                                  "label",
+                                ],
+                              },
+                            },
                             {
                               "fontSize": 16,
                               "fontWeight": "500",
@@ -465,7 +566,14 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           onStartShouldSetResponder={[Function]}
                           style={
                             {
-                              "backgroundColor": "hsl(200 80% 40%)",
+                              "backgroundColor": {
+                                "dynamic": {
+                                  "dark": "#1B9AA3",
+                                  "highContrastDark": undefined,
+                                  "highContrastLight": undefined,
+                                  "light": "#0E727A",
+                                },
+                              },
                               "borderRadius": 16,
                               "paddingHorizontal": 12,
                               "paddingVertical": 8,
@@ -476,12 +584,19 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             style={
                               [
                                 {
+                                  "color": {
+                                    "semantic": [
+                                      "label",
+                                    ],
+                                  },
+                                },
+                                {
                                   "fontSize": 14,
                                   "fontWeight": "400",
                                   "lineHeight": 20,
                                 },
                                 {
-                                  "color": "white",
+                                  "color": "#FFFFFF",
                                 },
                               ]
                             }
@@ -523,7 +638,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                           onStartShouldSetResponder={[Function]}
                           style={
                             {
-                              "backgroundColor": "hsl(0 0% 88%)",
+                              "backgroundColor": {
+                                "semantic": [
+                                  "secondarySystemFill",
+                                ],
+                              },
                               "borderRadius": 16,
                               "paddingHorizontal": 12,
                               "paddingVertical": 8,
@@ -534,12 +653,23 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             style={
                               [
                                 {
+                                  "color": {
+                                    "semantic": [
+                                      "label",
+                                    ],
+                                  },
+                                },
+                                {
                                   "fontSize": 14,
                                   "fontWeight": "400",
                                   "lineHeight": 20,
                                 },
                                 {
-                                  "color": "black",
+                                  "color": {
+                                    "semantic": [
+                                      "label",
+                                    ],
+                                  },
                                 },
                               ]
                             }
@@ -560,6 +690,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                         <Text
                           style={
                             [
+                              {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
+                              },
                               {
                                 "fontSize": 16,
                                 "fontWeight": "500",
@@ -623,7 +760,14 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             onStartShouldSetResponder={[Function]}
                             style={
                               {
-                                "backgroundColor": "hsl(200 80% 40%)",
+                                "backgroundColor": {
+                                  "dynamic": {
+                                    "dark": "#1B9AA3",
+                                    "highContrastDark": undefined,
+                                    "highContrastLight": undefined,
+                                    "light": "#0E727A",
+                                  },
+                                },
                                 "borderRadius": 16,
                                 "paddingHorizontal": 12,
                                 "paddingVertical": 8,
@@ -634,12 +778,19 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                               style={
                                 [
                                   {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
+                                  {
                                     "fontSize": 14,
                                     "fontWeight": "400",
                                     "lineHeight": 20,
                                   },
                                   {
-                                    "color": "white",
+                                    "color": "#FFFFFF",
                                   },
                                 ]
                               }
@@ -681,7 +832,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             onStartShouldSetResponder={[Function]}
                             style={
                               {
-                                "backgroundColor": "hsl(0 0% 88%)",
+                                "backgroundColor": {
+                                  "semantic": [
+                                    "secondarySystemFill",
+                                  ],
+                                },
                                 "borderRadius": 16,
                                 "paddingHorizontal": 12,
                                 "paddingVertical": 8,
@@ -692,12 +847,23 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                               style={
                                 [
                                   {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
+                                  {
                                     "fontSize": 14,
                                     "fontWeight": "400",
                                     "lineHeight": 20,
                                   },
                                   {
-                                    "color": "black",
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
                                   },
                                 ]
                               }
@@ -739,7 +905,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             onStartShouldSetResponder={[Function]}
                             style={
                               {
-                                "backgroundColor": "hsl(0 0% 88%)",
+                                "backgroundColor": {
+                                  "semantic": [
+                                    "secondarySystemFill",
+                                  ],
+                                },
                                 "borderRadius": 16,
                                 "paddingHorizontal": 12,
                                 "paddingVertical": 8,
@@ -750,12 +920,23 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                               style={
                                 [
                                   {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
+                                  {
                                     "fontSize": 14,
                                     "fontWeight": "400",
                                     "lineHeight": 20,
                                   },
                                   {
-                                    "color": "black",
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
                                   },
                                 ]
                               }
@@ -778,7 +959,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             style={
                               {
                                 "alignItems": "center",
-                                "backgroundColor": "white",
+                                "backgroundColor": {
+                                  "semantic": [
+                                    "secondarySystemGroupedBackground",
+                                  ],
+                                },
                                 "borderBottomLeftRadius": 0,
                                 "borderBottomRightRadius": 0,
                                 "borderTopLeftRadius": 8,
@@ -795,6 +980,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                               style={
                                 [
                                   {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
+                                  {
                                     "fontSize": 16,
                                     "fontWeight": "400",
                                     "lineHeight": 24,
@@ -807,6 +999,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             <Text
                               style={
                                 [
+                                  {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
                                   {
                                     "fontSize": 16,
                                     "fontWeight": "400",
@@ -822,7 +1021,11 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             style={
                               {
                                 "alignItems": "center",
-                                "backgroundColor": "white",
+                                "backgroundColor": {
+                                  "semantic": [
+                                    "secondarySystemGroupedBackground",
+                                  ],
+                                },
                                 "borderBottomLeftRadius": 8,
                                 "borderBottomRightRadius": 8,
                                 "borderTopLeftRadius": 0,
@@ -839,6 +1042,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                               style={
                                 [
                                   {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
+                                  {
                                     "fontSize": 16,
                                     "fontWeight": "400",
                                     "lineHeight": 24,
@@ -851,6 +1061,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                             <Text
                               style={
                                 [
+                                  {
+                                    "color": {
+                                      "semantic": [
+                                        "label",
+                                      ],
+                                    },
+                                  },
                                   {
                                     "fontSize": 16,
                                     "fontWeight": "400",
@@ -873,8 +1090,20 @@ exports[`NewExpenseScreen should render correctly 1`] = `
           <RNSScreenStackHeaderConfig
             backButtonInCustomView={false}
             backTitleVisible={false}
-            backgroundColor="hsl(0 0% 94%)"
-            color="black"
+            backgroundColor={
+              {
+                "semantic": [
+                  "systemGroupedBackground",
+                ],
+              }
+            }
+            color={
+              {
+                "semantic": [
+                  "label",
+                ],
+              }
+            }
             consumeBottomInset={true}
             consumeLeftInset={true}
             consumeRightInset={true}
@@ -930,7 +1159,13 @@ exports[`NewExpenseScreen should render correctly 1`] = `
             }
             synchronousShadowStateUpdatesEnabled={true}
             title="Create an expense"
-            titleColor="black"
+            titleColor={
+              {
+                "semantic": [
+                  "label",
+                ],
+              }
+            }
             topInsetEnabled={false}
             translucent={false}
             userInterfaceStyle="light"

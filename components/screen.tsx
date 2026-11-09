@@ -1,4 +1,4 @@
-import { Colors } from "@/lib/constants";
+import { useColors } from "@/lib/theme";
 import type { StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Edge } from "react-native-safe-area-context";
@@ -17,8 +17,10 @@ export const Screen = ({
   style?: StyleProp<ViewStyle>;
   edges?: Edge[];
 }) => {
+  const colors = useColors();
+
   return (
-    <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: Colors.background, padding: 8 }, style]}>
+    <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: colors.background, padding: 8 }, style]}>
       {children}
     </SafeAreaView>
   );

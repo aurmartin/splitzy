@@ -25,7 +25,14 @@ exports[`useSnackBar show snackbar error 1`] = `
     <View
       style={
         {
-          "backgroundColor": "hsl(0, 100%, 90%)",
+          "backgroundColor": {
+            "dynamic": {
+              "dark": "#401614",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#FBE2E0",
+            },
+          },
           "borderRadius": 4,
           "elevation": 3,
           "margin": 8,
@@ -38,12 +45,26 @@ exports[`useSnackBar show snackbar error 1`] = `
         style={
           [
             {
+              "color": {
+                "semantic": [
+                  "label",
+                ],
+              },
+            },
+            {
               "fontSize": 16,
               "fontWeight": "400",
               "lineHeight": 24,
             },
             {
-              "color": "hsl(0, 100%, 15%)",
+              "color": {
+                "dynamic": {
+                  "dark": "#FF6961",
+                  "highContrastDark": undefined,
+                  "highContrastLight": undefined,
+                  "light": "#B3261E",
+                },
+              },
             },
           ]
         }
@@ -80,7 +101,14 @@ exports[`useSnackBar show snackbar success 1`] = `
     <View
       style={
         {
-          "backgroundColor": "hsl(120, 100%, 90%)",
+          "backgroundColor": {
+            "dynamic": {
+              "dark": "#123D1E",
+              "highContrastDark": undefined,
+              "highContrastLight": undefined,
+              "light": "#DDF3E2",
+            },
+          },
           "borderRadius": 4,
           "elevation": 3,
           "margin": 8,
@@ -93,12 +121,26 @@ exports[`useSnackBar show snackbar success 1`] = `
         style={
           [
             {
+              "color": {
+                "semantic": [
+                  "label",
+                ],
+              },
+            },
+            {
               "fontSize": 16,
               "fontWeight": "400",
               "lineHeight": 24,
             },
             {
-              "color": "hsl(120, 100%, 15%)",
+              "color": {
+                "dynamic": {
+                  "dark": "#30D158",
+                  "highContrastDark": undefined,
+                  "highContrastLight": undefined,
+                  "light": "#1E7B34",
+                },
+              },
             },
           ]
         }

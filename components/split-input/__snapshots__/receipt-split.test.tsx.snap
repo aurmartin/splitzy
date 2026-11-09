@@ -11,7 +11,11 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
   <View
     style={
       {
-        "backgroundColor": "white",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderTopLeftRadius": 8,
         "borderTopRightRadius": 8,
         "gap": 16,
@@ -33,6 +37,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
         style={
           [
             {
+              "color": {
+                "semantic": [
+                  "label",
+                ],
+              },
+            },
+            {
               "fontSize": 16,
               "fontWeight": "400",
               "lineHeight": 24,
@@ -45,6 +56,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
       <Text
         style={
           [
+            {
+              "color": {
+                "semantic": [
+                  "label",
+                ],
+              },
+            },
             {
               "fontSize": 16,
               "fontWeight": "400",
@@ -70,6 +88,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
         style={
           [
             {
+              "color": {
+                "semantic": [
+                  "label",
+                ],
+              },
+            },
+            {
               "fontSize": 16,
               "fontWeight": "400",
               "lineHeight": 24,
@@ -82,6 +107,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
       <Text
         style={
           [
+            {
+              "color": {
+                "semantic": [
+                  "label",
+                ],
+              },
+            },
             {
               "fontSize": 16,
               "fontWeight": "400",
@@ -97,7 +129,11 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
   <View
     style={
       {
-        "backgroundColor": "white",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderBottomLeftRadius": 8,
         "borderBottomRightRadius": 8,
         "gap": 8,
@@ -135,6 +171,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 16,
                   "fontWeight": "400",
                   "lineHeight": 24,
@@ -150,12 +193,23 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 14,
                   "fontWeight": "400",
                   "lineHeight": 20,
                 },
                 {
-                  "color": "hsl(0, 0%, 40%)",
+                  "color": {
+                    "semantic": [
+                      "secondaryLabel",
+                    ],
+                  },
                 },
               ]
             }
@@ -166,6 +220,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
         <Text
           style={
             [
+              {
+                "color": {
+                  "semantic": [
+                    "label",
+                  ],
+                },
+              },
               {
                 "fontSize": 16,
                 "fontWeight": "400",
@@ -226,7 +287,14 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
           onStartShouldSetResponder={[Function]}
           style={
             {
-              "backgroundColor": "hsl(200 80% 40%)",
+              "backgroundColor": {
+                "dynamic": {
+                  "dark": "#1B9AA3",
+                  "highContrastDark": undefined,
+                  "highContrastLight": undefined,
+                  "light": "#0E727A",
+                },
+              },
               "borderRadius": 16,
               "paddingHorizontal": 12,
               "paddingVertical": 8,
@@ -237,12 +305,19 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 14,
                   "fontWeight": "400",
                   "lineHeight": 20,
                 },
                 {
-                  "color": "white",
+                  "color": "#FFFFFF",
                 },
               ]
             }
@@ -284,7 +359,11 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
           onStartShouldSetResponder={[Function]}
           style={
             {
-              "backgroundColor": "hsl(0 0% 88%)",
+              "backgroundColor": {
+                "semantic": [
+                  "secondarySystemFill",
+                ],
+              },
               "borderRadius": 16,
               "paddingHorizontal": 12,
               "paddingVertical": 8,
@@ -295,12 +374,23 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 14,
                   "fontWeight": "400",
                   "lineHeight": 20,
                 },
                 {
-                  "color": "black",
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
                 },
               ]
             }
@@ -340,6 +430,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 16,
                   "fontWeight": "400",
                   "lineHeight": 24,
@@ -355,12 +452,23 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 14,
                   "fontWeight": "400",
                   "lineHeight": 20,
                 },
                 {
-                  "color": "hsl(0, 0%, 40%)",
+                  "color": {
+                    "semantic": [
+                      "secondaryLabel",
+                    ],
+                  },
                 },
               ]
             }
@@ -371,6 +479,13 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
         <Text
           style={
             [
+              {
+                "color": {
+                  "semantic": [
+                    "label",
+                  ],
+                },
+              },
               {
                 "fontSize": 16,
                 "fontWeight": "400",
@@ -431,7 +546,11 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
           onStartShouldSetResponder={[Function]}
           style={
             {
-              "backgroundColor": "hsl(0 0% 88%)",
+              "backgroundColor": {
+                "semantic": [
+                  "secondarySystemFill",
+                ],
+              },
               "borderRadius": 16,
               "paddingHorizontal": 12,
               "paddingVertical": 8,
@@ -442,12 +561,23 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 14,
                   "fontWeight": "400",
                   "lineHeight": 20,
                 },
                 {
-                  "color": "black",
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
                 },
               ]
             }
@@ -489,7 +619,11 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
           onStartShouldSetResponder={[Function]}
           style={
             {
-              "backgroundColor": "hsl(0 0% 88%)",
+              "backgroundColor": {
+                "semantic": [
+                  "secondarySystemFill",
+                ],
+              },
               "borderRadius": 16,
               "paddingHorizontal": 12,
               "paddingVertical": 8,
@@ -500,12 +634,23 @@ exports[`ReceiptSplit ReceiptSplitInput renders correctly 1`] = `
             style={
               [
                 {
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
+                },
+                {
                   "fontSize": 14,
                   "fontWeight": "400",
                   "lineHeight": 20,
                 },
                 {
-                  "color": "black",
+                  "color": {
+                    "semantic": [
+                      "label",
+                    ],
+                  },
                 },
               ]
             }

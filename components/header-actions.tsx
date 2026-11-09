@@ -5,7 +5,8 @@ import MoreVert from "@expo/material-symbols/more_vert.xml";
 import Settings from "@expo/material-symbols/settings.xml";
 import Share from "@expo/material-symbols/share.xml";
 import * as Sentry from "@sentry/react-native";
-import { Color, Stack } from "expo-router";
+import { useColors } from "@/lib/theme";
+import { Stack } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
@@ -23,8 +24,6 @@ const icons = {
 type HeaderIcon = keyof typeof icons;
 
 const getIcon = (icon: HeaderIcon) => (Platform.OS === "ios" ? icons[icon].ios : icons[icon].android);
-
-const getDestructiveColor = () => (Platform.OS === "ios" ? Color.ios.systemRed : Color.android.material.error);
 
 type HeaderMenuItem = {
   label: string;
@@ -52,6 +51,7 @@ const handlePress = (onPress: () => void | Promise<void>) => () => {
 // Stack.Toolbar only reads its direct Stack.Toolbar.* children, so actions are passed as data.
 const HeaderActions = ({ actions }: { actions: HeaderAction[] }) => {
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <Stack.Toolbar placement="right">
@@ -74,7 +74,7 @@ const HeaderActions = ({ actions }: { actions: HeaderAction[] }) => {
             key={index}
             icon={getIcon(action.icon)}
             accessibilityLabel={action.label}
-            tintColor={action.destructive ? getDestructiveColor() : undefined}
+            tintColor={action.destructive ? colors.destructive : undefined}
             onPress={handlePress(action.onPress)}
           />
         ),

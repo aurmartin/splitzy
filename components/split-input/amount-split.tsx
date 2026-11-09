@@ -6,6 +6,7 @@ import { produce } from "immer";
 import React from "react";
 import { Pressable } from "react-native";
 import { ListGroup } from "@/components/list-group";
+import { useColors } from "@/lib/theme";
 
 type AmountSplitInputProps = {
   value: AmountSplit;
@@ -15,6 +16,7 @@ type AmountSplitInputProps = {
 
 const AmountSplitInput = (props: AmountSplitInputProps) => {
   const { value, onChange } = props;
+  const colors = useColors();
 
   const handleInputChange = (member: string, amount: Money) => {
     if (onChange) {
@@ -50,7 +52,7 @@ const AmountSplitInput = (props: AmountSplitInputProps) => {
           right={
             value.amounts[member] ? (
               <Pressable onPress={() => handleResetMember(member)} testID={`reset-amount-${member}`}>
-                <MaterialIcons name="close" size={18} color="black" />
+                <MaterialIcons name="close" size={18} color={colors.secondaryLabel} />
               </Pressable>
             ) : null
           }

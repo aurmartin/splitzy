@@ -20,9 +20,11 @@ import { Label } from "./label";
 import { HeaderActions } from "./header-actions";
 import type { HeaderAction } from "./header-actions";
 import { useActionSheet } from "@expo/react-native-action-sheet";
+import { useColors } from "@/lib/theme";
 
 const ReceiptLoader = () => {
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <View
@@ -35,7 +37,7 @@ const ReceiptLoader = () => {
       }}
     >
       <View>
-        <ActivityIndicator size="large" color="hsl(220, 10%, 50%)" style={{ marginBottom: 16 }} />
+        <ActivityIndicator size="large" color={colors.secondaryLabel} style={{ marginBottom: 16 }} />
         <Text>{t("expense.processingReceipt")}</Text>
       </View>
     </View>

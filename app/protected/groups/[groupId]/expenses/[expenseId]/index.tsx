@@ -11,6 +11,7 @@ import { ExpenseService, ReimbursementService, useAmounts, useExpense } from "@/
 import type { Expense, Reimbursement } from "@/lib/expenses";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
+import { useColors } from "@/lib/theme";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
@@ -84,6 +85,7 @@ function ShowExpenseScreen({ groupId, expense }: ShowExpenseScreenProps) {
   const amounts = useAmounts(expense);
   const handleDelete = useDeleteExpense(expense.id);
   const { t } = useTranslation();
+  const colors = useColors();
 
   const handleEdit = () => {
     router.replace(`/protected/groups/${groupId}/expenses/${expense.id}/edit`);
@@ -127,7 +129,7 @@ function ShowExpenseScreen({ groupId, expense }: ShowExpenseScreenProps) {
                     <Text style={{ flexShrink: 1 }} numberOfLines={1} ellipsizeMode="middle">
                       {item.humanReadableDescription}
                     </Text>
-                    <Text type="bodyMedium" style={{ color: "hsl(0, 0%, 40%)" }}>
+                    <Text type="bodyMedium" style={{ color: colors.secondaryLabel }}>
                       {item.description}
                     </Text>
                   </View>

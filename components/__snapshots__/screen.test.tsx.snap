@@ -13,7 +13,11 @@ exports[`Screen renders correctly 1`] = `
   style={
     [
       {
-        "backgroundColor": "hsl(0 0% 94%)",
+        "backgroundColor": {
+          "semantic": [
+            "systemGroupedBackground",
+          ],
+        },
         "flex": 1,
         "padding": 8,
       },

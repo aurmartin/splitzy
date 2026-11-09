@@ -3,15 +3,15 @@ import { allEdges, Screen } from "@/components/screen";
 import { SnackBarProvider } from "@/components/snack-bar";
 import { SystemProvider } from "@/components/system-provider";
 import { Text } from "@/components/text";
-import { Colors } from "@/lib/constants";
 import { tables } from "@/lib/db/schema";
 import { Env } from "@/lib/env";
 import { i18n } from "@/lib/i18n";
 import { System } from "@/lib/system";
+import { useColors } from "@/lib/theme";
 import type { FallbackRender } from "@sentry/react";
 import * as Sentry from "@sentry/react-native";
 import { drizzle } from "drizzle-orm/expo-sqlite";
-import { Stack } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { openDatabaseSync } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
@@ -40,6 +40,23 @@ const system = new System(db);
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const colors = useColors();
+
+  const navigationTheme = React.useMemo(() => {
+    const base = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.accent,
+        background: colors.background,
+        card: colors.background,
+        text: colors.label,
+        notification: colors.destructive,
+      },
+    };
+  }, [colorScheme, colors]);
 
   React.useEffect(() => {
     system.init().catch((error) => Sentry.captureException(error));
@@ -54,11 +71,13 @@ export default function RootLayout() {
       <ActionSheetProvider>
         <SnackBarProvider>
           <SystemProvider system={system}>
-            <StatusBar style={colorScheme === "dark" ? "dark" : "light"} />
+            <ThemeProvider value={navigationTheme}>
+              <StatusBar style="auto" />
 
-            <Stack screenOptions={{ headerShown: false }} />
+              <Stack screenOptions={{ headerShown: false }} />
 
-            {Platform.OS === "web" ? <DevUi /> : null}
+              {Platform.OS === "web" ? <DevUi /> : null}
+            </ThemeProvider>
           </SystemProvider>
         </SnackBarProvider>
       </ActionSheetProvider>
@@ -67,6 +86,8 @@ export default function RootLayout() {
 }
 
 const ErrorBoundary: FallbackRender = ({ resetError }) => {
+  const colors = useColors();
+
   return (
     <Screen edges={allEdges}>
       <View
@@ -78,7 +99,7 @@ const ErrorBoundary: FallbackRender = ({ resetError }) => {
         }}
       >
         <Text type="title">{i18n.t("errorBoundary.title")}</Text>
-        <Text type="titleMedium" style={{ color: Colors.primary }} onPress={resetError}>
+        <Text type="titleMedium" style={{ color: colors.accent }} onPress={resetError}>
           {i18n.t("errorBoundary.back")}
         </Text>
       </View>

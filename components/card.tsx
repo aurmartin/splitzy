@@ -1,4 +1,5 @@
 import { Pressable } from "@/components/pressable";
+import { useColors } from "@/lib/theme";
 import { View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
@@ -9,19 +10,21 @@ type CardProps = {
 };
 
 function Card(props: CardProps) {
+  const colors = useColors();
+
   if (props.onPress) {
     return (
       <Pressable
         style={[
           {
             borderRadius: 8,
-            backgroundColor: "white",
+            backgroundColor: colors.surface,
             overflow: "hidden",
             padding: 14,
           },
           props.style,
         ]}
-        android_ripple={{ color: "hsl(0, 0, 40%)" }}
+        android_ripple={{ color: colors.fill }}
         onPress={props.onPress}
       >
         {props.children}
@@ -32,7 +35,7 @@ function Card(props: CardProps) {
       <View
         style={[
           {
-            backgroundColor: "white",
+            backgroundColor: colors.surface,
             borderRadius: 8,
             padding: 14,
           },

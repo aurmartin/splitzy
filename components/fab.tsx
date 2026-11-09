@@ -2,7 +2,7 @@ import type { PropsWithChildren } from "react";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Pressable } from "@/components/pressable";
-import { Colors } from "@/lib/constants";
+import { useColors } from "@/lib/theme";
 
 type Props = PropsWithChildren<{
   onPress: () => void;
@@ -10,14 +10,15 @@ type Props = PropsWithChildren<{
 
 function FAB(props: Props) {
   const { children, onPress } = props;
+  const colors = useColors();
 
   return (
     <View style={styles.wrapper}>
       <Pressable
         testID="fab-button"
-        style={styles.fab}
+        style={[styles.fab, { backgroundColor: colors.accent }]}
         onPress={onPress}
-        android_ripple={{ color: Colors.primaryLight }}
+        android_ripple={{ color: colors.accentContainer }}
       >
         {children}
       </Pressable>
@@ -33,7 +34,6 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   fab: {
-    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 16,
     elevation: 2,

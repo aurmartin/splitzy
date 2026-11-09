@@ -5,6 +5,13 @@ exports[`Label renders correctly 1`] = `
   style={
     [
       {
+        "color": {
+          "semantic": [
+            "label",
+          ],
+        },
+      },
+      {
         "fontSize": 16,
         "fontWeight": "500",
         "lineHeight": 24,

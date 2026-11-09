@@ -9,6 +9,7 @@ import { HeaderActions } from "@/components/header-actions";
 import { getDeviceCurrency } from "@/lib/currency";
 import type { Currency } from "@/lib/currency-codes";
 import { useAddGroup } from "@/lib/groups";
+import { useColors } from "@/lib/theme";
 import { ValidationError } from "@/lib/validation-error";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
@@ -20,6 +21,7 @@ const GroupForm = () => {
   const router = useRouter();
   const addGroup = useAddGroup();
   const { t } = useTranslation();
+  const colors = useColors();
 
   const [name, setName] = React.useState("");
   const [currency, setCurrency] = React.useState<Currency>(getDeviceCurrency);
@@ -69,7 +71,7 @@ const GroupForm = () => {
 
         <View style={{ marginTop: 8 }}>
           <CurrencyPicker value={currency} onChange={setCurrency} />
-          <Text type="bodySmall" style={{ marginTop: 4, marginHorizontal: 16, color: "hsl(0 0% 40%)" }}>
+          <Text type="bodySmall" style={{ marginTop: 4, marginHorizontal: 16, color: colors.secondaryLabel }}>
             {t("newGroup.currencyHint")}
           </Text>
         </View>
@@ -84,7 +86,12 @@ const GroupForm = () => {
               onChangeText={(text) => changeMember(index, text)}
               right={
                 index > 0 && (
-                  <Ionicons name="trash-outline" size={20} color="hsl(0 0% 50%)" onPress={() => removeMember(index)} />
+                  <Ionicons
+                    name="trash-outline"
+                    size={20}
+                    color={colors.secondaryLabel}
+                    onPress={() => removeMember(index)}
+                  />
                 )
               }
             />

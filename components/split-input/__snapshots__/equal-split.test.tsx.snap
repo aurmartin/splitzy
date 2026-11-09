@@ -15,7 +15,11 @@ exports[`EqualSplit EqualSplitInput renders correctly 1`] = `
     style={
       {
         "alignItems": "center",
-        "backgroundColor": "white",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderBottomLeftRadius": 0,
         "borderBottomRightRadius": 0,
         "borderTopLeftRadius": 8,
@@ -32,6 +36,13 @@ exports[`EqualSplit EqualSplitInput renders correctly 1`] = `
       style={
         [
           {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
+          {
             "fontSize": 16,
             "fontWeight": "400",
             "lineHeight": 24,
@@ -44,6 +55,13 @@ exports[`EqualSplit EqualSplitInput renders correctly 1`] = `
     <Text
       style={
         [
+          {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
           {
             "fontSize": 16,
             "fontWeight": "400",
@@ -59,7 +77,11 @@ exports[`EqualSplit EqualSplitInput renders correctly 1`] = `
     style={
       {
         "alignItems": "center",
-        "backgroundColor": "white",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderBottomLeftRadius": 8,
         "borderBottomRightRadius": 8,
         "borderTopLeftRadius": 0,
@@ -76,6 +98,13 @@ exports[`EqualSplit EqualSplitInput renders correctly 1`] = `
       style={
         [
           {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
+          {
             "fontSize": 16,
             "fontWeight": "400",
             "lineHeight": 24,
@@ -88,6 +117,13 @@ exports[`EqualSplit EqualSplitInput renders correctly 1`] = `
     <Text
       style={
         [
+          {
+            "color": {
+              "semantic": [
+                "label",
+              ],
+            },
+          },
           {
             "fontSize": 16,
             "fontWeight": "400",

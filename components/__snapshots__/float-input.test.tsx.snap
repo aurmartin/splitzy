@@ -6,7 +6,11 @@ exports[`FloatInput renders correctly 1`] = `
     [
       {
         "alignItems": "center",
-        "backgroundColor": "#fff",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderRadius": 8,
         "flexDirection": "row",
         "height": 55,
@@ -28,9 +32,30 @@ exports[`FloatInput renders correctly 1`] = `
       keyboardType="decimal-pad"
       onChangeText={[Function]}
       placeholder="0.00"
-      placeholderTextColor="#888"
+      placeholderTextColor={
+        {
+          "semantic": [
+            "placeholderText",
+          ],
+        }
+      }
+      selectionColor={
+        {
+          "dynamic": {
+            "dark": "#1B9AA3",
+            "highContrastDark": undefined,
+            "highContrastLight": undefined,
+            "light": "#0E727A",
+          },
+        }
+      }
       style={
         {
+          "color": {
+            "semantic": [
+              "label",
+            ],
+          },
           "flex": 1,
           "fontSize": 16,
           "paddingBottom": 0,

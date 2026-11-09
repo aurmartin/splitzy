@@ -35,7 +35,11 @@ exports[`renders as Pressable when onPress provided 1`] = `
     [
       [
         {
-          "backgroundColor": "white",
+          "backgroundColor": {
+            "semantic": [
+              "secondarySystemGroupedBackground",
+            ],
+          },
           "borderRadius": 8,
           "overflow": "hidden",
           "padding": 14,
@@ -59,7 +63,11 @@ exports[`renders as View when no onPress provided 1`] = `
   style={
     [
       {
-        "backgroundColor": "white",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderRadius": 8,
         "padding": 14,
       },
@@ -78,7 +86,11 @@ exports[`renders correctly with children 1`] = `
   style={
     [
       {
-        "backgroundColor": "white",
+        "backgroundColor": {
+          "semantic": [
+            "secondarySystemGroupedBackground",
+          ],
+        },
         "borderRadius": 8,
         "padding": 14,
       },

@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 import { Text } from "@/components/text";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useColors } from "@/lib/theme";
 
 type SnackBarSpec = {
   message: string;
@@ -15,27 +16,9 @@ type SnackBarContextState = {
 const SnackBar = (props: { snack: SnackBarSpec }) => {
   const { snack } = props;
 
-  const backgroundColor = React.useMemo(() => {
-    switch (snack.type) {
-      case "success":
-        return "hsl(120, 100%, 90%)";
-      case "error":
-        return "hsl(0, 100%, 90%)";
-      default:
-        throw new Error("Invalid snack type");
-    }
-  }, [snack]);
-
-  const color = React.useMemo(() => {
-    switch (snack.type) {
-      case "success":
-        return "hsl(120, 100%, 15%)";
-      case "error":
-        return "hsl(0, 100%, 15%)";
-      default:
-        throw new Error("Invalid snack type");
-    }
-  }, [snack]);
+  const colors = useColors();
+  const backgroundColor = snack.type === "success" ? colors.positiveContainer : colors.negativeContainer;
+  const color = snack.type === "success" ? colors.positive : colors.negative;
 
   return (
     <SafeAreaView style={{ flex: 1, position: "absolute", bottom: 0, left: 0, right: 0 }}>

@@ -1,9 +1,9 @@
+import React from "react";
 import { Text as BaseText, StyleSheet } from "react-native";
 import type { TextProps as BaseTextProps } from "react-native";
+import { useColors } from "@/lib/theme";
 
 export type TextProps = BaseTextProps & {
-  lightColor?: string;
-  darkColor?: string;
   type?:
     | "body"
     | "bodyMedium"
@@ -20,27 +20,36 @@ export type TextProps = BaseTextProps & {
     | "link";
 };
 
-export function Text({ style, lightColor, darkColor, type = "body", ...rest }: TextProps) {
+const InsideText = React.createContext(false);
+
+export function Text({ style, type = "body", ...rest }: TextProps) {
+  const colors = useColors();
+  const nested = React.useContext(InsideText);
+  const color = type === "link" ? colors.accent : nested ? undefined : colors.label;
+
   return (
-    <BaseText
-      style={[
-        type === "body" ? styles.body : undefined,
-        type === "bodyMedium" ? styles.bodyMedium : undefined,
-        type === "bodySmall" ? styles.bodySmall : undefined,
-        type === "display" ? styles.display : undefined,
-        type === "displayLarge" ? styles.displayLarge : undefined,
-        type === "headline" ? styles.headline : undefined,
-        type === "headlineMedium" ? styles.headlineMedium : undefined,
-        type === "headlineSmall" ? styles.headlineSmall : undefined,
-        type === "title" ? styles.title : undefined,
-        type === "titleMedium" ? styles.titleMedium : undefined,
-        type === "titleSmall" ? styles.titleSmall : undefined,
-        type === "subtitle" ? styles.subtitle : undefined,
-        type === "link" ? styles.link : undefined,
-        style,
-      ].filter(Boolean)}
-      {...rest}
-    />
+    <InsideText.Provider value={true}>
+      <BaseText
+        style={[
+          color ? { color } : undefined,
+          type === "body" ? styles.body : undefined,
+          type === "bodyMedium" ? styles.bodyMedium : undefined,
+          type === "bodySmall" ? styles.bodySmall : undefined,
+          type === "display" ? styles.display : undefined,
+          type === "displayLarge" ? styles.displayLarge : undefined,
+          type === "headline" ? styles.headline : undefined,
+          type === "headlineMedium" ? styles.headlineMedium : undefined,
+          type === "headlineSmall" ? styles.headlineSmall : undefined,
+          type === "title" ? styles.title : undefined,
+          type === "titleMedium" ? styles.titleMedium : undefined,
+          type === "titleSmall" ? styles.titleSmall : undefined,
+          type === "subtitle" ? styles.subtitle : undefined,
+          type === "link" ? styles.link : undefined,
+          style,
+        ].filter(Boolean)}
+        {...rest}
+      />
+    </InsideText.Provider>
   );
 }
 
@@ -107,6 +116,5 @@ const styles = StyleSheet.create({
   link: {
     lineHeight: 30,
     fontSize: 16,
-    color: "#0a7ea4",
   },
 });

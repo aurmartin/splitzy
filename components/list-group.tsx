@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import React from "react";
 import type { DimensionValue, ViewStyle } from "react-native";
 import { View } from "react-native";
+import { useColors } from "@/lib/theme";
 
 type ListGroupChildProps = {
   style?: ViewStyle;
@@ -18,6 +19,7 @@ type ListGroupProps = {
 function ListGroup(props: ListGroupProps) {
   const { children, gap = 1, style, itemBorderRadius = 8, itemHeight = 55 } = props;
   const itemsCount = React.Children.count(children);
+  const colors = useColors();
 
   return (
     <View style={[{ gap }, style]}>
@@ -26,7 +28,7 @@ function ListGroup(props: ListGroupProps) {
 
         const newStyle: ViewStyle = {
           paddingHorizontal: 16,
-          backgroundColor: "white",
+          backgroundColor: colors.surface,
           flexDirection: "row",
           alignItems: "center",
           borderTopLeftRadius: index === 0 ? itemBorderRadius : 0,

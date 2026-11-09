@@ -2,13 +2,14 @@ import { getPrecision } from "@/lib/currency-codes";
 import { Money } from "@/lib/money";
 import type { Currency } from "@/lib/money";
 import { getDeviceLocale } from "@/lib/locale";
+import type { Colors } from "@/lib/theme";
 
 const DEFAULT_CURRENCY: Currency = "EUR";
 
-const getAmountColor = (amount: Money): string => {
-  if (amount.amount > 0) return "hsl(120 70% 30%)";
-  if (amount.amount < 0) return "hsl(0 70% 30%)";
-  return "black";
+const getAmountColor = (amount: Money, colors: Colors): Colors[keyof Colors] => {
+  if (amount.amount > 0) return colors.positive;
+  if (amount.amount < 0) return colors.negative;
+  return colors.label;
 };
 
 const getAbsoluteAmount = (amount: Money): Money => {

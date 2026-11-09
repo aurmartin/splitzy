@@ -1,6 +1,7 @@
 import { TextInput as RNTextInput, View } from "react-native";
 import type { TextInputInstance, TextInputProps as RNTextInputProps, StyleProp, ViewStyle } from "react-native";
 import { Text } from "./text";
+import { useColors } from "@/lib/theme";
 import React from "react";
 
 type TextInputProps = {
@@ -12,6 +13,7 @@ type TextInputProps = {
 
 function TextInput(props: TextInputProps) {
   const { ref, label, right, style, ...rest } = props;
+  const colors = useColors();
 
   return (
     <View
@@ -19,7 +21,7 @@ function TextInput(props: TextInputProps) {
         {
           borderRadius: 8,
           paddingHorizontal: 16,
-          backgroundColor: "#fff",
+          backgroundColor: colors.surface,
           flexDirection: "row",
           alignItems: "center",
           height: 55,
@@ -37,10 +39,12 @@ function TextInput(props: TextInputProps) {
             flex: 1,
             textAlign: label ? "right" : "left",
             fontSize: 16,
+            color: colors.label,
             paddingTop: 0,
             paddingBottom: 0,
           }}
-          placeholderTextColor="#888"
+          placeholderTextColor={colors.placeholder}
+          selectionColor={colors.accent}
           accessibilityLabel={label ?? rest.accessibilityLabel}
         />
       </View>

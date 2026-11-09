@@ -1,5 +1,5 @@
-import { Colors } from "@/lib/constants";
 import { Env } from "@/lib/env";
+import { useColors } from "@/lib/theme";
 import { Stack } from "expo-router";
 import React from "react";
 
@@ -14,15 +14,16 @@ const getAppTitle = () => {
 };
 
 export default function ProtectedLayout() {
+  const colors = useColors();
+
   return (
     <Stack
       screenOptions={{
         title: "",
         headerBackButtonDisplayMode: "minimal",
-        headerTintColor: "black",
-        headerStyle: { backgroundColor: Colors.background },
+        headerTintColor: colors.label,
+        headerStyle: { backgroundColor: colors.background },
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: Colors.background },
       }}
     >
       <Stack.Screen name="index" options={{ title: getAppTitle() }} />
