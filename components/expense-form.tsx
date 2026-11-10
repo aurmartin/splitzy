@@ -1,10 +1,12 @@
 import { Button } from "@/components/button";
-import { MoneyInput } from "@/components/money-input";
+import { AmountInput } from "@/components/amount-input";
+import { DateInput } from "@/components/date-input";
 import { SplitInput, changeTotal, changeType, createReceiptSplit, createSplit } from "@/components/split-input";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import type { Expense, Receipt, Split } from "@/lib/expenses";
+import { CalendarDate } from "@/lib/calendar-date";
 import type { Group } from "@/lib/groups";
 import { useMe } from "@/lib/groups";
 import { Money } from "@/lib/money";
@@ -48,6 +50,7 @@ type ExpenseFormFields = {
   title: Expense["title"];
   payerName: Expense["payerName"];
   splitExpense: Expense["splitExpense"];
+  date: Expense["date"];
   receipt: Expense["receipt"];
 };
 
@@ -65,9 +68,10 @@ const ExpenseForm = (props: {
   const { showActionSheetWithOptions } = useActionSheet();
   const { t } = useTranslation();
 
-  const titleInputRef = React.useRef<TextInputInstance>(null);
+  const amountInputRef = React.useRef<TextInputInstance>(null);
 
   const [title, setTitle] = React.useState("");
+  const [date, setDate] = React.useState(CalendarDate.today);
 
   const [payerName, setPayerName] = React.useState(me);
 
@@ -85,13 +89,12 @@ const ExpenseForm = (props: {
     setPayerName(expense.payerName);
     setTotal(expense.splitExpense.total);
     setSplit(expense.splitExpense);
+    setDate(expense.date);
     setReceipt(expense.receipt);
   }
 
   React.useEffect(() => {
-    if (titleInputRef.current) {
-      titleInputRef.current.focus();
-    }
+    amountInputRef.current?.focus();
   }, []);
 
   const handleTypeChange = (type: Split["type"]) => {
@@ -100,7 +103,9 @@ const ExpenseForm = (props: {
 
   const handleTotalChange = (total: Money) => {
     setTotal(total);
-    setSplit((split) => changeTotal(split, total));
+    setSplit((split) =>
+      split.type === "receipt" ? createSplit("equal", total, split.members) : changeTotal(split, total),
+    );
   };
 
   const handleSubmit = () => {
@@ -108,6 +113,7 @@ const ExpenseForm = (props: {
       title,
       payerName,
       splitExpense: split,
+      date,
       receipt,
     };
 
@@ -190,6 +196,8 @@ const ExpenseForm = (props: {
       setReceiptLoading(false);
       setReceipt(receipt);
       setTitle(receipt.title);
+      setTotal(receipt.total);
+      setDate(CalendarDate.fromDate(receipt.date));
       setSplit(createReceiptSplit(receipt, group.members));
     } catch (error) {
       if (error instanceof Error) {
@@ -229,27 +237,32 @@ const ExpenseForm = (props: {
 
       <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         <View style={{ flex: 1, gap: 16 }}>
-          <Button type="secondary" icon="camera-outline" onPress={showReceiptActionSheet}>
-            {t("expense.scanReceipt")}
-          </Button>
+          <AmountInput
+            ref={amountInputRef}
+            accessibilityLabel={t("expense.amountLabel")}
+            value={total}
+            onChange={handleTotalChange}
+          />
 
           <View style={{ gap: 1 }}>
             <TextInput
-              ref={titleInputRef}
               label={t("expense.titleLabel")}
               value={title}
               onChangeText={setTitle}
               style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
             />
 
-            <MoneyInput
-              label={t("expense.amountLabel")}
-              value={total}
-              onChange={handleTotalChange}
+            <DateInput
+              label={t("expense.dateLabel")}
+              value={date}
+              onChange={setDate}
               style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0 }}
-              right={<Text>{total.currency}</Text>}
             />
           </View>
+
+          <Button type="secondary" icon="camera-outline" onPress={showReceiptActionSheet}>
+            {t("expense.scanReceipt")}
+          </Button>
 
           <View>
             <Label>{t("expense.paidBy")}</Label>

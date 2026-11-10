@@ -1,4 +1,5 @@
 import { useSystem } from "@/components/system-provider";
+import { CalendarDate } from "@/lib/calendar-date";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import { getGroupRow, useAddGroup } from "@/lib/groups";
 import type { System } from "@/lib/system";
@@ -52,6 +53,7 @@ async function generateExpenses(system: System, groupId: string) {
       title: `Expense ${i + 1}`,
       payerName: payer,
       splitExpense,
+      date: CalendarDate.fromDate(date),
       createdAt: date,
       updatedAt: date,
       kind: "expense",

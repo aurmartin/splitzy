@@ -34,6 +34,21 @@ jest.mock("expo-image-picker", () => ({
   }),
 }));
 
+jest.mock("@expo/ui/community/datetime-picker", () => {
+  const { createElement } = jest.requireActual<typeof import("react")>("react");
+  const DateTimePicker = (props: {
+    testID?: string;
+    value: Date;
+    onValueChange?: (event: object, date: Date) => void;
+  }) =>
+    createElement("DateTimePicker", {
+      testID: props.testID,
+      value: props.value.toDateString(),
+      onValueChange: props.onValueChange,
+    });
+  return { __esModule: true, default: DateTimePicker, DateTimePicker };
+});
+
 jest.mock("@/lib/env", () => {
   return { Env: mockClientEnv };
 });

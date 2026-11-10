@@ -1,3 +1,4 @@
+import { CalendarDate } from "@/lib/calendar-date";
 import GroupScreen from "@/app/protected/groups/[groupId]/index";
 import { tables } from "@/lib/db/schema";
 import { encodeGroup, removeMe, setMe } from "@/lib/groups";
@@ -107,15 +108,12 @@ describe("GroupScreen", () => {
   });
 
   it("should render expenses", async () => {
-    const expense = createExpense(system, group, { createdAt: new Date() });
+    const today = CalendarDate.today();
+    const expense = createExpense(system, group, { date: today });
+    createExpense(system, group, { date: CalendarDate.addDays(today, -1), createdAt: new Date() });
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    createExpense(system, group, { createdAt: yesterday });
-
-    const twoDaysAgo = new Date();
-    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-    createExpense(system, group, { createdAt: twoDaysAgo });
+    const twoDaysAgo = CalendarDate.toDate(CalendarDate.addDays(today, -2));
+    createExpense(system, group, { date: CalendarDate.addDays(today, -2) });
 
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,

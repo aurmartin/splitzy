@@ -1,3 +1,4 @@
+import type { CalendarDate } from "@/lib/calendar-date";
 import type { Money } from "@/lib/money";
 
 type BaseSplit = {
@@ -49,6 +50,7 @@ type Expense = {
   title: string;
   payerName: string;
   splitExpense: Split;
+  date: CalendarDate;
 
   createdAt: Date;
   updatedAt: Date;
@@ -62,6 +64,7 @@ type ExpenseCreateParams = {
   title: Expense["title"];
   payerName: Expense["payerName"];
   splitExpense: Expense["splitExpense"];
+  date: Expense["date"];
   receipt: Expense["receipt"];
 };
 
@@ -69,6 +72,7 @@ type ExpenseUpdateParams = {
   title: Expense["title"];
   payerName: Expense["payerName"];
   splitExpense: Expense["splitExpense"];
+  date: Expense["date"];
   receipt: Expense["receipt"];
 };
 

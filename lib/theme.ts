@@ -25,7 +25,7 @@ const accent = {
   dark: { accent: "#1B9AA3", accentContainer: "#1C3C3F", onAccentContainer: "#6BBDC3" },
 };
 
-const light: Colors = {
+const light: Record<ColorName, string> = {
   background: "#F2F2F7",
   surface: "#FFFFFF",
   label: "#000000",
@@ -41,7 +41,7 @@ const light: Colors = {
   negativeContainer: "#FBE2E0",
 };
 
-const dark: Colors = {
+const dark: Record<ColorName, string> = {
   background: "#000000",
   surface: "#1C1C1E",
   label: "#FFFFFF",
@@ -88,4 +88,6 @@ const useColors = (): Colors => {
   return scheme === "dark" ? dark : light;
 };
 
-export { useColors, type Colors };
+const useColorStrings = (): Record<ColorName, string> => (useColorScheme() === "dark" ? dark : light);
+
+export { useColors, useColorStrings, type Colors };

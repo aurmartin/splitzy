@@ -98,6 +98,7 @@ describe("insertExpense", () => {
     expect(result.title).toEqual(testExpense.title);
     expect(result.payerName).toEqual(testExpense.payerName);
     expect(result.splitExpense).toEqual(JSON.stringify(testExpense.splitExpense));
+    expect(result.date).toEqual(testExpense.date);
     expect(result.createdAt).toEqual(testExpense.createdAt.toISOString());
     expect(result.updatedAt).toEqual(testExpense.updatedAt.toISOString());
     expect(result.deletedAt).toEqual(null);
@@ -186,5 +187,22 @@ describe("deleteExpense", () => {
 
     const result = getExpenseById(system, testExpense.id);
     expect(result).toBeUndefined();
+  });
+});
+
+describe("getGroupExpenses", () => {
+  it("should sort by date, then by creation, most recent first", async () => {
+    const createdFirst = buildExpense(group, { title: "Created first", date: "2026-01-02" });
+    const createdLast = buildExpense(group, { title: "Created last", date: "2026-01-02" });
+    const older = buildExpense(group, { title: "Older", date: "2026-01-01" });
+    const newer = buildExpense(group, { title: "Newer", date: "2026-01-03" });
+
+    for (const expense of [createdFirst, older, newer, createdLast]) {
+      await ExpensesRepository.insertExpense(system, expense);
+    }
+
+    const titles = ExpensesRepository.getGroupExpenses(system, group.id).map((expense) => expense.title);
+
+    expect(titles).toEqual(["Newer", "Created last", "Created first", "Older"]);
   });
 });

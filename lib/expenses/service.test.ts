@@ -29,6 +29,7 @@ describe("insertExpense", () => {
       title: "Test Expense",
       payerName: "Test User",
       splitExpense: buildPercentageSplit(group, { Alice: 50, Bob: 50 }),
+      date: "2026-01-01",
       receipt: null,
     };
 
@@ -41,6 +42,7 @@ describe("insertExpense", () => {
     expect(expenses).toHaveLength(1);
     expect(expenses[0].title).toEqual(expenseParams.title);
     expect(expenses[0].payerName).toEqual(expenseParams.payerName);
+    expect(expenses[0].date).toEqual("2026-01-01");
 
     // Verify that an ID was generated
     expect(expenses[0].id).toBeDefined();
@@ -58,6 +60,7 @@ describe("insertExpense", () => {
       title: "Complex Expense",
       payerName: "Alice",
       splitExpense: buildPercentageSplit(group, { Alice: 50, Bob: 50 }),
+      date: "2026-01-01",
       receipt: buildReceipt(group),
     };
 
@@ -87,6 +90,7 @@ describe("insertExpense", () => {
       title: "",
       payerName: "Test User",
       splitExpense: buildPercentageSplit(group, { Alice: 50, Bob: 50 }),
+      date: "2026-01-01",
       receipt: null,
     };
 
@@ -100,6 +104,7 @@ describe("insertExpense", () => {
       title: "Test Expense",
       payerName: "",
       splitExpense: buildPercentageSplit(group, { Alice: 50, Bob: 50 }),
+      date: "2026-01-01",
       receipt: null,
     };
 
@@ -112,6 +117,25 @@ describe("insertExpense", () => {
 
     const payerExpenses = getExpensesByGroupId(system, invalidPayerGroupId);
     expect(payerExpenses).toHaveLength(0);
+  });
+});
+
+describe("updateExpense", () => {
+  it("should update the date and keep the creation timestamp", async () => {
+    const expense = buildExpense(group, { date: "2026-01-01" });
+    await ExpensesRepository.insertExpense(system, expense);
+
+    await ExpenseService.updateExpense(system, expense.id, {
+      title: expense.title,
+      payerName: expense.payerName,
+      splitExpense: expense.splitExpense,
+      date: "2025-12-24",
+      receipt: null,
+    });
+
+    const updated = ExpensesRepository.getExpenseOrThrow(system, expense.id);
+    expect(updated.date).toEqual("2025-12-24");
+    expect(updated.createdAt).toEqual(expense.createdAt);
   });
 });
 

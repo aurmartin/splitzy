@@ -27,6 +27,7 @@ export const expensesTable = sqliteTable("expenses", {
   title: text().notNull(),
   payerName: text().notNull(),
   splitExpense: text().notNull(),
+  date: text().notNull(),
   createdAt: text().notNull(),
   updatedAt: text().notNull(),
   deletedAt: text(),

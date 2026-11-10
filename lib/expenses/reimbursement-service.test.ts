@@ -24,6 +24,7 @@ const insertDinner = () =>
       total: eur(3000),
       members: ["Alice", "Bob", "Charlie"],
     },
+    date: "2026-01-01",
     receipt: null,
   });
 

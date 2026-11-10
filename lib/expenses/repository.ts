@@ -70,7 +70,7 @@ function getGroupExpenses(system: System, groupId: string): Expense[] {
     .select()
     .from(expensesTable)
     .where(eq(expensesTable.groupId, groupId))
-    .orderBy(desc(expensesTable.createdAt))
+    .orderBy(desc(expensesTable.date), desc(expensesTable.createdAt))
     .all();
 
   return expenses.map(decodeExpenseRecord);
@@ -103,6 +103,7 @@ function decodeExpenseRecord(record: ExpenseRecord): Expense {
     title: record.title as string,
     payerName: record.payerName as string,
     splitExpense: decodedSplitExpense,
+    date: record.date,
     receipt: decodedReceipt,
     createdAt: new Date(record.createdAt as string),
     updatedAt: new Date(record.updatedAt as string),

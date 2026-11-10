@@ -1,5 +1,6 @@
 import { createReceiptSplit } from "@/components/split-input/receipt-split";
 import { computeBalance } from "@/lib/balance";
+import { CalendarDate } from "@/lib/calendar-date";
 import { Money } from "@/lib/money";
 import type { Currency } from "@/lib/money";
 import { buildExpense, buildGroup } from "@/test/factories";
@@ -47,6 +48,18 @@ describe("ServerConnector.parseReceipt", () => {
     const receipt = await parseReceipt(response, "JPY");
 
     expect(receipt.total).toEqual({ amount: 1500, currency: "JPY", precision: 0 });
+  });
+
+  it("reads the date of the receipt", async () => {
+    const receipt = await parseReceipt(receiptResponse("EUR"), "EUR");
+
+    expect(receipt.date).toEqual(new Date(2026, 10, 7));
+  });
+
+  it("dates the receipt today when its date is unreadable", async () => {
+    const receipt = await parseReceipt({ ...receiptResponse("EUR"), date: "" }, "EUR");
+
+    expect(receipt.date).toEqual(CalendarDate.toDate(CalendarDate.today()));
   });
 
   it("ignores the currency read on the receipt", async () => {

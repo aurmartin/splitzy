@@ -13,6 +13,7 @@ import { ReimbursementService, useExpenses } from "@/lib/expenses";
 import type { Expense } from "@/lib/expenses";
 import type { Group } from "@/lib/groups";
 import { useGroup, useMe } from "@/lib/groups";
+import { CalendarDate } from "@/lib/calendar-date";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { useColors } from "@/lib/theme";
@@ -207,7 +208,7 @@ const RecentReimbursements = React.memo(function RecentReimbursements({
                 />
               </Text>
               <Text type="bodyMedium" style={{ color: colors.secondaryLabel }}>
-                {formatDate(reimbursement.createdAt)}
+                {formatDate(CalendarDate.toDate(reimbursement.date))}
               </Text>
             </View>
             <Text style={{ color: colors.secondaryLabel }}>

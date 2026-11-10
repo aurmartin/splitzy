@@ -1,6 +1,7 @@
 import { expensesTable, groupsTable } from "@/lib/db/schema";
 import type { AmountSplit, EqualSplit, Expense, PercentageSplit, Receipt } from "@/lib/expenses";
 import { encodeExpense } from "@/lib/expenses/repository";
+import { CalendarDate } from "@/lib/calendar-date";
 import { encodeGroup, setMe } from "@/lib/groups";
 import type { Group } from "@/lib/groups";
 import { Money } from "@/lib/money";
@@ -92,6 +93,7 @@ const buildExpense = (group: Group, overrides: Partial<Expense> = {}): Expense =
     title: "Test expense",
     payerName: group.members[0],
     splitExpense: buildEqualSplit(group),
+    date: CalendarDate.fromDate(date),
     receipt: null,
     createdAt: date,
     updatedAt: date,

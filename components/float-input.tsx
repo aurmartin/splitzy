@@ -27,20 +27,26 @@ const parse = (text: string): number => parseFloat(text.replace(",", ".")) || 0;
 
 const format = (value: number): string => value.toString().replace(".", getDecimalSeparator());
 
-const FloatInput = (props: FloatInputProps) => {
-  const { value, onChange, decimals, ...rest } = props;
-  const [text, setText] = React.useState(() => format(value));
+const useFloatText = (params: {
+  value: number;
+  onChange: (value: number) => void;
+  decimals?: number;
+  emptyWhenZero?: boolean;
+}) => {
+  const { value, onChange, decimals, emptyWhenZero } = params;
+  const display = (value: number) => (emptyWhenZero && value === 0 ? "" : format(value));
+  const [text, setText] = React.useState(() => display(value));
   const [prevValue, setPrevValue] = React.useState(value);
 
   // Sync the text with the value when it changes from the outside.
   if (value !== prevValue) {
     setPrevValue(value);
     if (value !== parse(text)) {
-      setText(format(value));
+      setText(display(value));
     }
   }
 
-  const handleChange = (textValue: string) => {
+  const onChangeText = (textValue: string) => {
     if (!getPattern(decimals).test(textValue)) {
       return;
     }
@@ -57,16 +63,28 @@ const FloatInput = (props: FloatInputProps) => {
     });
   };
 
+  return {
+    text,
+    onChangeText,
+    keyboardType: decimals === 0 ? ("number-pad" as const) : ("decimal-pad" as const),
+    placeholder: getPlaceholder(decimals),
+  };
+};
+
+const FloatInput = (props: FloatInputProps) => {
+  const { value, onChange, decimals, ...rest } = props;
+  const { text, onChangeText, keyboardType, placeholder } = useFloatText({ value, onChange, decimals });
+
   return (
     <TextInput
       testID="float-input"
       value={text}
-      onChangeText={handleChange}
-      keyboardType={decimals === 0 ? "number-pad" : "decimal-pad"}
-      placeholder={getPlaceholder(decimals)}
+      onChangeText={onChangeText}
+      keyboardType={keyboardType}
+      placeholder={placeholder}
       {...rest}
     />
   );
 };
 
-export { FloatInput, type FloatInputProps };
+export { FloatInput, useFloatText, type FloatInputProps };

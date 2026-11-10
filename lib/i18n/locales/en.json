@@ -110,6 +110,7 @@
     "photosDenied": "Please allow access to the photo library",
     "titleLabel": "Title",
     "amountLabel": "Amount",
+    "dateLabel": "Date",
     "paidBy": "Paid by",
     "edit": "Edit",
     "deleteTitle": "Delete this expense?",

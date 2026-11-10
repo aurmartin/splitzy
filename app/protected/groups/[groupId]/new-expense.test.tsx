@@ -4,9 +4,12 @@ import { system } from "@/test/system-setup";
 import { createGroup } from "@/test/factories";
 import { pressHeaderButton } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { CalendarDate } from "@/lib/calendar-date";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 import { eq } from "drizzle-orm";
+import { Money } from "@/lib/money";
+import { ServerConnector } from "@/lib/server-connector";
 
 const showActionSheetWithOptions = jest.fn();
 jest.mocked(useActionSheet).mockReturnValue({
@@ -17,6 +20,10 @@ beforeEach(() => {
   createGroup(system, { id: "test-group-id" }, { me: "Alice" });
 });
 
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 const routerContext = {
   "/protected/groups/[groupId]/new-expense": () => <NewExpenseScreen />,
 };
@@ -25,6 +32,11 @@ const newExpenseScreenUrl = "/protected/groups/test-group-id/new-expense";
 
 describe("NewExpenseScreen", () => {
   it("should render correctly", async () => {
+    jest.useFakeTimers({
+      now: new Date(2026, 0, 15, 12),
+      doNotFake: ["setTimeout", "setInterval", "setImmediate", "nextTick", "queueMicrotask"],
+    });
+
     await renderRouter(routerContext, system, {
       initialUrl: newExpenseScreenUrl,
     });
@@ -40,7 +52,7 @@ describe("NewExpenseScreen", () => {
 
     await user.clear(screen.getByLabelText("Title"));
     await user.type(screen.getByLabelText("Title"), "Test expense");
-    await user.type(screen.getAllByLabelText(/Amount/)[0], "100");
+    await user.type(screen.getByTestId("amount-input"), "100");
     await user.press(screen.getByRole("button", { name: /Alice/ }));
     await pressHeaderButton("Save");
 
@@ -53,6 +65,30 @@ describe("NewExpenseScreen", () => {
       expect(expenses).toHaveLength(1);
       expect(expenses[0].title).toBe("Test expense");
       expect(expenses[0].payerName).toBe("Alice");
+      expect(expenses[0].date).toBe(CalendarDate.today());
+    });
+  });
+
+  it("should save the chosen date", async () => {
+    const user = userEvent.setup();
+
+    await renderRouter(routerContext, system, {
+      initialUrl: newExpenseScreenUrl,
+    });
+
+    await user.type(screen.getByTestId("amount-input"), "12");
+    await user.type(screen.getByLabelText("Title"), "Dinner");
+    await fireEvent(screen.getByTestId("date-input"), "valueChange", {}, new Date(2025, 11, 24));
+    await pressHeaderButton("Save");
+
+    await waitFor(async () => {
+      const expenses = await system.db
+        .select()
+        .from(tables.expenses)
+        .where(eq(tables.expenses.groupId, "test-group-id"));
+
+      expect(expenses).toHaveLength(1);
+      expect(expenses[0].date).toBe("2025-12-24");
     });
   });
 
@@ -90,5 +126,42 @@ describe("NewExpenseScreen", () => {
     await user.press(screen.getByRole("button", { name: /Scan a receipt/ }));
 
     await screen.findByDisplayValue("Test receipt");
+  });
+
+  it("should take the total and the date of the receipt, then let the amount change", async () => {
+    const user = userEvent.setup();
+    showActionSheetWithOptions.mockImplementation((_, callback) => callback(1));
+    jest.mocked(ServerConnector.prototype.parseReceipt).mockResolvedValueOnce({
+      items: [],
+      total: Money.create({ amount: 2500, currency: "EUR" }),
+      date: new Date(2026, 10, 7),
+      title: "Restaurant",
+    });
+
+    await renderRouter(routerContext, system, {
+      initialUrl: newExpenseScreenUrl,
+    });
+
+    await user.press(screen.getByRole("button", { name: /Scan a receipt/ }));
+    await screen.findByDisplayValue("Restaurant");
+
+    expect(screen.getByTestId("amount-input")).toHaveDisplayValue("25");
+    expect(screen.getByTestId("date-input")).toHaveProp("value", new Date(2026, 10, 7).toDateString());
+
+    await user.clear(screen.getByTestId("amount-input"));
+    await user.type(screen.getByTestId("amount-input"), "30");
+    await user.press(screen.getByRole("button", { name: /Alice/ }));
+    await pressHeaderButton("Save");
+
+    await waitFor(async () => {
+      const expenses = await system.db
+        .select()
+        .from(tables.expenses)
+        .where(eq(tables.expenses.groupId, "test-group-id"));
+
+      expect(expenses).toHaveLength(1);
+      expect(expenses[0].date).toBe("2026-11-07");
+      expect(JSON.parse(expenses[0].splitExpense)).toMatchObject({ type: "equal", total: { amount: 3000 } });
+    });
   });
 });

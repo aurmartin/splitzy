@@ -1,3 +1,4 @@
+import { CalendarDate } from "@/lib/calendar-date";
 import { getMinorUnitAmount } from "@/lib/currency";
 import { Env } from "@/lib/env";
 import { i18n } from "@/lib/i18n";
@@ -73,26 +74,9 @@ class ServerConnector {
     return {
       items,
       total,
-      date: this.parseDate(response.date) ?? new Date(),
+      date: CalendarDate.toDate(CalendarDate.parse(response.date) ?? CalendarDate.today()),
       title: response.title,
     };
-  }
-
-  private parseDate(date: string): Date | null {
-    const split = date.split("-");
-    if (split.length !== 3) {
-      return null;
-    }
-
-    const year = parseInt(split[0]);
-    const month = parseInt(split[1]);
-    const day = parseInt(split[2]);
-
-    if (isNaN(year) || isNaN(month) || isNaN(day)) {
-      return null;
-    }
-
-    return new Date(year, month - 1, day);
   }
 }
 

@@ -13,6 +13,7 @@ import { ReimbursementService, useAmounts, useExpenses } from "@/lib/expenses";
 import type { Reimbursement, Expense } from "@/lib/expenses";
 import type { Group } from "@/lib/groups";
 import { useGroup, useMe, getMe } from "@/lib/groups";
+import { CalendarDate } from "@/lib/calendar-date";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { useColors } from "@/lib/theme";
@@ -28,17 +29,13 @@ type ExpenseSection = {
   data: Expense[];
 };
 
-const getSectionTitle = (date: Date, t: TFunction): string => {
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  if (date.toDateString() === today.toDateString()) {
+const getSectionTitle = (date: CalendarDate, today: CalendarDate, yesterday: CalendarDate, t: TFunction): string => {
+  if (date === today) {
     return t("group.today");
-  } else if (date.toDateString() === yesterday.toDateString()) {
+  } else if (date === yesterday) {
     return t("group.yesterday");
   } else {
-    return formatDate(date, {
+    return formatDate(CalendarDate.toDate(date), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -133,10 +130,11 @@ const Expenses = React.memo(function Expenses(props: { group: Group }) {
 
   const sections = React.useMemo(() => {
     const sections: Record<string, Expense[]> = {};
+    const today = CalendarDate.today();
+    const yesterday = CalendarDate.addDays(today, -1);
 
     expenses.forEach((expense) => {
-      const date = new Date(expense.createdAt);
-      const formattedDate = getSectionTitle(date, t);
+      const formattedDate = getSectionTitle(expense.date, today, yesterday, t);
 
       if (!sections[formattedDate]) {
         sections[formattedDate] = [];

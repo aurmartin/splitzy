@@ -40,6 +40,7 @@ const getMigrations = (): Migration[] => [
           title text NOT NULL,
           payerName text NOT NULL,
           splitExpense text NOT NULL,
+          date text NOT NULL,
           createdAt text NOT NULL,
           updatedAt text NOT NULL,
           deletedAt text,

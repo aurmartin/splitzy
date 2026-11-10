@@ -1,5 +1,6 @@
 import { DisplayableError } from "@/lib/displayable-error";
 import { i18n } from "@/lib/i18n";
+import { CalendarDate } from "@/lib/calendar-date";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import type { Money } from "@/lib/money";
 import type { System } from "@/lib/system";
@@ -55,6 +56,7 @@ const insertReimbursement = async (system: System, params: ReimbursementParams):
       members: [params.to],
       amounts: { [params.to]: params.amount },
     },
+    date: CalendarDate.fromDate(now),
     receipt: null,
     createdAt: now,
     updatedAt: now,

@@ -165,6 +165,227 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     }
                   >
                     <View
+                      style={
+                        {
+                          "alignItems": "baseline",
+                          "flexDirection": "row",
+                          "gap": 8,
+                          "justifyContent": "center",
+                        }
+                      }
+                    >
+                      <TextInput
+                        accessibilityLabel="Amount"
+                        keyboardType="decimal-pad"
+                        onChangeText={[Function]}
+                        placeholder="0"
+                        placeholderTextColor={
+                          {
+                            "semantic": [
+                              "placeholderText",
+                            ],
+                          }
+                        }
+                        selectionColor={
+                          {
+                            "dynamic": {
+                              "dark": "#1B9AA3",
+                              "highContrastDark": undefined,
+                              "highContrastLight": undefined,
+                              "light": "#0E727A",
+                            },
+                          }
+                        }
+                        style={
+                          {
+                            "color": {
+                              "semantic": [
+                                "label",
+                              ],
+                            },
+                            "fontSize": 56,
+                            "fontWeight": "600",
+                            "padding": 0,
+                            "textAlign": "right",
+                          }
+                        }
+                        testID="amount-input"
+                        value=""
+                      />
+                      <Text
+                        style={
+                          [
+                            {
+                              "color": {
+                                "semantic": [
+                                  "label",
+                                ],
+                              },
+                            },
+                            {
+                              "fontSize": 32,
+                              "fontWeight": "400",
+                              "lineHeight": 40,
+                            },
+                            {
+                              "color": {
+                                "semantic": [
+                                  "secondaryLabel",
+                                ],
+                              },
+                            },
+                          ]
+                        }
+                      >
+                        EUR
+                      </Text>
+                    </View>
+                    <View
+                      style={
+                        {
+                          "gap": 1,
+                        }
+                      }
+                    >
+                      <View
+                        style={
+                          [
+                            {
+                              "alignItems": "center",
+                              "backgroundColor": {
+                                "semantic": [
+                                  "secondarySystemGroupedBackground",
+                                ],
+                              },
+                              "borderRadius": 8,
+                              "flexDirection": "row",
+                              "height": 55,
+                              "paddingHorizontal": 16,
+                            },
+                            {
+                              "borderBottomLeftRadius": 0,
+                              "borderBottomRightRadius": 0,
+                            },
+                          ]
+                        }
+                      >
+                        <Text
+                          style={
+                            [
+                              {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
+                              },
+                              {
+                                "fontSize": 16,
+                                "fontWeight": "400",
+                                "lineHeight": 24,
+                              },
+                            ]
+                          }
+                        >
+                          Title
+                        </Text>
+                        <View
+                          style={
+                            {
+                              "flex": 1,
+                              "justifyContent": "center",
+                            }
+                          }
+                        >
+                          <TextInput
+                            accessibilityLabel="Title"
+                            onChangeText={[Function]}
+                            placeholderTextColor={
+                              {
+                                "semantic": [
+                                  "placeholderText",
+                                ],
+                              }
+                            }
+                            selectionColor={
+                              {
+                                "dynamic": {
+                                  "dark": "#1B9AA3",
+                                  "highContrastDark": undefined,
+                                  "highContrastLight": undefined,
+                                  "light": "#0E727A",
+                                },
+                              }
+                            }
+                            style={
+                              {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
+                                "flex": 1,
+                                "fontSize": 16,
+                                "paddingBottom": 0,
+                                "paddingTop": 0,
+                                "textAlign": "right",
+                              }
+                            }
+                            value=""
+                          />
+                        </View>
+                      </View>
+                      <View
+                        style={
+                          [
+                            {
+                              "alignItems": "center",
+                              "backgroundColor": {
+                                "semantic": [
+                                  "secondarySystemGroupedBackground",
+                                ],
+                              },
+                              "borderRadius": 8,
+                              "flexDirection": "row",
+                              "height": 55,
+                              "justifyContent": "space-between",
+                              "paddingHorizontal": 16,
+                            },
+                            {
+                              "borderTopLeftRadius": 0,
+                              "borderTopRightRadius": 0,
+                            },
+                          ]
+                        }
+                      >
+                        <Text
+                          style={
+                            [
+                              {
+                                "color": {
+                                  "semantic": [
+                                    "label",
+                                  ],
+                                },
+                              },
+                              {
+                                "fontSize": 16,
+                                "fontWeight": "400",
+                                "lineHeight": 24,
+                              },
+                            ]
+                          }
+                        >
+                          Date
+                        </Text>
+                        <DateTimePicker
+                          onValueChange={[Function]}
+                          testID="date-input"
+                          value="Thu Jan 15 2026"
+                        />
+                      </View>
+                    </View>
+                    <View
                       accessibilityRole="button"
                       accessibilityState={
                         {
@@ -276,221 +497,6 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                       >
                         Scan a receipt
                       </Text>
-                    </View>
-                    <View
-                      style={
-                        {
-                          "gap": 1,
-                        }
-                      }
-                    >
-                      <View
-                        style={
-                          [
-                            {
-                              "alignItems": "center",
-                              "backgroundColor": {
-                                "semantic": [
-                                  "secondarySystemGroupedBackground",
-                                ],
-                              },
-                              "borderRadius": 8,
-                              "flexDirection": "row",
-                              "height": 55,
-                              "paddingHorizontal": 16,
-                            },
-                            {
-                              "borderBottomLeftRadius": 0,
-                              "borderBottomRightRadius": 0,
-                            },
-                          ]
-                        }
-                      >
-                        <Text
-                          style={
-                            [
-                              {
-                                "color": {
-                                  "semantic": [
-                                    "label",
-                                  ],
-                                },
-                              },
-                              {
-                                "fontSize": 16,
-                                "fontWeight": "400",
-                                "lineHeight": 24,
-                              },
-                            ]
-                          }
-                        >
-                          Title
-                        </Text>
-                        <View
-                          style={
-                            {
-                              "flex": 1,
-                              "justifyContent": "center",
-                            }
-                          }
-                        >
-                          <TextInput
-                            accessibilityLabel="Title"
-                            onChangeText={[Function]}
-                            placeholderTextColor={
-                              {
-                                "semantic": [
-                                  "placeholderText",
-                                ],
-                              }
-                            }
-                            selectionColor={
-                              {
-                                "dynamic": {
-                                  "dark": "#1B9AA3",
-                                  "highContrastDark": undefined,
-                                  "highContrastLight": undefined,
-                                  "light": "#0E727A",
-                                },
-                              }
-                            }
-                            style={
-                              {
-                                "color": {
-                                  "semantic": [
-                                    "label",
-                                  ],
-                                },
-                                "flex": 1,
-                                "fontSize": 16,
-                                "paddingBottom": 0,
-                                "paddingTop": 0,
-                                "textAlign": "right",
-                              }
-                            }
-                            value=""
-                          />
-                        </View>
-                      </View>
-                      <View
-                        style={
-                          [
-                            {
-                              "alignItems": "center",
-                              "backgroundColor": {
-                                "semantic": [
-                                  "secondarySystemGroupedBackground",
-                                ],
-                              },
-                              "borderRadius": 8,
-                              "flexDirection": "row",
-                              "height": 55,
-                              "paddingHorizontal": 16,
-                            },
-                            {
-                              "borderTopLeftRadius": 0,
-                              "borderTopRightRadius": 0,
-                            },
-                          ]
-                        }
-                      >
-                        <Text
-                          style={
-                            [
-                              {
-                                "color": {
-                                  "semantic": [
-                                    "label",
-                                  ],
-                                },
-                              },
-                              {
-                                "fontSize": 16,
-                                "fontWeight": "400",
-                                "lineHeight": 24,
-                              },
-                            ]
-                          }
-                        >
-                          Amount
-                        </Text>
-                        <View
-                          style={
-                            {
-                              "flex": 1,
-                              "justifyContent": "center",
-                            }
-                          }
-                        >
-                          <TextInput
-                            accessibilityLabel="Amount"
-                            keyboardType="decimal-pad"
-                            onChangeText={[Function]}
-                            placeholder="0.00"
-                            placeholderTextColor={
-                              {
-                                "semantic": [
-                                  "placeholderText",
-                                ],
-                              }
-                            }
-                            selectionColor={
-                              {
-                                "dynamic": {
-                                  "dark": "#1B9AA3",
-                                  "highContrastDark": undefined,
-                                  "highContrastLight": undefined,
-                                  "light": "#0E727A",
-                                },
-                              }
-                            }
-                            style={
-                              {
-                                "color": {
-                                  "semantic": [
-                                    "label",
-                                  ],
-                                },
-                                "flex": 1,
-                                "fontSize": 16,
-                                "paddingBottom": 0,
-                                "paddingTop": 0,
-                                "textAlign": "right",
-                              }
-                            }
-                            testID="float-input"
-                            value="0"
-                          />
-                        </View>
-                        <View
-                          style={
-                            {
-                              "marginLeft": 2,
-                            }
-                          }
-                        >
-                          <Text
-                            style={
-                              [
-                                {
-                                  "color": {
-                                    "semantic": [
-                                      "label",
-                                    ],
-                                  },
-                                },
-                                {
-                                  "fontSize": 16,
-                                  "fontWeight": "400",
-                                  "lineHeight": 24,
-                                },
-                              ]
-                            }
-                          >
-                            EUR
-                          </Text>
-                        </View>
-                      </View>
                     </View>
                     <View>
                       <Text

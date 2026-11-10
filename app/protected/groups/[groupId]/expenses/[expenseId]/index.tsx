@@ -9,6 +9,7 @@ import { HeaderActions } from "@/components/header-actions";
 import { useDeleteExpense } from "@/components/use-delete-expense";
 import { ExpenseService, ReimbursementService, useAmounts, useExpense } from "@/lib/expenses";
 import type { Expense, Reimbursement } from "@/lib/expenses";
+import { CalendarDate } from "@/lib/calendar-date";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { useColors } from "@/lib/theme";
@@ -69,7 +70,7 @@ function ShowReimbursementScreen({ reimbursement }: { reimbursement: Reimburseme
         {t("reimbursement.summaryOn", {
           payer: reimbursement.payerName,
           recipient: ReimbursementService.getRecipient(reimbursement),
-          date: formatDate(reimbursement.createdAt),
+          date: formatDate(CalendarDate.toDate(reimbursement.date)),
         })}
       </Text>
     </Screen>
@@ -105,7 +106,7 @@ function ShowExpenseScreen({ groupId, expense }: ShowExpenseScreenProps) {
       </Text>
 
       <Text style={{ marginBottom: 16 }}>
-        {t("expense.paidByOn", { payer: expense.payerName, date: formatDate(new Date(expense.createdAt)) })}
+        {t("expense.paidByOn", { payer: expense.payerName, date: formatDate(CalendarDate.toDate(expense.date)) })}
       </Text>
 
       <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
