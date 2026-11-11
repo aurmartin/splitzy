@@ -11,6 +11,7 @@ import type { Group } from "@/lib/groups";
 import { useMe } from "@/lib/groups";
 import { Money } from "@/lib/money";
 import * as ImagePicker from "expo-image-picker";
+import * as Sentry from "@sentry/react-native";
 import { Stack } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -59,8 +60,9 @@ const ExpenseForm = (props: {
   expense?: Expense;
   onSubmit: (fields: ExpenseFormFields) => void;
   onDelete?: () => void;
+  scanOnMount?: boolean;
 }) => {
-  const { group, expense, onSubmit, onDelete } = props;
+  const { group, expense, onSubmit, onDelete, scanOnMount } = props;
 
   const system = useSystem();
   const me = useMe(group.id);
@@ -93,10 +95,6 @@ const ExpenseForm = (props: {
     setReceipt(expense.receipt);
   }
 
-  React.useEffect(() => {
-    amountInputRef.current?.focus();
-  }, []);
-
   const handleTypeChange = (type: Split["type"]) => {
     setSplit((split) => changeType(split, type));
   };
@@ -127,22 +125,30 @@ const ExpenseForm = (props: {
         cancelButtonIndex: 2,
       },
       async (index) => {
-        console.log("showReceiptActionSheet", index);
-        let result: ImagePicker.ImagePickerResult | null = null;
-
         if (index === 0) {
-          console.log("openCameraAndProcessReceipt");
-          result = await openCamera();
+          await pickReceipt(openCamera);
         } else if (index === 1) {
-          console.log("openMediaLibrary");
-          result = await openMediaLibrary();
-        }
-
-        if (result) {
-          await processReceiptImage(result);
+          await pickReceipt(openMediaLibrary);
         }
       },
     );
+  };
+
+  const openCameraOrMediaLibrary = () =>
+    openCamera().catch((error: unknown) => {
+      console.warn("Camera unavailable, opening the photo library", error);
+      return openMediaLibrary();
+    });
+
+  const pickReceipt = async (open: () => Promise<ImagePicker.ImagePickerResult | null>) => {
+    try {
+      const result = await open();
+      if (result) await processReceiptImage(result);
+    } catch (error) {
+      Sentry.captureException(error);
+      console.error("Receipt picking error", error);
+      snackBar.show(t("expense.receiptError"), "error");
+    }
   };
 
   const openCamera = async (): Promise<ImagePicker.ImagePickerResult | null> => {
@@ -171,9 +177,8 @@ const ExpenseForm = (props: {
 
       if (!request.granted) {
         snackBar.show(t("expense.photosDenied"), "error");
+        return null;
       }
-
-      return null;
     }
 
     return await ImagePicker.launchImageLibraryAsync({
@@ -211,6 +216,19 @@ const ExpenseForm = (props: {
       setReceiptLoading(false);
     }
   };
+
+  const initialized = React.useRef(false);
+  React.useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+
+    if (!scanOnMount) {
+      amountInputRef.current?.focus();
+      return;
+    }
+
+    void pickReceipt(openCameraOrMediaLibrary);
+  });
 
   const headerTitle = <Stack.Title>{expense ? t("expense.editTitle") : t("expense.createTitle")}</Stack.Title>;
 

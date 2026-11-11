@@ -9,10 +9,10 @@ import type { Group } from "@/lib/groups";
 import { useGroups } from "@/lib/groups";
 import { useColors } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList } from "react-native";
+import { FlatList, Platform } from "react-native";
 
 const GroupListItem = ({ group }: { group: Group }) => {
   const router = useRouter();
@@ -69,6 +69,7 @@ const Groups = React.memo(function Groups() {
 export default function GroupsScreen() {
   const router = useRouter();
   const colors = useColors();
+  const { t } = useTranslation();
 
   const onAddClick = React.useCallback(() => {
     router.navigate("/protected/groups/new");
@@ -78,9 +79,18 @@ export default function GroupsScreen() {
     <Screen>
       <Groups />
 
-      <FAB onPress={onAddClick}>
-        <Ionicons name="add-outline" size={24} color={colors.onAccent} />
-      </FAB>
+      {Platform.OS === "ios" ? (
+        <Stack.Toolbar placement="bottom">
+          <Stack.Toolbar.Spacer />
+          <Stack.Toolbar.Button variant="prominent" tintColor={colors.accent} onPress={onAddClick}>
+            {t("groups.newGroup")}
+          </Stack.Toolbar.Button>
+        </Stack.Toolbar>
+      ) : (
+        <FAB onPress={onAddClick}>
+          <Ionicons name="add-outline" size={24} color={colors.onAccent} />
+        </FAB>
+      )}
     </Screen>
   );
 }

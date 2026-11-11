@@ -32,10 +32,11 @@
     "loading": "Signing in..."
   },
   "groups": {
-    "empty": "No groups found. Create one using the '+' button!",
+    "empty": "No groups yet. Create one to get started.",
     "noMembers": "(no members)",
     "syncError": "An error occurred while syncing the groups.",
-    "importing": "Importing group..."
+    "importing": "Importing group...",
+    "newGroup": "New group"
   },
   "newGroup": {
     "title": "Create a group",
@@ -53,7 +54,9 @@
     "inviteMessage": "Hey! I'm inviting you to join my group \"{{name}}\" on Splitzy to manage our shared expenses. Tap this link to join us!\n\n{{link}}",
     "owed": "You are owed",
     "owe": "You owe",
-    "settled": "You're settled up"
+    "settled": "You're settled up",
+    "addExpense": "Add expense",
+    "scan": "Scan"
   },
   "setMe": {
     "welcome": "Welcome to the group {{name}}! 👋",

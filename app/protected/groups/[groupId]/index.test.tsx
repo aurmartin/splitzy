@@ -5,10 +5,12 @@ import { encodeGroup, removeMe, setMe } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { getHeaderItemLabels, getHeaderTitle, pressHeaderButton } from "@/test/header";
+import { getToolbarItemLabels, pressToolbarButton } from "@/test/toolbar";
 import { renderRouter } from "@/test/test-utils";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { eq } from "drizzle-orm";
-import { Share, Text } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { Platform, Share, Text } from "react-native";
 
 const share = jest.spyOn(Share, "share").mockResolvedValue({
   action: "sharedAction",
@@ -26,7 +28,10 @@ const routerContext = {
   "/protected/groups/[groupId]/settings": () => <Text>Settings</Text>,
   "/protected/groups/[groupId]/index": () => <GroupScreen />,
   "/protected/groups/[groupId]/set-me": () => <Text>Set me</Text>,
-  "/protected/groups/[groupId]/new-expense": () => <Text>New expense</Text>,
+  "/protected/groups/[groupId]/new-expense": function NewExpense() {
+    const { scan } = useLocalSearchParams<{ scan?: string }>();
+    return <Text>{scan === "1" ? "Scan receipt" : "New expense"}</Text>;
+  },
   "/protected/groups/[groupId]/balance": () => <Text>Balance</Text>,
   "/protected/groups/[groupId]/expenses/[expenseId]": () => <Text>Expense</Text>,
 };
@@ -133,13 +138,43 @@ describe("GroupScreen", () => {
     );
   });
 
-  it("should navigate to new expense", async () => {
-    const user = userEvent.setup();
+  it("should show the expense actions in the bottom toolbar", async () => {
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,
     });
-    await user.press(screen.getByTestId("fab-button"));
+    expect(getToolbarItemLabels()).toEqual(["Scan", "Add expense"]);
+    expect(screen.queryByTestId("fab-button")).toBeNull();
+  });
+
+  it("should navigate to new expense", async () => {
+    await renderRouter(routerContext, system, {
+      initialUrl: testGroupScreenUrl,
+    });
+    await pressToolbarButton("Add expense");
     screen.getByText("New expense");
+  });
+
+  it("should open the new expense on the receipt scan", async () => {
+    await renderRouter(routerContext, system, {
+      initialUrl: testGroupScreenUrl,
+    });
+    await pressToolbarButton("Scan");
+    screen.getByText("Scan receipt");
+  });
+
+  it("should keep the floating button on Android", async () => {
+    const platform = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      await renderRouter(routerContext, system, {
+        initialUrl: testGroupScreenUrl,
+      });
+
+      expect(getToolbarItemLabels()).toEqual([]);
+      await fireEvent.press(screen.getByTestId("fab-button"));
+      screen.getByText("New expense");
+    } finally {
+      platform.restore();
+    }
   });
 
   it("should navigate to expense", async () => {

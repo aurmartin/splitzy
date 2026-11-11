@@ -3,6 +3,8 @@ import { groupsTable } from "@/lib/db/schema";
 import { system } from "@/test/system-setup";
 import { buildGroupRecord, createGroup } from "@/test/factories";
 import { getHeaderTitle } from "@/test/header";
+import { getToolbarItemLabels, pressToolbarButton } from "@/test/toolbar";
+import { Platform } from "react-native";
 import { renderRouter } from "@/test/test-utils";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import GroupsScreen from ".";
@@ -44,7 +46,7 @@ describe("GroupsScreen", () => {
 
   it("should render empty state", async () => {
     await renderRouter(routerContext, system, { initialUrl: "/protected" });
-    screen.getByText("No groups found. Create one using the '+' button!");
+    screen.getByText("No groups yet. Create one to get started.");
   });
 
   it("should allow the user to refresh the groups", async () => {
@@ -71,12 +73,24 @@ describe("GroupsScreen", () => {
   });
 
   it("should navigate to the new group screen", async () => {
-    const user = userEvent.setup();
-
     await renderRouter(routerContext, system, { initialUrl: "/protected" });
-    await user.press(screen.getByTestId("fab-button"));
+    expect(screen.queryByTestId("fab-button")).toBeNull();
+    await pressToolbarButton("New group");
 
     screen.getByText("New Group");
+  });
+
+  it("should keep the floating button on Android", async () => {
+    const platform = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      await renderRouter(routerContext, system, { initialUrl: "/protected" });
+      expect(getToolbarItemLabels()).toEqual([]);
+      await fireEvent.press(screen.getByTestId("fab-button"));
+
+      screen.getByText("New Group");
+    } finally {
+      platform.restore();
+    }
   });
 
   it("should navigate to the group details screen", async () => {

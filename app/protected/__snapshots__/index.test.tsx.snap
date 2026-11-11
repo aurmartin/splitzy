@@ -161,7 +161,7 @@ exports[`GroupsScreen should render snapshot 1`] = `
                       }
                     }
                   >
-                    No groups found. Create one using the '+' button!
+                    No groups yet. Create one to get started.
                   </Text>
                 }
                 contentContainerStyle={
@@ -221,100 +221,47 @@ exports[`GroupsScreen should render snapshot 1`] = `
                       ]
                     }
                   >
-                    No groups found. Create one using the '+' button!
+                    No groups yet. Create one to get started.
                   </Text>
                 </View>
               </RCTScrollView>
-              <View
+              <ViewManagerAdapter_ExpoRouterToolbarModule
                 style={
                   {
-                    "bottom": 30,
+                    "backgroundColor": "transparent",
+                    "height": 1,
+                    "left": 0,
                     "position": "absolute",
-                    "right": 16,
-                    "zIndex": 100,
+                    "top": 0,
+                    "width": 1,
                   }
                 }
+                withImePadding={true}
               >
-                <View
-                  accessibilityState={
+                <ViewManagerAdapter_ExpoRouterToolbarModule
+                  hidesSharedBackground={true}
+                  identifier="_r_1_"
+                  type="fluidSpacer"
+                />
+                <ViewManagerAdapter_ExpoRouterToolbarModule
+                  barButtonItemStyle="prominent"
+                  identifier="_r_2_"
+                  imageRenderingMode="template"
+                  onSelected={[Function]}
+                  sharesBackground={true}
+                  tintColor={
                     {
-                      "busy": undefined,
-                      "checked": undefined,
-                      "disabled": undefined,
-                      "expanded": undefined,
-                      "selected": undefined,
-                    }
-                  }
-                  accessibilityValue={
-                    {
-                      "max": undefined,
-                      "min": undefined,
-                      "now": undefined,
-                      "text": undefined,
-                    }
-                  }
-                  accessible={true}
-                  collapsable={false}
-                  focusable={true}
-                  onBlur={[Function]}
-                  onClick={[Function]}
-                  onFocus={[Function]}
-                  onResponderGrant={[Function]}
-                  onResponderMove={[Function]}
-                  onResponderRelease={[Function]}
-                  onResponderTerminate={[Function]}
-                  onResponderTerminationRequest={[Function]}
-                  onStartShouldSetResponder={[Function]}
-                  style={
-                    [
-                      [
-                        {
-                          "borderRadius": 16,
-                          "elevation": 2,
-                          "padding": 16,
-                          "shadowColor": "black",
-                        },
-                        {
-                          "backgroundColor": {
-                            "dynamic": {
-                              "dark": "#1B9AA3",
-                              "highContrastDark": undefined,
-                              "highContrastLight": undefined,
-                              "light": "#0E727A",
-                            },
-                          },
-                        },
-                      ],
-                      {
-                        "overflow": "hidden",
+                      "dynamic": {
+                        "dark": "#1B9AA3",
+                        "highContrastDark": undefined,
+                        "highContrastLight": undefined,
+                        "light": "#0E727A",
                       },
-                    ]
-                  }
-                  testID="fab-button"
-                >
-                  <Text
-                    allowFontScaling={false}
-                    selectable={false}
-                    style={
-                      [
-                        {
-                          "color": "#FFFFFF",
-                          "fontSize": 24,
-                        },
-                        undefined,
-                        {
-                          "fontFamily": "ionicons",
-                          "fontStyle": "normal",
-                          "fontWeight": "normal",
-                        },
-                        {},
-                      ]
                     }
-                  >
-                    
-                  </Text>
-                </View>
-              </View>
+                  }
+                  title="New group"
+                />
+              </ViewManagerAdapter_ExpoRouterToolbarModule>
             </RNCSafeAreaView>
           </RNSScreenContentWrapper>
           <RNSScreenStackHeaderConfig

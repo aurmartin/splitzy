@@ -22,7 +22,7 @@ import { Redirect, router, Stack, useLocalSearchParams, useRouter } from "expo-r
 import type { TFunction } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { SectionList, Share, View } from "react-native";
+import { Platform, SectionList, Share, View } from "react-native";
 
 type ExpenseSection = {
   title: string;
@@ -284,9 +284,28 @@ const GroupScreen = React.memo(function GroupScreen() {
 
       <Expenses group={group} />
 
-      <FAB onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense`)}>
-        <Ionicons name="add-outline" size={24} color={colors.onAccent} />
-      </FAB>
+      {Platform.OS === "ios" ? (
+        <Stack.Toolbar placement="bottom">
+          <Stack.Toolbar.Button
+            icon="camera"
+            onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense?scan=1`)}
+          >
+            {t("group.scan")}
+          </Stack.Toolbar.Button>
+          <Stack.Toolbar.Spacer />
+          <Stack.Toolbar.Button
+            variant="prominent"
+            tintColor={colors.accent}
+            onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense`)}
+          >
+            {t("group.addExpense")}
+          </Stack.Toolbar.Button>
+        </Stack.Toolbar>
+      ) : (
+        <FAB onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense`)}>
+          <Ionicons name="add-outline" size={24} color={colors.onAccent} />
+        </FAB>
+      )}
     </Screen>
   );
 });

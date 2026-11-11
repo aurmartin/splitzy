@@ -7,12 +7,12 @@ import { ExpenseService } from "@/lib/expenses";
 import type { Group } from "@/lib/groups";
 import { useGroup } from "@/lib/groups";
 import { DisplayableError } from "@/lib/displayable-error";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const NewExpenseForm = (props: { group: Group }) => {
-  const { group } = props;
+const NewExpenseForm = (props: { group: Group; scan: boolean }) => {
+  const { group, scan } = props;
 
   const snackBar = useSnackBar();
   const system = useSystem();
@@ -39,12 +39,17 @@ const NewExpenseForm = (props: { group: Group }) => {
     }
   };
 
-  return <ExpenseForm group={group} onSubmit={onSubmit} />;
+  return <ExpenseForm group={group} onSubmit={onSubmit} scanOnMount={scan} />;
 };
 
 export default function NewExpenseScreen() {
-  const { groupId }: { groupId: string } = useLocalSearchParams();
+  const { groupId, scan }: { groupId: string; scan?: string } = useLocalSearchParams();
   const group = useGroup(groupId);
+  const navigation = useNavigation();
+
+  React.useEffect(() => {
+    if (scan) navigation.setParams({ scan: undefined } as never);
+  }, [navigation, scan]);
 
   if (!group) {
     throw new Error("Group not found");
@@ -52,7 +57,7 @@ export default function NewExpenseScreen() {
 
   return (
     <Screen>
-      <NewExpenseForm group={group} />
+      <NewExpenseForm group={group} scan={scan === "1"} />
     </Screen>
   );
 }

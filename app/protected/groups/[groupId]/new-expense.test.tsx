@@ -10,6 +10,7 @@ import { useActionSheet } from "@expo/react-native-action-sheet";
 import { eq } from "drizzle-orm";
 import { Money } from "@/lib/money";
 import { ServerConnector } from "@/lib/server-connector";
+import * as ImagePicker from "expo-image-picker";
 
 const showActionSheetWithOptions = jest.fn();
 jest.mocked(useActionSheet).mockReturnValue({
@@ -126,6 +127,64 @@ describe("NewExpenseScreen", () => {
     await user.press(screen.getByRole("button", { name: /Scan a receipt/ }));
 
     await screen.findByDisplayValue("Test receipt");
+  });
+
+  it("should open the camera right away when opened from the scan action", async () => {
+    await renderRouter(routerContext, system, {
+      initialUrl: `${newExpenseScreenUrl}?scan=1`,
+    });
+
+    await screen.findByDisplayValue("Test receipt");
+    expect(ImagePicker.launchCameraAsync).toHaveBeenCalled();
+    expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
+    expect(showActionSheetWithOptions).not.toHaveBeenCalled();
+  });
+
+  it("should fall back to the photo library when the camera is unavailable", async () => {
+    jest.mocked(ImagePicker.launchCameraAsync).mockRejectedValueOnce(new Error("Camera not available"));
+
+    await renderRouter(routerContext, system, {
+      initialUrl: `${newExpenseScreenUrl}?scan=1`,
+    });
+
+    await screen.findByDisplayValue("Test receipt");
+    expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalled();
+  });
+
+  it("should clear the scan parameter once the scan has started", async () => {
+    await renderRouter(routerContext, system, {
+      initialUrl: `${newExpenseScreenUrl}?scan=1`,
+    });
+
+    await screen.findByDisplayValue("Test receipt");
+    expect(screen).toHaveSearchParams({ groupId: "test-group-id" });
+    expect(ImagePicker.launchCameraAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("should show an error when neither the camera nor the photo library opens", async () => {
+    jest.mocked(ImagePicker.launchCameraAsync).mockRejectedValueOnce(new Error("Camera not available"));
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockRejectedValueOnce(new Error("Library not available"));
+
+    await renderRouter(routerContext, system, {
+      initialUrl: `${newExpenseScreenUrl}?scan=1`,
+    });
+
+    await screen.findByText("An error occurred while scanning the receipt");
+  });
+
+  it("should open the photo library once access is granted", async () => {
+    const user = userEvent.setup();
+    showActionSheetWithOptions.mockImplementation((_, callback) => callback(1));
+    jest.mocked(ImagePicker.getMediaLibraryPermissionsAsync).mockResolvedValueOnce({ granted: false } as never);
+
+    await renderRouter(routerContext, system, {
+      initialUrl: newExpenseScreenUrl,
+    });
+
+    await user.press(screen.getByRole("button", { name: /Scan a receipt/ }));
+
+    await screen.findByDisplayValue("Test receipt");
+    expect(ImagePicker.requestMediaLibraryPermissionsAsync).toHaveBeenCalled();
   });
 
   it("should take the total and the date of the receipt, then let the amount change", async () => {

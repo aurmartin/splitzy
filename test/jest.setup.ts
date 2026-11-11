@@ -32,6 +32,16 @@ jest.mock("expo-image-picker", () => ({
   getMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({
     granted: true,
   }),
+  launchCameraAsync: jest.fn().mockResolvedValue({
+    canceled: false,
+    assets: [{ base64: "test-base64" }],
+  }),
+  getCameraPermissionsAsync: jest.fn().mockResolvedValue({
+    granted: true,
+  }),
+  requestMediaLibraryPermissionsAsync: jest.fn().mockResolvedValue({
+    granted: true,
+  }),
 }));
 
 jest.mock("@expo/ui/community/datetime-picker", () => {

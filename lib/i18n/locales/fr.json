@@ -32,10 +32,11 @@
     "loading": "Connexion en cours..."
   },
   "groups": {
-    "empty": "Aucun groupe trouvé. Créez-en un en utilisant le bouton '+' !",
+    "empty": "Aucun groupe pour l'instant. Créez-en un pour commencer.",
     "noMembers": "(aucun membre)",
     "syncError": "Une erreur est survenue lors de la synchronisation des groupes.",
-    "importing": "Importation du groupe..."
+    "importing": "Importation du groupe...",
+    "newGroup": "Nouveau groupe"
   },
   "newGroup": {
     "title": "Créer un groupe",
@@ -53,7 +54,9 @@
     "inviteMessage": "Hey ! Je t'invite à rejoindre mon groupe \"{{name}}\" sur Splitzy pour gérer nos dépenses partagées. Clique sur ce lien pour nous rejoindre !\n\n{{link}}",
     "owed": "On vous doit",
     "owe": "Vous devez",
-    "settled": "Vous êtes à jour"
+    "settled": "Vous êtes à jour",
+    "addExpense": "Ajouter une dépense",
+    "scan": "Scanner"
   },
   "setMe": {
     "welcome": "Bienvenue dans le groupe {{name}} ! 👋",
