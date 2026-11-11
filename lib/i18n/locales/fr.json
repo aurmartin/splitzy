@@ -102,7 +102,7 @@
     "created": "Dépense créée avec succès",
     "updated": "Dépense modifiée avec succès",
     "deleted": "Dépense supprimée",
-    "paidByOn": "Payé par {{payer}} le {{date}}",
+    "paidByOn": "Payé par {{payer}} · {{date}}",
     "split": "Répartition",
     "receipt": "Ticket de caisse",
     "processingReceipt": "Analyse du ticket en cours...",
@@ -121,7 +121,17 @@
     "scanReceipt": "Scanner un ticket",
     "you": "vous",
     "paidByLine": "Payé par {{payer}}",
-    "paidByWithShare": "Payé par {{payer}} · votre part {{share}}"
+    "paidByWithShare": "Payé par {{payer}} · votre part {{share}}",
+    "paidAmount": "a payé {{amount}}",
+    "addedOn": "Ajoutée le {{date}}",
+    "addedAndEditedOn": "Ajoutée le {{added}} · modifiée le {{edited}}",
+    "delete": "Supprimer la dépense",
+    "splitMode": {
+      "equal": "parts égales",
+      "percentage": "pourcentages",
+      "amount": "montants",
+      "receipt": "ticket de caisse"
+    }
   },
   "split": {
     "label": "Partager la dépense",

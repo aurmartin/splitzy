@@ -4,7 +4,6 @@ type HeaderItem = {
   type: string;
   accessibilityLabel?: string;
   buttonId?: string;
-  menu?: { items: { title: string; menuId: string }[] };
 };
 
 // The native header isn't rendered as React views: read and press it through the focused screen's header config.
@@ -32,15 +31,4 @@ const pressHeaderButton = async (label: string) => {
   });
 };
 
-const pressHeaderMenuItem = async (title: string) => {
-  const { header, items } = getHeader();
-  const menuItem = items.flatMap((item) => item.menu?.items ?? []).find((candidate) => candidate.title === title);
-  if (!menuItem) {
-    throw new Error(`No header menu item titled "${title}"`);
-  }
-  await act(async () => {
-    await fireEvent(header, "pressHeaderBarButtonMenuItem", { nativeEvent: { menuId: menuItem.menuId } });
-  });
-};
-
-export { getHeaderItemLabels, getHeaderTitle, pressHeaderButton, pressHeaderMenuItem };
+export { getHeaderItemLabels, getHeaderTitle, pressHeaderButton };

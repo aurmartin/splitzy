@@ -32,12 +32,14 @@ const deleteExpense = async (system: System, id: string) => {
 };
 
 const createExpense = (validParams: ExpenseCreateParams): Expense => {
+  const now = new Date();
+
   return {
     ...validParams,
     id: generateId(),
     kind: "expense",
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: now,
+    updatedAt: now,
     deletedAt: undefined,
   };
 };

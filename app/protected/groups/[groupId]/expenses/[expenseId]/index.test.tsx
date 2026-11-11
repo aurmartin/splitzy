@@ -1,13 +1,21 @@
 import ShowExpenseScreen from "@/app/protected/groups/[groupId]/expenses/[expenseId]/index";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import { system } from "@/test/system-setup";
-import { buildGroup, createExpense, createGroup } from "@/test/factories";
-import { pressHeaderMenuItem } from "@/test/header";
-import { renderRouter } from "@/test/test-utils";
+import { Money } from "@/lib/money";
+import {
+  buildEqualSplit,
+  buildGroup,
+  buildPercentageSplit,
+  buildReceipt,
+  createExpense,
+  createGroup,
+} from "@/test/factories";
+import { getHeaderItemLabels } from "@/test/header";
+import { act, fireEvent, renderRouter, screen } from "@/test/test-utils";
 import { Alert, Text } from "react-native";
 import type { AlertButton } from "react-native";
 
-const group = buildGroup({ name: "Trip", members: ["Alice", "Bob"] });
+const group = buildGroup({ name: "Trip", members: ["Alice", "Bob", "Charlie"] });
 
 const alert = jest.spyOn(Alert, "alert");
 
@@ -35,13 +43,140 @@ const renderExpense = (expenseId: string) =>
     { initialUrl: `/protected/groups/${group.id}/expenses/${expenseId}` },
   );
 
+const getMemberNames = () =>
+  screen.getAllByText(/^(Alice|Bob|Charlie|Dana)$/).map((node) => node.props.children as string);
+
+const pressDelete = async () => {
+  await act(async () => {
+    await fireEvent.press(screen.getByText("Delete expense"));
+  });
+};
+
 describe("ShowExpenseScreen", () => {
-  it("deletes the expense from the menu once confirmed", async () => {
+  it("shows the total, the title and who paid", async () => {
+    const expense = createExpense(system, group, { title: "Dinner", payerName: "Bob" });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("€10.00")).toBeOnTheScreen();
+    expect(screen.getByText("Dinner")).toBeOnTheScreen();
+    expect(screen.getByText(/^Paid by Bob · /)).toBeOnTheScreen();
+    expect(getHeaderItemLabels()).toEqual(["Edit"]);
+  });
+
+  it("lists the payer first, with what they paid and what they're owed", async () => {
+    const expense = createExpense(system, group, { payerName: "Bob", splitExpense: buildEqualSplit(group, 900) });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("Split · equal shares")).toBeOnTheScreen();
+    expect(getMemberNames()).toEqual(["Bob", "Alice", "Charlie"]);
+    expect(screen.getByText("paid €9.00")).toBeOnTheScreen();
+    expect(screen.getByText("+€6.00")).toBeOnTheScreen();
+    expect(screen.getAllByText("€3.00")).toHaveLength(3);
+  });
+
+  it("shows the payer even when they're not part of the split", async () => {
+    const expense = createExpense(system, group, {
+      payerName: "Charlie",
+      splitExpense: buildEqualSplit(group, 1000, ["Alice", "Bob"]),
+    });
+    await renderExpense(expense.id);
+
+    expect(getMemberNames()).toEqual(["Charlie", "Alice", "Bob"]);
+    expect(screen.getByText("€0.00")).toBeOnTheScreen();
+    expect(screen.getByText("+€10.00")).toBeOnTheScreen();
+  });
+
+  it("hides what the payer is owed when they're the only member of the split", async () => {
+    const expense = createExpense(system, group, {
+      payerName: "Alice",
+      splitExpense: buildEqualSplit(group, 1000, ["Alice"]),
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.queryByText(/^\+/)).not.toBeOnTheScreen();
+  });
+
+  it("shows each member's percentage in a percentage split", async () => {
+    const expense = createExpense(system, group, {
+      payerName: "Alice",
+      splitExpense: buildPercentageSplit(group, { Alice: 50, Bob: 30, Charlie: 20 }),
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("Split · percentages")).toBeOnTheScreen();
+    expect(screen.getByText("paid €10.00 · 50%")).toBeOnTheScreen();
+    expect(screen.getByText("30%")).toBeOnTheScreen();
+    expect(screen.getByText("20%")).toBeOnTheScreen();
+  });
+
+  it("shows a negative balance when the payer's share is more than the total", async () => {
+    const expense = createExpense(system, group, {
+      payerName: "Alice",
+      splitExpense: {
+        type: "receipt",
+        total: Money.create({ amount: 1500, currency: "EUR" }),
+        members: ["Alice", "Bob"],
+        receipt: buildReceipt(group),
+      },
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("€20.00")).toBeOnTheScreen();
+    expect(screen.getByText("-€5.00")).toBeOnTheScreen();
+    expect(screen.queryByText(/^\+/)).not.toBeOnTheScreen();
+  });
+
+  it("uses the whole first character as the initial", async () => {
+    const expense = createExpense(system, group, {
+      payerName: "🙂Dana",
+      splitExpense: buildEqualSplit(group, 1000, ["🙂Dana"]),
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("🙂")).toBeOnTheScreen();
+  });
+
+  it("computes percentages over all the ratios, like the amounts", async () => {
+    const expense = createExpense(system, group, {
+      payerName: "Alice",
+      splitExpense: {
+        ...buildPercentageSplit(group, { Alice: 50, Bob: 30, Charlie: 20 }),
+        members: ["Alice", "Bob"],
+      },
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("paid €10.00 · 50%")).toBeOnTheScreen();
+    expect(screen.getByText("30%")).toBeOnTheScreen();
+    expect(screen.getByText("€3.00")).toBeOnTheScreen();
+  });
+
+  it("shows when the expense was added", async () => {
+    const expense = createExpense(system, group, {
+      createdAt: new Date("2026-01-01T12:00:00Z"),
+      updatedAt: new Date("2026-01-01T12:00:00Z"),
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("Added on Jan 1, 2026")).toBeOnTheScreen();
+  });
+
+  it("shows when the expense was last edited", async () => {
+    const expense = createExpense(system, group, {
+      createdAt: new Date("2026-01-01T12:00:00Z"),
+      updatedAt: new Date("2026-01-03T12:00:00Z"),
+    });
+    await renderExpense(expense.id);
+
+    expect(screen.getByText("Added on Jan 1, 2026 · edited on Jan 3, 2026")).toBeOnTheScreen();
+  });
+
+  it("deletes the expense once confirmed", async () => {
     const expense = createExpense(system, group);
     answerAlert("Delete");
     await renderExpense(expense.id);
 
-    await pressHeaderMenuItem("Delete");
+    await pressDelete();
 
     expect(alert).toHaveBeenCalledWith(
       "Delete this expense?",
@@ -57,7 +192,7 @@ describe("ShowExpenseScreen", () => {
     answerAlert("Cancel");
     await renderExpense(expense.id);
 
-    await pressHeaderMenuItem("Delete");
+    await pressDelete();
 
     expect(ExpensesRepository.getExpense(system, expense.id)).not.toBeNull();
   });

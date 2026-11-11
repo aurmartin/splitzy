@@ -102,7 +102,7 @@
     "created": "Expense created",
     "updated": "Expense updated",
     "deleted": "Expense deleted",
-    "paidByOn": "Paid by {{payer}} on {{date}}",
+    "paidByOn": "Paid by {{payer}} · {{date}}",
     "split": "Split",
     "receipt": "Receipt",
     "processingReceipt": "Scanning the receipt...",
@@ -121,7 +121,17 @@
     "scanReceipt": "Scan a receipt",
     "you": "you",
     "paidByLine": "Paid by {{payer}}",
-    "paidByWithShare": "Paid by {{payer}} · your share {{share}}"
+    "paidByWithShare": "Paid by {{payer}} · your share {{share}}",
+    "paidAmount": "paid {{amount}}",
+    "addedOn": "Added on {{date}}",
+    "addedAndEditedOn": "Added on {{added}} · edited on {{edited}}",
+    "delete": "Delete expense",
+    "splitMode": {
+      "equal": "equal shares",
+      "percentage": "percentages",
+      "amount": "amounts",
+      "receipt": "receipt"
+    }
   },
   "split": {
     "label": "Split the expense",
