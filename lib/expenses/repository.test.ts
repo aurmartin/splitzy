@@ -179,14 +179,16 @@ describe("updateExpense", () => {
 });
 
 describe("deleteExpense", () => {
-  it("should delete an expense", async () => {
+  it("should soft delete an expense", async () => {
     const testExpense = buildExpense(group);
     await ExpensesRepository.insertExpense(system, testExpense);
 
     await ExpensesRepository.deleteExpense(system, testExpense.id);
 
     const result = getExpenseById(system, testExpense.id);
-    expect(result).toBeUndefined();
+    expect(result.deletedAt).toEqual(expect.any(String));
+    expect(ExpensesRepository.getExpense(system, testExpense.id)).toBeNull();
+    expect(ExpensesRepository.getGroupExpenses(system, group.id)).toEqual([]);
   });
 });
 

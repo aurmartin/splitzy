@@ -146,8 +146,8 @@ describe("deleteExpense", () => {
 
     await ExpenseService.deleteExpense(system, testExpense.id);
 
-    const expenses = getExpensesByGroupId(system, testExpense.groupId);
-    expect(expenses).toHaveLength(0);
+    expect(ExpensesRepository.getGroupExpenses(system, testExpense.groupId)).toHaveLength(0);
+    expect(getExpensesByGroupId(system, testExpense.groupId)).toHaveLength(1);
   });
 });
 

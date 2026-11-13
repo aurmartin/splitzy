@@ -2,6 +2,7 @@ import { CalendarDate } from "@/lib/calendar-date";
 import GroupScreen from "@/app/protected/groups/[groupId]/index";
 import { tables } from "@/lib/db/schema";
 import { encodeGroup, removeMe, setMe } from "@/lib/groups";
+import { formatDate } from "@/lib/locale";
 import { system } from "@/test/system-setup";
 import { buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { getHeaderItemLabels, getHeaderTitle, pressHeaderButton } from "@/test/header";
@@ -129,7 +130,7 @@ describe("GroupScreen", () => {
     screen.getByText("Today");
     screen.getByText("Yesterday");
     screen.getByText(
-      twoDaysAgo.toLocaleDateString(undefined, {
+      formatDate(twoDaysAgo, {
         weekday: "long",
         year: "numeric",
         month: "long",

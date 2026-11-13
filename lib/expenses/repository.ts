@@ -3,7 +3,7 @@ import type { ExpenseRecord } from "@/lib/db/schema";
 import type { System } from "@/lib/system";
 import { Money } from "@/lib/money";
 import type { Currency } from "@/lib/money";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 
 import type { Expense, Receipt } from "./types";
 
@@ -34,7 +34,12 @@ type SplitRecord = { total: MoneyRecord; members: string[] } & (
 );
 
 function getExpense(system: System, id: string): Expense | null {
-  const rows = system.db.select().from(expensesTable).where(eq(expensesTable.id, id)).limit(1).all();
+  const rows = system.db
+    .select()
+    .from(expensesTable)
+    .where(and(eq(expensesTable.id, id), isNull(expensesTable.deletedAt)))
+    .limit(1)
+    .all();
 
   if (rows.length === 0) {
     return null;
@@ -62,14 +67,19 @@ async function updateExpense(system: System, expense: Expense): Promise<void> {
 }
 
 async function deleteExpense(system: System, id: string): Promise<void> {
-  await system.syncEngine.delete(expensesTable, id);
+  const now = new Date().toISOString();
+
+  await system.syncEngine.update(expensesTable, id, {
+    updatedAt: now,
+    deletedAt: now,
+  });
 }
 
 function getGroupExpenses(system: System, groupId: string): Expense[] {
   const expenses = system.db
     .select()
     .from(expensesTable)
-    .where(eq(expensesTable.groupId, groupId))
+    .where(and(eq(expensesTable.groupId, groupId), isNull(expensesTable.deletedAt)))
     .orderBy(desc(expensesTable.date), desc(expensesTable.createdAt))
     .all();
 
