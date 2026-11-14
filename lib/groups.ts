@@ -34,16 +34,32 @@ export type GroupUpdateParams = {
   members: string[];
 };
 
+export const GROUP_LIMIT = 90;
+
+const groupLimitError = () =>
+  new DisplayableError(i18n.t("groups.limitReachedTitle"), i18n.t("groups.limitReached", { limit: GROUP_LIMIT }));
+
+const isGroupLimitError = (error: { code?: string; message: string }) =>
+  error.code === "23514" && error.message === "group_limit_reached";
+
+const countGroups = (system: System) =>
+  system.db.select().from(groupsTable).where(isNull(groupsTable.deletedAt)).all().length;
+
 export const useAddGroup = () => {
   const system = useSystem();
 
   return useCallback(async (params: GroupCreateParams) => addGroup(system, params), [system]);
 };
 
-const addGroup = (system: System, params: GroupCreateParams) => time("addGroup", () => _addGroup(system, params));
+export const addGroup = (system: System, params: GroupCreateParams) =>
+  time("addGroup", () => _addGroup(system, params));
 
 const _addGroup = async (system: System, params: GroupCreateParams) => {
   params = checkGroupCreateParams(params);
+
+  if (countGroups(system) >= GROUP_LIMIT) {
+    throw groupLimitError();
+  }
 
   const id = generateId();
   const now = new Date();
@@ -73,6 +89,10 @@ export const useImportGroup = () => {
 };
 
 export const importGroup = async (system: System, groupId: string) => {
+  if (!getGroupRow(system, groupId) && countGroups(system) >= GROUP_LIMIT) {
+    throw groupLimitError();
+  }
+
   const { data, error: userError } = await system.supabaseConnector.getUser();
 
   if (userError) {
@@ -85,7 +105,7 @@ export const importGroup = async (system: System, groupId: string) => {
   });
 
   if (error) {
-    throw error;
+    throw isGroupLimitError(error) ? groupLimitError() : error;
   }
 
   await system.syncEngine.syncTableFromRemote(groupsTable);

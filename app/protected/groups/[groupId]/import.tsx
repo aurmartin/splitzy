@@ -1,3 +1,4 @@
+import { DisplayableError } from "@/lib/displayable-error";
 import { useImportGroup } from "@/lib/groups";
 import { i18n } from "@/lib/i18n";
 import * as Sentry from "@sentry/react-native";
@@ -16,6 +17,11 @@ export default function GroupImportScreen() {
   React.useEffect(() => {
     importGroup(groupId)
       .catch((error) => {
+        if (error instanceof DisplayableError) {
+          snackBar.show(error.message, "error");
+          return;
+        }
+
         Sentry.captureException(error);
         console.error("Import group error", error);
         // `i18n.t` rather than `t`: a language change must not restart the import.

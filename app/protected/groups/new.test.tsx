@@ -1,10 +1,12 @@
 import NewGroupScreen from "@/app/protected/groups/new";
-import { groupsTable } from "@/lib/db/schema";
+import { groupsTable, syncQueue } from "@/lib/db/schema";
+import { GROUP_LIMIT } from "@/lib/groups";
 import { system } from "@/test/system-setup";
+import { createGroup } from "@/test/factories";
 import { pressHeaderButton } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { Alert, Text } from "react-native";
 
 const routerContext = {
   "/protected/index": () => <Text>Group list</Text>,
@@ -49,5 +51,28 @@ describe("NewGroupScreen", () => {
         .all()
         .map((group) => group.currency),
     ).toEqual(["JPY"]);
+  });
+
+  it("explains why a group beyond the limit can't be created", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    for (let i = 0; i < GROUP_LIMIT; i++) {
+      createGroup(system);
+    }
+    const user = userEvent.setup();
+    await renderNewGroup();
+
+    try {
+      await fillAndSave(user);
+
+      expect(alert).toHaveBeenCalledWith(
+        "Too many groups",
+        "You can be in at most 90 groups. Leave or delete one first.",
+      );
+    } finally {
+      alert.mockRestore();
+    }
+
+    expect(system.db.select().from(groupsTable).all()).toHaveLength(GROUP_LIMIT);
+    expect(system.db.select().from(syncQueue).all()).toEqual([]);
   });
 });

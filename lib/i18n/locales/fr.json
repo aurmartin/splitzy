@@ -36,7 +36,9 @@
     "noMembers": "(aucun membre)",
     "syncError": "Une erreur est survenue lors de la synchronisation des groupes.",
     "importing": "Importation du groupe...",
-    "newGroup": "Nouveau groupe"
+    "newGroup": "Nouveau groupe",
+    "limitReachedTitle": "Trop de groupes",
+    "limitReached": "Vous pouvez faire partie de {{limit}} groupes au maximum. Quittez-en ou supprimez-en un d'abord."
   },
   "newGroup": {
     "title": "Créer un groupe",

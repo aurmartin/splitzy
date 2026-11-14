@@ -39,6 +39,26 @@ const createTestGroup = async (user: TestUser, overrides: Partial<Group> = {}) =
   return group;
 };
 
+const createTestGroups = async (user: TestUser, count: number) => {
+  const groups = Array.from({ length: count }, () => buildGroup());
+
+  const { error: groupError } = await admin
+    .from("groups")
+    .insert(groups.map((group) => ({ ...encodeGroup(group), createdBy: user.id })));
+  if (groupError) {
+    throw groupError;
+  }
+
+  const { error: memberError } = await admin
+    .from("members")
+    .insert(groups.map((group) => ({ user_id: user.id, group_id: group.id })));
+  if (memberError) {
+    throw memberError;
+  }
+
+  return groups;
+};
+
 const createTestExpenses = async (group: Group, count = 1, overrides: Partial<Expense> = {}) => {
   const expenses = Array.from({ length: count }, () => buildExpense(group, overrides));
 
@@ -89,4 +109,4 @@ const waitUntil = async (predicate: () => boolean, timeoutMs: number) => {
   return predicate();
 };
 
-export { createTestExpenses, createTestGroup, renameGroup, runSql, signIn, waitUntil };
+export { createTestExpenses, createTestGroup, createTestGroups, renameGroup, runSql, signIn, waitUntil };

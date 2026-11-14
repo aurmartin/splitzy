@@ -7,6 +7,7 @@ import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import { HeaderActions } from "@/components/header-actions";
 import { getDeviceCurrency } from "@/lib/currency";
+import { DisplayableError } from "@/lib/displayable-error";
 import type { Currency } from "@/lib/currency-codes";
 import { useAddGroup } from "@/lib/groups";
 import { useColors } from "@/lib/theme";
@@ -39,6 +40,8 @@ const GroupForm = () => {
         } else if (error.errors.members) {
           Alert.alert(t("validation.invalidMembers"), error.errors.members);
         }
+      } else if (error instanceof DisplayableError) {
+        Alert.alert(error.title, error.message);
       } else {
         console.error("Error adding group", error);
 

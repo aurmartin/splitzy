@@ -1,6 +1,16 @@
 import { tables } from "@/lib/db/schema";
 import { DisplayableError } from "@/lib/displayable-error";
-import { deleteGroup, getGroupRow, getMe, importGroup, leaveGroup, updateGroup, useGroups } from "@/lib/groups";
+import {
+  GROUP_LIMIT,
+  addGroup,
+  deleteGroup,
+  getGroupRow,
+  getMe,
+  importGroup,
+  leaveGroup,
+  updateGroup,
+  useGroups,
+} from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { render, screen } from "@/test/test-utils";
@@ -12,11 +22,40 @@ import { Text } from "react-native";
 const group = buildGroup({ name: "Trip", members: ["Alice", "Bob"] });
 const groupId = group.id;
 
+const limitError = { title: "Too many groups", message: "You can be in at most 90 groups. Leave or delete one first." };
+
 const queuedOperations = () =>
   system.db.select().from(tables.syncQueue).where(eq(tables.syncQueue.entityId, groupId)).all();
 
 beforeEach(() => {
   createGroup(system, group, { me: "Alice" });
+});
+
+describe("addGroup", () => {
+  const params = { name: "Tokyo", currency: "JPY" as const, members: ["Alice"] };
+
+  const groupCount = () => system.db.select().from(tables.groups).all().length;
+
+  it("refuses a group beyond the limit, without writing anything", async () => {
+    for (let i = 1; i < GROUP_LIMIT; i++) {
+      createGroup(system);
+    }
+
+    await expect(addGroup(system, params)).rejects.toMatchObject(limitError);
+
+    expect(groupCount()).toBe(GROUP_LIMIT);
+    expect(system.db.select().from(tables.syncQueue).all()).toEqual([]);
+  });
+
+  it("doesn't count deleted groups", async () => {
+    for (let i = 1; i < GROUP_LIMIT; i++) {
+      createGroup(system, { deletedAt: new Date() });
+    }
+
+    await addGroup(system, params);
+
+    expect(groupCount()).toBe(GROUP_LIMIT + 1);
+  });
 });
 
 describe("updateGroup", () => {
@@ -179,5 +218,33 @@ describe("importGroup", () => {
     await expect(importGroup(system, "group-2")).rejects.toEqual({
       message: "new row violates row-level security policy",
     });
+  });
+
+  it("explains the refusal when the user is in too many groups", async () => {
+    (system.supabaseConnector.insert as jest.Mock).mockResolvedValueOnce({
+      error: { code: "23514", message: "group_limit_reached" },
+    });
+
+    await expect(importGroup(system, "group-2")).rejects.toMatchObject(limitError);
+  });
+
+  it("refuses a group beyond the limit without calling Supabase", async () => {
+    for (let i = 1; i < GROUP_LIMIT; i++) {
+      createGroup(system);
+    }
+
+    await expect(importGroup(system, "group-2")).rejects.toMatchObject(limitError);
+
+    expect(system.supabaseConnector.insert).not.toHaveBeenCalled();
+  });
+
+  it("lets the user rejoin one of their groups at the limit", async () => {
+    for (let i = 1; i < GROUP_LIMIT; i++) {
+      createGroup(system);
+    }
+
+    await importGroup(system, groupId);
+
+    expect(system.supabaseConnector.insert).toHaveBeenCalled();
   });
 });

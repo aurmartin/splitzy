@@ -67,13 +67,7 @@ const deleteLeftovers = async () => {
   await deleteUsersAndTheirGroups(leftoverIds);
 };
 
-beforeAll(async () => {
-  await deleteLeftovers();
-});
+const cleanDatabase = () => deleteUsersAndTheirGroups(createdUserIds.splice(0));
 
-afterAll(async () => {
-  await deleteUsersAndTheirGroups(createdUserIds.splice(0));
-});
-
-export { admin, createTestUser };
+export { admin, cleanDatabase, createTestUser, deleteLeftovers };
 export type { TestUser };
