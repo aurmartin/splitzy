@@ -39,6 +39,8 @@ coverage/
 
 eas-account.json
 
+test/receipts/
+
 # Local instructions and notes for Claude
 CLAUDE.md
 MEMORY.md
