@@ -106,8 +106,5 @@
       "@sentry/cli",
       "msw"
     ]
-  },
-  "volta": {
-    "node": "26.13.0"
   }
 }
