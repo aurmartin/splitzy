@@ -21,8 +21,8 @@ jobs:
       - name: 📦 Checkout project repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 📦 Setup Node + PNPM + install deps
-        uses: ./.github/actions/setup-node-pnpm-install
+      - name: 📦 Setup Node + npm + install deps
+        uses: ./.github/actions/setup-node-npm-install
 
       - name: 🔧 Align dependencies with the Expo SDK
         run: npx expo install --fix
@@ -32,7 +32,7 @@ jobs:
       - name: 🏃‍♂️ Run TypeScript Check
         id: tsc
         continue-on-error: true
-        run: pnpm tsc --noemit
+        run: npx tsc --noemit
 
       - name: 🏃‍♂️ Run Tests
         id: tests
@@ -41,7 +41,7 @@ jobs:
           echo "SERVER_URL=$SERVER_URL" > .env.test
           echo "SUPABASE_URL=$SUPABASE_URL" >> .env.test
           echo "SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" >> .env.test
-          pnpm test:ci
+          npm run test:ci
 
       - name: 🚀 Open pull request
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
@@ -50,7 +50,7 @@ jobs:
           delete-branch: true
           add-paths: |
             package.json
-            pnpm-lock.yaml
+            package-lock.json
           commit-message: "build(deps): align expo sdk dependencies"
           title: "build(deps): align expo sdk dependencies"
           body: |

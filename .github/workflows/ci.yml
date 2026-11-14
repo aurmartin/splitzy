@@ -22,8 +22,8 @@ jobs:
       - name: 📦 Checkout project repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 📦 Setup Node + PNPM + install deps
-        uses: ./.github/actions/setup-node-pnpm-install
+      - name: 📦 Setup Node + npm + install deps
+        uses: ./.github/actions/setup-node-npm-install
 
       - name: 📦 Setup env file
         run: |
@@ -32,7 +32,7 @@ jobs:
           echo "SUPABASE_ANON_KEY=TEST_KEY" >> .env.test
 
       - name: 🏃‍♂️ Run Tests
-        run: pnpm test:ci
+        run: npm run test:ci
 
       - name: 📦 Upload Coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -46,15 +46,15 @@ jobs:
       - name: 📦 Checkout project repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 📦 Setup Node + PNPM + install deps
-        uses: ./.github/actions/setup-node-pnpm-install
+      - name: 📦 Setup Node + npm + install deps
+        uses: ./.github/actions/setup-node-npm-install
 
       - name: 🗄️ Start Supabase
-        run: pnpm db:start
+        run: npm run db:start
 
       - name: 📦 Setup env file
         run: |
-          STATUS=$(pnpm exec supabase status -o json 2>/dev/null)
+          STATUS=$(npx supabase status -o json 2>/dev/null)
           API_URL=$(echo "$STATUS" | jq -er .API_URL)
           ANON_KEY=$(echo "$STATUS" | jq -er .ANON_KEY)
           SERVICE_ROLE_KEY=$(echo "$STATUS" | jq -er .SERVICE_ROLE_KEY)
@@ -64,7 +64,7 @@ jobs:
           echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> .env.integration
 
       - name: 🏃‍♂️ Run Integration Tests
-        run: pnpm test:integration
+        run: npm run test:integration
 
   type-check:
     name: Type Check (tsc)
@@ -73,11 +73,11 @@ jobs:
       - name: 📦 Checkout project repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 📦 Setup Node + PNPM + install deps
-        uses: ./.github/actions/setup-node-pnpm-install
+      - name: 📦 Setup Node + npm + install deps
+        uses: ./.github/actions/setup-node-npm-install
 
       - name: 🏃‍♂️ Run TypeScript Commit
-        run: pnpm tsc --noemit
+        run: npx tsc --noemit
 
   lint:
     name: Lint (eslint, prettier)
@@ -86,11 +86,11 @@ jobs:
       - name: 📦 Checkout project repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: 📦 Setup Node + PNPM + install deps
-        uses: ./.github/actions/setup-node-pnpm-install
+      - name: 📦 Setup Node + npm + install deps
+        uses: ./.github/actions/setup-node-npm-install
 
       - name: 🏃‍♂️ Run ESLint
-        run: pnpm run lint
+        run: npm run lint
 
   build-server:
     name: Build Server

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Signs in to the local Supabase stack (`pnpm db:start`) without any email.
+// Signs in to the local Supabase stack (`npm run db:start`) without any email.
 //
 //   node scripts/local-supabase.mjs login [email] [simulator]
 //
@@ -21,7 +21,7 @@ const readStatus = () => {
       stdio: ["ignore", "pipe", "pipe"],
     });
   } catch {
-    console.error("Local Supabase is not running. Start it with: pnpm db:start");
+    console.error("Local Supabase is not running. Start it with: npm run db:start");
     process.exit(1);
   }
 

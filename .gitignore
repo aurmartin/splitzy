@@ -42,5 +42,5 @@ eas-account.json
 test/receipts/
 
 # Local instructions and notes for Claude
-CLAUDE.md
+CLAUDE.*
 MEMORY.md

@@ -2,24 +2,22 @@ FROM node:26.14.0-slim AS base
 
 WORKDIR /app
 
-RUN npm install -g corepack@latest
-RUN corepack enable
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json package-lock.json ./
 
 FROM base AS build
 
-RUN pnpm install --frozen-lockfile
+RUN npm ci
 
 COPY tsconfig.json index.ts ./
 
-RUN pnpm build
+RUN npm run build
 
 FROM base
 
 ENV NODE_ENV=production
 
-RUN pnpm install --frozen-lockfile --prod
+RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
 
