@@ -61,6 +61,21 @@ const renameGroup = async (groupId: string) => {
   return name;
 };
 
+const runSql = async (query: string) => {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+
+  const response = await fetch(`${Env.SUPABASE_URL}/pg/query`, {
+    method: "POST",
+    headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  if (!response.ok) {
+    throw new Error(`SQL query failed: ${await response.text()}`);
+  }
+
+  return (await response.json()) as Record<string, unknown>[];
+};
+
 const waitUntil = async (predicate: () => boolean, timeoutMs: number) => {
   const deadline = Date.now() + timeoutMs;
 
@@ -74,4 +89,4 @@ const waitUntil = async (predicate: () => boolean, timeoutMs: number) => {
   return predicate();
 };
 
-export { createTestExpenses, createTestGroup, renameGroup, signIn, waitUntil };
+export { createTestExpenses, createTestGroup, renameGroup, runSql, signIn, waitUntil };

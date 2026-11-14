@@ -2,8 +2,8 @@ import type { Session } from "@supabase/supabase-js";
 import type { Group } from "@/lib/groups";
 import { admin, createTestUser } from "@/test/integration/supabase";
 import type { TestUser } from "@/test/integration/supabase";
-import { createTestExpenses, createTestGroup, renameGroup, signIn, waitUntil } from "@/test/integration/utils";
-import type { OperationType, RemoteOperation } from "@/lib/operation";
+import { createTestExpenses, createTestGroup, renameGroup, runSql, signIn, waitUntil } from "@/test/integration/utils";
+import type { OperationType, RemoteOperation, Row } from "@/lib/operation";
 import { SupabaseConnector } from "@/lib/supabase-connector";
 import type { System } from "@/lib/system";
 import { buildGroupRecord } from "@/test/factories";
@@ -75,6 +75,28 @@ const waitForChannels = async (events: RemoteOperation[], groupId: string) => {
 
 const sortedIds = (rows: { id: string }[]) => rows.map(({ id }) => id).sort();
 
+const writtenBefore = (rows: Row[], cursor: string) =>
+  rows.filter(({ syncTxid }) => BigInt(syncTxid as string) < BigInt(cursor));
+
+const renameExpenseSlowly = (expenseId: string, title: string, holdSeconds: number) =>
+  runSql(
+    `BEGIN; UPDATE public.expenses SET title = '${title}' WHERE id = '${expenseId}'; SELECT pg_sleep(${holdSeconds}); COMMIT;`,
+  );
+
+const waitForOpenTransaction = async (expenseId: string) => {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const running = await runSql(
+      `SELECT 1 FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND backend_xid IS NOT NULL AND query LIKE '%${expenseId}%'`,
+    );
+    if (running.length > 0) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  throw new Error(`No open transaction writes expense ${expenseId}`);
+};
+
 describe("SupabaseConnector", () => {
   let user: TestUser;
   let otherUser: TestUser;
@@ -106,6 +128,66 @@ describe("SupabaseConnector", () => {
       const { data } = await connector.selectAll("groups");
 
       expect(sortedIds(data!)).toEqual([group.id]);
+    });
+  });
+
+  describe("pullChanges", () => {
+    it("returns every row of the user's groups without a cursor", async () => {
+      const expenses = await createTestExpenses(group, 2);
+      await createTestExpenses(otherGroup);
+
+      const { data, error } = await connector.pullChanges();
+
+      expect(error).toBeNull();
+      expect(sortedIds(data!.groups)).toEqual([group.id]);
+      expect(sortedIds(data!.expenses)).toEqual(sortedIds(expenses));
+    });
+
+    it("returns the identifier of the database", async () => {
+      const { data: first } = await connector.pullChanges();
+      const { data: second } = await connector.pullChanges(first!.cursor);
+
+      expect(first!.systemIdentifier).toMatch(/^\d+$/);
+      expect(second!.systemIdentifier).toBe(first!.systemIdentifier);
+    });
+
+    it("only returns the rows written since the cursor", async () => {
+      await createTestExpenses(group);
+      const { data: first } = await connector.pullChanges();
+
+      const name = await renameGroup(group.id);
+      const [expense] = await createTestExpenses(group);
+      const { data: second } = await connector.pullChanges(first!.cursor);
+
+      expect(second!.groups).toEqual([expect.objectContaining({ id: group.id, name })]);
+      expect(sortedIds(second!.expenses)).toContain(expense.id);
+      expect(writtenBefore(second!.expenses, first!.cursor)).toEqual([]);
+    });
+
+    it("ignores the syncTxid sent by a client", async () => {
+      const { data: first } = await connector.pullChanges();
+
+      const { error } = await admin.from("groups").update({ name: "Renamed", syncTxid: "1" }).eq("id", group.id);
+      const { data: second } = await connector.pullChanges(first!.cursor);
+
+      expect(error).toBeNull();
+      expect(sortedIds(second!.groups)).toEqual([group.id]);
+    });
+
+    it("returns the rows of a transaction still running during the previous pull", async () => {
+      const [slowExpense] = await createTestExpenses(group);
+      const { data: first } = await connector.pullChanges();
+
+      const slowTransaction = renameExpenseSlowly(slowExpense.id, "Slow", 1.5);
+      await waitForOpenTransaction(slowExpense.id);
+      const [fastExpense] = await createTestExpenses(group);
+      const { data: second } = await connector.pullChanges(first!.cursor);
+      await slowTransaction;
+      const { data: third } = await connector.pullChanges(second!.cursor);
+
+      expect(sortedIds(second!.expenses)).toContain(fastExpense.id);
+      expect(second!.expenses).not.toContainEqual(expect.objectContaining({ title: "Slow" }));
+      expect(third!.expenses).toContainEqual(expect.objectContaining({ id: slowExpense.id, title: "Slow" }));
     });
   });
 

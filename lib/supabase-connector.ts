@@ -12,6 +12,7 @@ const SELECT_PAGE_SIZE = 1000;
 
 type TableName = Exclude<keyof typeof tables, "syncQueue">;
 type RealtimeEventListener = (operation: RemoteOperation) => void;
+type PulledChanges = { cursor: string; systemIdentifier: string; groups: Row[]; expenses: Row[] };
 
 const logger = createLogger("SupabaseConnector");
 
@@ -202,6 +203,31 @@ export class SupabaseConnector {
     }
   }
 
+  /**
+   * Returns the groups and expenses written since `since`, or all of them without it.
+   *
+   * - Pass the `cursor` of the previous pull, and store it only once its rows are saved locally.
+   * - The same rows can come back in several pulls: save them with an upsert.
+   * - Deleted rows, and rows the user lost access to (left group, deleted membership), never come back:
+   *   the pull can't tell them apart from unchanged rows.
+   * - The existing rows of a group the user just joined don't come back either: they're older than the cursor.
+   * - A cursor only works on the database that returned it. When `systemIdentifier` differs from the one
+   *   stored with the cursor, pull again without `since`. A backup restored on the same database keeps
+   *   its `systemIdentifier`: the clients won't notice it.
+   * - There is no pagination: a pull without `since` returns every row in one response.
+   */
+  async pullChanges(
+    since?: string,
+  ): Promise<{ data: PulledChanges; error: null } | { data: null; error: PostgrestError }> {
+    const { data, error } = await this.client.rpc("pull_changes", since === undefined ? {} : { since });
+
+    if (error) {
+      return { data: null, error };
+    }
+
+    return { data, error: null };
+  }
+
   insert(table: string, data: Record<string, unknown>) {
     return this.client.from(table).insert(data);
   }
@@ -227,4 +253,4 @@ export class SupabaseConnector {
   }
 }
 
-export type { RealtimePostgresChangesPayload };
+export type { PulledChanges, RealtimePostgresChangesPayload };
