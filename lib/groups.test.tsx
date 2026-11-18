@@ -4,6 +4,7 @@ import {
   GROUP_LIMIT,
   addGroup,
   deleteGroup,
+  encodeGroup,
   getGroupRow,
   getMe,
   importGroup,
@@ -138,6 +139,17 @@ describe("deleteGroup", () => {
 });
 
 describe("leaveGroup", () => {
+  it("clears only the missing group's selected member when syncing after leaving on another device", async () => {
+    const other = createGroup(system, {}, { me: "Bob" });
+    jest.mocked(system.supabaseConnector.selectAll).mockResolvedValueOnce({ data: [encodeGroup(other)], error: null });
+
+    await system.syncEngine.syncTableFromRemote(tables.groups);
+
+    expect(getGroupRow(system, groupId)).toBeUndefined();
+    expect(getMe(system, groupId)).toBeNull();
+    expect(getMe(system, other.id)).toBe("Bob");
+  });
+
   it("removes the membership, then the local group and its expenses", async () => {
     createExpense(system, group);
 

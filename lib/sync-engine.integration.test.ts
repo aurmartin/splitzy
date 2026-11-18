@@ -23,7 +23,6 @@ describe("SyncEngine", () => {
   beforeEach(async () => {
     user = await createTestUser();
     system = new System(createDatabase());
-    await system.initializeMigrations();
     await system.setSession(await signIn(user));
   });
 

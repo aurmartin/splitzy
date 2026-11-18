@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import type { PostgrestError, SupabaseClient, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
-import type { tables } from "./db/schema";
+import { eq } from "drizzle-orm";
+import { authStorageTable } from "./db/schema";
+import type { Database, tables } from "./db/schema";
 import { Env } from "./env";
 import type { OperationType, RemoteOperation, Row } from "./operation";
 import type { System } from "./system";
@@ -16,18 +18,35 @@ type PulledChanges = { cursor: string; systemIdentifier: string; groups: Row[]; 
 
 const logger = createLogger("SupabaseConnector");
 
+const createAuthStorage = (db: Database) => ({
+  getItem(key: string) {
+    return db.select().from(authStorageTable).where(eq(authStorageTable.key, key)).get()?.value ?? null;
+  },
+  setItem(key: string, value: string) {
+    db.insert(authStorageTable)
+      .values({ key, value })
+      .onConflictDoUpdate({ target: authStorageTable.key, set: { value } })
+      .run();
+  },
+  removeItem(key: string) {
+    db.delete(authStorageTable).where(eq(authStorageTable.key, key)).run();
+  },
+});
+
 export class SupabaseConnector {
+  private readonly storage: ReturnType<typeof createAuthStorage>;
   private client: SupabaseClient;
   private realtimeEventListeners: Record<TableName, RealtimeEventListener[]>;
   private authSubscription: { unsubscribe: () => void } | undefined;
   private realtimeAccessToken: string | undefined;
   private realtimeUpdate: Promise<void> = Promise.resolve();
 
-  constructor(protected system: System) {
+  constructor(system: System) {
+    this.storage = createAuthStorage(system.db);
     this.client = createClient(Env.SUPABASE_URL, Env.SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
-        storage: this.system.kvStorage,
+        storage: this.storage,
         storageKey,
       },
     });
@@ -140,13 +159,7 @@ export class SupabaseConnector {
   }
 
   hasLocalSession() {
-    const maybeSession = this.system.kvStorage.getItem(storageKey);
-
-    if (!maybeSession) {
-      return false;
-    }
-
-    return true;
+    return Boolean(this.storage.getItem(storageKey));
   }
 
   getSession() {

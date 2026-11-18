@@ -7,9 +7,8 @@ beforeEach(async () => {
   clearDatabase(system.db);
 });
 
-beforeAll(async () => {
+beforeAll(() => {
   system = new System(createDatabase());
-  await system.initializeMigrations();
 });
 
 afterAll(async () => {

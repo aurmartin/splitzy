@@ -34,7 +34,6 @@ describe("group limit", () => {
     otherGroup = await createTestGroup(otherUser);
 
     system = new System(createDatabase());
-    await system.initializeMigrations();
     await system.supabaseConnector.setSession(await signIn(user));
   });
 

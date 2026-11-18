@@ -1,4 +1,3 @@
-import { KVStorage } from "@/lib/kv-storage";
 import { SupabaseConnector } from "@/lib/supabase-connector";
 import { SyncEngine } from "@/lib/sync-engine";
 import { ServerConnector } from "@/lib/server-connector";
@@ -34,6 +33,20 @@ const getMigrations = (): Migration[] => [
       `);
 
       db.run(`
+        CREATE TABLE IF NOT EXISTS auth_storage (
+          key text PRIMARY KEY NOT NULL,
+          value text NOT NULL
+        );
+      `);
+
+      db.run(`
+        CREATE TABLE IF NOT EXISTS group_member_selections (
+          groupId text PRIMARY KEY NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+          name text NOT NULL
+        );
+      `);
+
+      db.run(`
         CREATE TABLE IF NOT EXISTS expenses (
           id text PRIMARY KEY NOT NULL,
           groupId text NOT NULL,
@@ -64,33 +77,30 @@ const getMigrations = (): Migration[] => [
 ];
 
 export class System {
-  kvStorage: KVStorage;
   supabaseConnector: SupabaseConnector;
   db: Database;
   syncEngine: SyncEngine;
   serverConnector: ServerConnector;
 
   constructor(database: Database) {
-    this.kvStorage = new KVStorage();
+    this.db = database;
+    System.initializeDatabase(database);
     this.supabaseConnector = new SupabaseConnector(this);
     this.serverConnector = new ServerConnector(this);
-
-    this.db = database;
 
     this.syncEngine = new SyncEngine(this.supabaseConnector, this.db);
   }
 
-  async initializeMigrations() {
-    this.db.run(`
+  private static initializeDatabase(db: Database) {
+    db.run("PRAGMA foreign_keys = ON");
+    db.run(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         version INTEGER PRIMARY KEY NOT NULL,
         appliedAt TEXT NOT NULL
       );
     `);
 
-    const result = this.db.get<{ version: number }>(
-      "SELECT COALESCE(MAX(version), 0) as version FROM schema_migrations",
-    );
+    const result = db.get<{ version: number }>("SELECT COALESCE(MAX(version), 0) as version FROM schema_migrations");
     const currentVersion = result.version;
 
     const migrations = getMigrations();
@@ -101,7 +111,7 @@ export class System {
 
         try {
           // The transaction is rolled back automatically if the callback throws.
-          this.db.transaction((tx) => {
+          db.transaction((tx) => {
             migration.up(tx);
 
             tx.insert(schemaMigrationsTable)
@@ -125,7 +135,6 @@ export class System {
   }
 
   async init() {
-    await this.initializeMigrations();
     await this.syncEngine.init();
   }
 

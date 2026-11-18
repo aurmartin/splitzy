@@ -3,7 +3,7 @@ import { DisplayableError } from "@/lib/displayable-error";
 import { i18n } from "@/lib/i18n";
 import { ValidationError } from "@/lib/validation-error";
 import type { GroupRecord } from "@/lib/db/schema";
-import { groupsTable } from "@/lib/db/schema";
+import { groupMemberSelectionsTable, groupsTable } from "@/lib/db/schema";
 import { ExpenseService, ExpensesRepository } from "@/lib/expenses";
 import type { Expense } from "@/lib/expenses";
 import type { System } from "@/lib/system";
@@ -180,11 +180,21 @@ export const useMe = (groupId: string): string => {
   return me;
 };
 
-export const getMe = (system: System, groupId: string) => system.kvStorage.getItem(`me:${groupId}`);
+export const getMe = (system: System, groupId: string) =>
+  system.db.select().from(groupMemberSelectionsTable).where(eq(groupMemberSelectionsTable.groupId, groupId)).get()
+    ?.name ?? null;
 
-export const setMe = (system: System, groupId: string, me: string) => system.kvStorage.setItem(`me:${groupId}`, me);
+export const setMe = (system: System, groupId: string, name: string) => {
+  system.db
+    .insert(groupMemberSelectionsTable)
+    .values({ groupId, name })
+    .onConflictDoUpdate({ target: groupMemberSelectionsTable.groupId, set: { name } })
+    .run();
+};
 
-export const removeMe = (system: System, groupId: string) => system.kvStorage.removeItem(`me:${groupId}`);
+export const removeMe = (system: System, groupId: string) => {
+  system.db.delete(groupMemberSelectionsTable).where(eq(groupMemberSelectionsTable.groupId, groupId)).run();
+};
 
 export const getGroupRow = (system: System, groupId: string): Group | undefined => {
   const group = system.db.select().from(groupsTable).where(eq(groupsTable.id, groupId)).limit(1).all();
@@ -325,6 +335,4 @@ export const leaveGroup = async (system: System, groupId: string) => {
   // The group and its expenses are no longer visible remotely: syncing
   // removes them from the local database.
   await system.syncEngine.syncAllTablesFromRemote();
-
-  removeMe(system, groupId);
 };

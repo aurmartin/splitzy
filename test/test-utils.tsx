@@ -2,7 +2,7 @@ import ProtectedLayout from "@/app/protected/_layout";
 import { SnackBarProvider } from "@/components/snack-bar";
 import { SystemProvider } from "@/components/system-provider";
 import type { Database } from "@/lib/db/schema";
-import { tables } from "@/lib/db/schema";
+import { authStorageTable, tables } from "@/lib/db/schema";
 import type { System } from "@/lib/system";
 import { render } from "@testing-library/react-native";
 import type { RenderOptions } from "@testing-library/react-native";
@@ -39,12 +39,13 @@ const customRenderRouter = (context: RouterContext, system: System, options?: Om
   return renderRouter({ "/protected/_layout": ProtectedLayout, ...context }, { ...options, wrapper });
 };
 
-const createDatabase = () => {
-  const db = new BetterSqliteDatabase(":memory:");
+const createDatabase = (filename = ":memory:") => {
+  const db = new BetterSqliteDatabase(filename);
   return drizzle(db, { schema: tables });
 };
 
 const clearDatabase = (db: Database) => {
+  db.delete(authStorageTable).run();
   db.delete(tables.groups).run();
   db.delete(tables.expenses).run();
   db.delete(tables.syncQueue).run();

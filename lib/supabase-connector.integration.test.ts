@@ -1,45 +1,18 @@
-import type { Session } from "@supabase/supabase-js";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { getMe, setMe } from "@/lib/groups";
 import type { Group } from "@/lib/groups";
 import { admin, createTestUser } from "@/test/integration/supabase";
 import type { TestUser } from "@/test/integration/supabase";
 import { createTestExpenses, createTestGroup, renameGroup, runSql, signIn, waitUntil } from "@/test/integration/utils";
 import type { OperationType, RemoteOperation, Row } from "@/lib/operation";
-import { SupabaseConnector } from "@/lib/supabase-connector";
-import type { System } from "@/lib/system";
-import { buildGroupRecord } from "@/test/factories";
+import type { SupabaseConnector } from "@/lib/supabase-connector";
+import { System } from "@/lib/system";
+import { buildGroupRecord, createGroup } from "@/test/factories";
+import { createDatabase } from "@/test/test-utils";
 
 jest.unmock("@/lib/supabase-connector");
-
-const SESSION_STORAGE_KEY = "supabase.auth.token";
-
-const connectors: SupabaseConnector[] = [];
-
-afterEach(async () => {
-  await Promise.all(connectors.splice(0).map((connector) => connector.stopRealtime()));
-});
-
-const createMemoryStorage = () => {
-  const items = new Map<string, string>();
-
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-};
-
-const createConnector = (session?: Session) => {
-  const kvStorage = createMemoryStorage();
-
-  if (session) {
-    kvStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  }
-
-  const connector = new SupabaseConnector({ kvStorage } as unknown as System);
-  connectors.push(connector);
-
-  return connector;
-};
 
 const recordRealtimeEvents = (connector: SupabaseConnector) => {
   const events: RemoteOperation[] = [];
@@ -98,23 +71,30 @@ const waitForOpenTransaction = async (expenseId: string) => {
 };
 
 describe("SupabaseConnector", () => {
+  let system: System;
   let user: TestUser;
   let otherUser: TestUser;
   let group: Group;
   let otherGroup: Group;
   let connector: SupabaseConnector;
-  let events: RemoteOperation[];
 
   beforeEach(async () => {
+    system = new System(createDatabase());
+    connector = system.supabaseConnector;
     [user, otherUser] = await Promise.all([createTestUser(), createTestUser()]);
     [group, otherGroup] = await Promise.all([createTestGroup(user), createTestGroup(otherUser)]);
-    connector = createConnector(await signIn(user));
-    events = recordRealtimeEvents(connector);
   });
 
-  const receivedIds = () => events.map(({ entityId }) => entityId);
+  afterEach(() => system.dispose());
+
+  const signInUser = async () => {
+    const { error } = await connector.setSession(await signIn(user));
+    expect(error).toBeNull();
+  };
 
   describe("selectAll", () => {
+    beforeEach(signInUser);
+
     it("returns the rows of every page", async () => {
       const expenses = await createTestExpenses(group, 5);
 
@@ -132,6 +112,8 @@ describe("SupabaseConnector", () => {
   });
 
   describe("pullChanges", () => {
+    beforeEach(signInUser);
+
     it("returns every row of the user's groups without a cursor", async () => {
       const expenses = await createTestExpenses(group, 2);
       await createTestExpenses(otherGroup);
@@ -192,6 +174,8 @@ describe("SupabaseConnector", () => {
   });
 
   describe("writes", () => {
+    beforeEach(signInUser);
+
     it("creates, updates and deletes a group", async () => {
       const record = buildGroupRecord({ name: "Created" });
       const { id } = record;
@@ -218,17 +202,24 @@ describe("SupabaseConnector", () => {
 
   describe("realtime", () => {
     it("receives changes once the user signs in after startup", async () => {
-      const signedOutConnector = createConnector();
-      const signedOutEvents = recordRealtimeEvents(signedOutConnector);
+      const events = recordRealtimeEvents(connector);
 
-      signedOutConnector.startRealtime();
-      await signedOutConnector.setSession(await signIn(user));
+      connector.startRealtime();
+      await signInUser();
 
-      await waitForChannels(signedOutEvents, group.id);
+      await waitForChannels(events, group.id);
     });
 
     describe("with a session persisted before startup", () => {
+      let events: RemoteOperation[];
+      const receivedIds = () => events.map(({ entityId }) => entityId);
+
       beforeEach(async () => {
+        await signInUser();
+        await system.dispose();
+        system = new System(system.db);
+        connector = system.supabaseConnector;
+        events = recordRealtimeEvents(connector);
         connector.startRealtime();
         await waitForChannels(events, group.id);
       });
@@ -278,4 +269,32 @@ describe("SupabaseConnector", () => {
       });
     });
   });
+});
+
+it("restores the session and selected group member after reopening SQLite", async () => {
+  const user = await createTestUser();
+  const directory = mkdtempSync(join(tmpdir(), "splitzy-"));
+  const filename = join(directory, "sqlite.db");
+  let db = createDatabase(filename);
+  let system = new System(db);
+  try {
+    expect(system.supabaseConnector.hasLocalSession()).toBe(false);
+    const group = createGroup(system, {}, { me: "Alice" });
+    setMe(system, group.id, "Bob");
+    const { error } = await system.supabaseConnector.setSession(await signIn(user));
+    expect(error).toBeNull();
+
+    await system.dispose();
+    db.$client.close();
+    db = createDatabase(filename);
+    system = new System(db);
+
+    expect(system.supabaseConnector.hasLocalSession()).toBe(true);
+    expect((await system.supabaseConnector.getSession()).data.session?.user.id).toBe(user.id);
+    expect(getMe(system, group.id)).toBe("Bob");
+  } finally {
+    await system.dispose();
+    db.$client.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

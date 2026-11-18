@@ -21,6 +21,18 @@ export const groupsTable = sqliteTable("groups", {
   deletedAt: text(),
 });
 
+export const groupMemberSelectionsTable = sqliteTable("group_member_selections", {
+  groupId: text()
+    .primaryKey()
+    .references(() => groupsTable.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+});
+
+export const authStorageTable = sqliteTable("auth_storage", {
+  key: text().primaryKey(),
+  value: text().notNull(),
+});
+
 export const expensesTable = sqliteTable("expenses", {
   id: text().primaryKey(),
   groupId: text().notNull(),
