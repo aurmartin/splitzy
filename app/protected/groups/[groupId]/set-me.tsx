@@ -33,7 +33,7 @@ function SetMeForm(props: { group: Group }) {
 
       <ListGroup>
         {group.members.map((member) => (
-          <Pressable key={member} onPress={() => handleSubmit(member)}>
+          <Pressable key={member} accessibilityRole="button" onPress={() => handleSubmit(member)}>
             <Text>{member}</Text>
           </Pressable>
         ))}

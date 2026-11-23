@@ -139,7 +139,8 @@
     "label": "Split the expense",
     "equal": "Equally",
     "percentage": "Percentage",
-    "amount": "Amount"
+    "amount": "Amount",
+    "resetAmount": "Reset {{member}}'s amount"
   },
   "reimbursement": {
     "title": "Reimbursement {{amount}}",

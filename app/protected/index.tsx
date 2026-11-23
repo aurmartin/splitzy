@@ -87,7 +87,7 @@ export default function GroupsScreen() {
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
       ) : (
-        <FAB onPress={onAddClick}>
+        <FAB onPress={onAddClick} accessibilityLabel={t("groups.newGroup")}>
           <Ionicons name="add-outline" size={24} color={colors.onAccent} />
         </FAB>
       )}

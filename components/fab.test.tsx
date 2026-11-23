@@ -7,7 +7,7 @@ describe("FAB", () => {
   it("renders correctly", async () => {
     const mockOnPress = jest.fn();
     await render(
-      <FAB onPress={mockOnPress}>
+      <FAB onPress={mockOnPress} accessibilityLabel="Add">
         <Text>+</Text>
       </FAB>,
     );
@@ -19,12 +19,12 @@ describe("FAB", () => {
 
     const mockOnPress = jest.fn();
     await render(
-      <FAB onPress={mockOnPress}>
+      <FAB onPress={mockOnPress} accessibilityLabel="Add">
         <Text>+</Text>
       </FAB>,
     );
 
-    await user.press(screen.getByTestId("fab-button"));
+    await user.press(screen.getByRole("button", { name: "Add" }));
     expect(mockOnPress).toHaveBeenCalled();
   });
 });

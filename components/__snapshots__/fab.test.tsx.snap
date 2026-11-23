@@ -12,6 +12,8 @@ exports[`FAB renders correctly 1`] = `
   }
 >
   <View
+    accessibilityLabel="Add"
+    accessibilityRole="button"
     accessibilityState={
       {
         "busy": undefined,

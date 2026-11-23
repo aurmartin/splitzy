@@ -24,6 +24,7 @@ function Card(props: CardProps) {
           },
           props.style,
         ]}
+        accessibilityRole="button"
         android_ripple={{ color: colors.fill }}
         onPress={props.onPress}
       >

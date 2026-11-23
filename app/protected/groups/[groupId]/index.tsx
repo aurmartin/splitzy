@@ -302,7 +302,10 @@ const GroupScreen = React.memo(function GroupScreen() {
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
       ) : (
-        <FAB onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense`)}>
+        <FAB
+          onPress={() => router.navigate(`/protected/groups/${group.id}/new-expense`)}
+          accessibilityLabel={t("group.addExpense")}
+        >
           <Ionicons name="add-outline" size={24} color={colors.onAccent} />
         </FAB>
       )}

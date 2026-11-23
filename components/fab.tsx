@@ -6,10 +6,11 @@ import { useColors } from "@/lib/theme";
 
 type Props = PropsWithChildren<{
   onPress: () => void;
+  accessibilityLabel: string;
 }>;
 
 function FAB(props: Props) {
-  const { children, onPress } = props;
+  const { children, onPress, accessibilityLabel } = props;
   const colors = useColors();
 
   return (
@@ -17,6 +18,8 @@ function FAB(props: Props) {
       <Pressable
         testID="fab-button"
         style={[styles.fab, { backgroundColor: colors.accent }]}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
         onPress={onPress}
         android_ripple={{ color: colors.accentContainer }}
       >

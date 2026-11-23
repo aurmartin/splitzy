@@ -2,6 +2,7 @@
 
 exports[`renders as Pressable when onPress provided 1`] = `
 <View
+  accessibilityRole="button"
   accessibilityState={
     {
       "busy": undefined,

@@ -121,6 +121,8 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
       }
     >
       <View
+        accessibilityLabel="Reset alice's amount"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,

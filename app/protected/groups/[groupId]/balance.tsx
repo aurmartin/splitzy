@@ -193,6 +193,7 @@ const RecentReimbursements = React.memo(function RecentReimbursements({
         {recent.map((reimbursement) => (
           <Pressable
             key={reimbursement.id}
+            accessibilityRole="button"
             style={{ justifyContent: "space-between", gap: 8 }}
             onPress={() => router.navigate(`/protected/groups/${group.id}/expenses/${reimbursement.id}`)}
           >

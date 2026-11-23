@@ -139,7 +139,8 @@
     "label": "Partager la dépense",
     "equal": "Également",
     "percentage": "Pourcentage",
-    "amount": "Montant"
+    "amount": "Montant",
+    "resetAmount": "Réinitialiser le montant de {{member}}"
   },
   "reimbursement": {
     "title": "Remboursement {{amount}}",
