@@ -4,7 +4,6 @@ import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
-import { tables } from "@/lib/db/schema";
 import type { Group } from "@/lib/groups";
 import { useGroups } from "@/lib/groups";
 import { useColors } from "@/lib/theme";
@@ -44,7 +43,7 @@ const Groups = React.memo(function Groups() {
     setRefreshing(true);
 
     try {
-      await system.syncEngine.syncTableFromRemote(tables.groups);
+      await system.syncEngine.sync();
     } catch {
       snackBar.show(t("groups.syncError"), "error");
     } finally {

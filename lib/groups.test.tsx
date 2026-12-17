@@ -1,5 +1,6 @@
 import { tables } from "@/lib/db/schema";
 import { DisplayableError } from "@/lib/displayable-error";
+import { ExpensesRepository, encodeExpense } from "@/lib/expenses/repository";
 import {
   GROUP_LIMIT,
   addGroup,
@@ -13,8 +14,8 @@ import {
   useGroups,
 } from "@/lib/groups";
 import { system } from "@/test/system-setup";
-import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
-import { render, screen } from "@/test/test-utils";
+import { buildEqualSplit, buildExpense, buildGroup, createExpense, createGroup } from "@/test/factories";
+import { render, screen, waitFor } from "@/test/test-utils";
 import { eq } from "drizzle-orm";
 import NetInfo from "@react-native-community/netinfo";
 import type { NetInfoState } from "@react-native-community/netinfo";
@@ -141,13 +142,39 @@ describe("deleteGroup", () => {
 describe("leaveGroup", () => {
   it("clears only the missing group's selected member when syncing after leaving on another device", async () => {
     const other = createGroup(system, {}, { me: "Bob" });
-    jest.mocked(system.supabaseConnector.selectAll).mockResolvedValueOnce({ data: [encodeGroup(other)], error: null });
+    jest
+      .mocked(system.supabaseConnector.selectVisibleGroupIds)
+      .mockResolvedValueOnce({ data: [other.id], error: null });
 
-    await system.syncEngine.syncTableFromRemote(tables.groups);
+    await system.syncEngine.sync();
 
     expect(getGroupRow(system, groupId)).toBeUndefined();
     expect(getMe(system, groupId)).toBeNull();
     expect(getMe(system, other.id)).toBe("Bob");
+  });
+
+  it("removes the group even when a sync was running", async () => {
+    let releaseRunningPull!: () => void;
+    jest.mocked(system.supabaseConnector.pullChanges).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          releaseRunningPull = () =>
+            resolve({
+              data: { cursor: "1", systemIdentifier: "1", groups: [encodeGroup(group)], expenses: [] },
+              error: null,
+            });
+        }),
+    );
+    jest.mocked(system.supabaseConnector.selectVisibleGroupIds).mockResolvedValueOnce({ data: [groupId], error: null });
+    const runningSync = system.syncEngine.sync();
+    await waitFor(() => expect(system.supabaseConnector.pullChanges).toHaveBeenCalled());
+
+    const leaving = leaveGroup(system, groupId);
+    releaseRunningPull();
+    await Promise.all([runningSync, leaving]);
+
+    expect(system.supabaseConnector.leaveGroup).toHaveBeenCalledWith(groupId);
+    expect(getGroupRow(system, groupId)).toBeUndefined();
   });
 
   it("removes the membership, then the local group and its expenses", async () => {
@@ -156,22 +183,22 @@ describe("leaveGroup", () => {
     await leaveGroup(system, groupId);
 
     expect(system.supabaseConnector.leaveGroup).toHaveBeenCalledWith(groupId);
-    // Supabase no longer returns the group (mocked as empty): the sync
+    // Supabase no longer lists the group once left: the sync
     // deletes the local rows.
     expect(getGroupRow(system, groupId)).toBeUndefined();
     expect(system.db.select().from(tables.expenses).all()).toEqual([]);
     expect(getMe(system, groupId)).toBeNull();
   });
 
-  it("keeps the group and its queued changes when they can't be sent", async () => {
+  it("keeps the group and its queued changes when offline", async () => {
     const fetchNetInfo = jest.mocked(NetInfo.fetch);
     const defaultFetchNetInfo = fetchNetInfo.getMockImplementation();
-    fetchNetInfo.mockResolvedValue({ isInternetReachable: null } as NetInfoState);
+    fetchNetInfo.mockResolvedValue({ isInternetReachable: false } as NetInfoState);
 
     try {
       await updateGroup(system, groupId, { name: "Road trip", members: ["Alice", "Bob"] });
 
-      await expect(leaveGroup(system, groupId)).rejects.toThrow("Pending changes could not be sent");
+      await expect(leaveGroup(system, groupId)).rejects.toThrow("The network is unreachable");
     } finally {
       fetchNetInfo.mockImplementation(defaultFetchNetInfo);
     }
@@ -179,6 +206,18 @@ describe("leaveGroup", () => {
     expect(system.supabaseConnector.leaveGroup).not.toHaveBeenCalled();
     expect(queuedOperations()).toHaveLength(1);
     expect(getMe(system, groupId)).toBe("Alice");
+  });
+
+  it("keeps the group when a change made during the sync before leaving isn't sent yet", async () => {
+    jest.mocked(system.supabaseConnector.pullChanges).mockImplementationOnce(async () => {
+      await updateGroup(system, groupId, { name: "Road trip", members: ["Alice", "Bob"] });
+      return { data: { cursor: "1", systemIdentifier: "1", groups: [], expenses: [] }, error: null };
+    });
+
+    await expect(leaveGroup(system, groupId)).rejects.toThrow("Pending changes could not be sent");
+
+    expect(system.supabaseConnector.leaveGroup).not.toHaveBeenCalled();
+    expect(getGroupRow(system, groupId)!.name).toBe("Road trip");
   });
 
   it("keeps the group when Supabase refuses", async () => {
@@ -206,20 +245,44 @@ describe("importGroup", () => {
 
   afterEach(() => getUser.mockRestore());
 
-  it("joins the group, then syncs groups from Supabase", async () => {
-    const syncTableFromRemote = jest.spyOn(system.syncEngine, "syncTableFromRemote");
+  it("joins the group, then syncs", async () => {
+    await importGroup(system, "group-2");
 
-    try {
-      await importGroup(system, "group-2");
+    expect(system.supabaseConnector.insert).toHaveBeenCalledWith("members", {
+      user_id: "user-1",
+      group_id: "group-2",
+    });
+    expect(system.supabaseConnector.pullChanges).toHaveBeenCalled();
+  });
 
-      expect(system.supabaseConnector.insert).toHaveBeenCalledWith("members", {
-        user_id: "user-1",
-        group_id: "group-2",
-      });
-      expect(syncTableFromRemote).toHaveBeenCalled();
-    } finally {
-      syncTableFromRemote.mockRestore();
-    }
+  it("shows the imported group and its expenses even when another group's update fails", async () => {
+    system.db
+      .insert(tables.syncQueue)
+      .values({
+        id: "pending-update",
+        entityTable: "groups",
+        entityId: groupId,
+        operationType: "update",
+        changes: JSON.stringify({ name: group.name }),
+        createdAt: new Date().toISOString(),
+      })
+      .run();
+    jest.mocked(system.supabaseConnector.update).mockRejectedValueOnce(new Error("Push failed"));
+    const importedGroup = buildGroup();
+    const importedExpense = buildExpense(importedGroup);
+    jest
+      .mocked(system.supabaseConnector.selectVisibleGroupIds)
+      .mockResolvedValueOnce({ data: [groupId, importedGroup.id], error: null });
+    jest.mocked(system.supabaseConnector.selectGroupWithExpenses).mockResolvedValueOnce({
+      data: { group: encodeGroup(importedGroup), expenses: [encodeExpense(importedExpense)] },
+      error: null,
+    });
+
+    await importGroup(system, importedGroup.id);
+
+    expect(queuedOperations()).toHaveLength(1);
+    expect(getGroupRow(system, importedGroup.id)).toEqual(importedGroup);
+    expect(ExpensesRepository.getGroupExpenses(system, importedGroup.id)).toEqual([importedExpense]);
   });
 
   it("fails when Supabase refuses the membership", async () => {

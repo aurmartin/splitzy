@@ -1,6 +1,6 @@
 import { system } from "@/test/system-setup";
 import { act, render, screen } from "@/test/test-utils";
-import { buildExpense, buildGroup } from "@/test/factories";
+import { buildExpense, buildGroup, createGroup } from "@/test/factories";
 import { Text, View } from "react-native";
 
 import { useExpense, useExpenses } from "./hooks";
@@ -9,6 +9,10 @@ import { ExpensesRepository } from "./repository";
 const didRender = jest.fn();
 
 const group = buildGroup();
+
+beforeEach(() => {
+  createGroup(system, group);
+});
 
 describe("useExpense", () => {
   it("should return an expense", async () => {

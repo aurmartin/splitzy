@@ -6,6 +6,7 @@ import { Text } from "@/components/text";
 import { tables } from "@/lib/db/schema";
 import { Env } from "@/lib/env";
 import { i18n } from "@/lib/i18n";
+import { configureReachability } from "@/lib/network";
 import { System } from "@/lib/system";
 import { useColors } from "@/lib/theme";
 import type { FallbackRender } from "@sentry/react";
@@ -35,6 +36,8 @@ const sqliteDatabase = openDatabaseSync("sqlite.db", {
 sqliteDatabase.runSync("PRAGMA journal_mode = WAL");
 
 const db = drizzle(sqliteDatabase, { schema: { ...tables } });
+
+configureReachability();
 
 const system = new System(db);
 

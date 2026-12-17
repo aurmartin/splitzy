@@ -158,8 +158,7 @@ const Expenses = React.memo(function Expenses(props: { group: Group }) {
     setRefreshing(true);
 
     try {
-      // Groups too: another member may have added someone to this group.
-      await system.syncEngine.syncAllTablesFromRemote();
+      await system.syncEngine.sync();
     } catch {
       snackBar.show(t("group.syncError"), "error");
     } finally {

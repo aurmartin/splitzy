@@ -72,6 +72,16 @@ const getMigrations = (): Migration[] => [
           createdAt text NOT NULL
         );
       `);
+
+      db.run(`
+        CREATE TABLE IF NOT EXISTS sync_state (
+          userId text,
+          cursor text,
+          systemIdentifier text
+        );
+      `);
+
+      db.run("INSERT INTO sync_state DEFAULT VALUES");
     },
   },
 ];
@@ -156,7 +166,12 @@ export class System {
       return authResponse;
     }
 
-    await this.syncEngine.syncAllTablesFromRemote();
+    // Signing in is the only way to change user: drop the previous user's data before syncing.
+    if (authResponse.data.user) {
+      this.syncEngine.switchToUser(authResponse.data.user.id);
+    }
+
+    await this.syncEngine.syncForPull();
 
     return authResponse;
   }

@@ -65,6 +65,12 @@ export const syncQueue = sqliteTable("sync_queue", {
   createdAt: text().notNull(),
 });
 
+export const syncStateTable = sqliteTable("sync_state", {
+  userId: text(),
+  cursor: text(),
+  systemIdentifier: text(),
+});
+
 export const tables = {
   groups: groupsTable,
   expenses: expensesTable,

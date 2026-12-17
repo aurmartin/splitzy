@@ -2,19 +2,20 @@ import { createClient } from "@supabase/supabase-js";
 import type { PostgrestError, SupabaseClient, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { eq } from "drizzle-orm";
 import { authStorageTable } from "./db/schema";
-import type { Database, tables } from "./db/schema";
+import type { Database } from "./db/schema";
 import { Env } from "./env";
-import type { OperationType, RemoteOperation, Row } from "./operation";
+import type { Row } from "./operation";
 import type { System } from "./system";
 import { createLogger } from "./utils";
 
 const storageKey = "supabase.auth.token";
 
-const SELECT_PAGE_SIZE = 1000;
+// PostgREST's max_rows (supabase/config.toml): a select never returns more rows.
+const MAX_ROWS = 1000;
 
-type TableName = Exclude<keyof typeof tables, "syncQueue">;
-type RealtimeEventListener = (operation: RemoteOperation) => void;
+type QueryResult<T> = { data: T; error: null } | { data: null; error: PostgrestError };
 type PulledChanges = { cursor: string; systemIdentifier: string; groups: Row[]; expenses: Row[] };
+type GroupWithExpenses = { group: Row | null; expenses: Row[] };
 
 const logger = createLogger("SupabaseConnector");
 
@@ -36,7 +37,7 @@ const createAuthStorage = (db: Database) => ({
 export class SupabaseConnector {
   private readonly storage: ReturnType<typeof createAuthStorage>;
   private client: SupabaseClient;
-  private realtimeEventListeners: Record<TableName, RealtimeEventListener[]>;
+  private onRemoteChange?: (event: RealtimePostgresChangesPayload<Row>) => void;
   private authSubscription: { unsubscribe: () => void } | undefined;
   private realtimeAccessToken: string | undefined;
   private realtimeUpdate: Promise<void> = Promise.resolve();
@@ -50,19 +51,15 @@ export class SupabaseConnector {
         storageKey,
       },
     });
-
-    this.realtimeEventListeners = {
-      groups: [],
-      expenses: [],
-    };
   }
 
   // Channels joined while the stored session loads stay anon: https://github.com/supabase/supabase-js/issues/1730
-  startRealtime() {
+  startRealtime(onRemoteChange: (event: RealtimePostgresChangesPayload<Row>) => void) {
     if (this.authSubscription) {
       return;
     }
 
+    this.onRemoteChange = onRemoteChange;
     const { data } = this.client.auth.onAuthStateChange((_event, session) => {
       this.followAccessToken(session?.access_token);
     });
@@ -72,6 +69,7 @@ export class SupabaseConnector {
   async stopRealtime() {
     this.authSubscription?.unsubscribe();
     this.authSubscription = undefined;
+    this.onRemoteChange = undefined;
     this.followAccessToken(undefined);
     await this.realtimeUpdate;
   }
@@ -108,54 +106,12 @@ export class SupabaseConnector {
   }
 
   private realtimeSubscribe() {
-    Object.keys(this.realtimeEventListeners).forEach((table) => this.realtimeSubscribeToTable(table as TableName));
-  }
-
-  private realtimeSubscribeToTable(table: TableName) {
-    this.client
-      .channel(table)
-      .on<Row>("postgres_changes", { event: "*", schema: "public", table }, (message) =>
-        this.handleRealtimeMessage(table, message),
-      )
-      .subscribe();
-  }
-
-  handleRealtimeMessage(table: TableName, payload: RealtimePostgresChangesPayload<Row>) {
-    const remoteOperation = this.remoteOperationFromPayload(table, payload);
-
-    this.realtimeEventListeners[table].forEach((listener) => listener(remoteOperation));
-  }
-
-  private remoteOperationFromPayload(table: TableName, payload: RealtimePostgresChangesPayload<Row>): RemoteOperation {
-    let type: OperationType;
-    let entityId: string;
-
-    switch (payload.eventType) {
-      case "INSERT":
-        type = "insert";
-        entityId = payload.new.id;
-        break;
-      case "UPDATE":
-        type = "update";
-        entityId = payload.new.id;
-        break;
-      case "DELETE":
-        type = "delete";
-        // `old` only holds the replica identity columns, which always include the primary key.
-        entityId = payload.old.id!;
-        break;
+    for (const table of ["groups", "expenses"]) {
+      this.client
+        .channel(table)
+        .on<Row>("postgres_changes", { event: "*", schema: "public", table }, (event) => this.onRemoteChange?.(event))
+        .subscribe();
     }
-
-    return {
-      operationType: type,
-      changes: payload.new,
-      entityTable: table,
-      entityId,
-    };
-  }
-
-  addRealtimeEventListener(table: TableName, listener: RealtimeEventListener) {
-    this.realtimeEventListeners[table].push(listener);
   }
 
   hasLocalSession() {
@@ -188,15 +144,12 @@ export class SupabaseConnector {
     return this.client.from(table).select().eq("id", id).single();
   }
 
-  async selectAll(
-    table: string,
-    pageSize = SELECT_PAGE_SIZE,
-  ): Promise<{ data: Row[]; error: null } | { data: null; error: PostgrestError }> {
+  private async selectPages(table: string, filter: { column: string; value: string }): Promise<QueryResult<Row[]>> {
     const rows: Row[] = [];
     let lastId: string | undefined;
 
     while (true) {
-      let query = this.client.from(table).select().order("id").limit(pageSize);
+      let query = this.client.from(table).select().eq(filter.column, filter.value).order("id").limit(MAX_ROWS);
       if (lastId !== undefined) {
         query = query.gt("id", lastId);
       }
@@ -229,9 +182,7 @@ export class SupabaseConnector {
    *   its `systemIdentifier`: the clients won't notice it.
    * - There is no pagination: a pull without `since` returns every row in one response.
    */
-  async pullChanges(
-    since?: string,
-  ): Promise<{ data: PulledChanges; error: null } | { data: null; error: PostgrestError }> {
+  async pullChanges(since?: string): Promise<QueryResult<PulledChanges>> {
     const { data, error } = await this.client.rpc("pull_changes", since === undefined ? {} : { since });
 
     if (error) {
@@ -241,16 +192,39 @@ export class SupabaseConnector {
     return { data, error: null };
   }
 
+  async selectVisibleGroupIds(): Promise<QueryResult<string[]>> {
+    const { data, error } = await this.client.from("groups").select("id").is("deletedAt", null);
+
+    if (error) {
+      return { data: null, error };
+    }
+
+    return { data: data.map(({ id }) => id), error: null };
+  }
+
+  async selectGroupWithExpenses(groupId: string): Promise<QueryResult<GroupWithExpenses>> {
+    const [group, expenses] = await Promise.all([
+      this.client.from("groups").select().eq("id", groupId).maybeSingle<Row>(),
+      this.selectPages("expenses", { column: "groupId", value: groupId }),
+    ]);
+
+    if (group.error) {
+      return { data: null, error: group.error };
+    }
+
+    if (expenses.error) {
+      return { data: null, error: expenses.error };
+    }
+
+    return { data: { group: group.data, expenses: expenses.data }, error: null };
+  }
+
   insert(table: string, data: Record<string, unknown>) {
     return this.client.from(table).insert(data);
   }
 
   update(table: string, id: string, data: Record<string, unknown>) {
     return this.client.from(table).update(data).eq("id", id);
-  }
-
-  delete(table: string, id: string) {
-    return this.client.from(table).delete().eq("id", id);
   }
 
   // Deletes the signed-in user's membership: the group and its expenses are
@@ -266,4 +240,5 @@ export class SupabaseConnector {
   }
 }
 
-export type { PulledChanges, RealtimePostgresChangesPayload };
+export { MAX_ROWS };
+export type { GroupWithExpenses, PulledChanges, QueryResult };

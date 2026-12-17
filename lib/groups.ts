@@ -108,7 +108,7 @@ export const importGroup = async (system: System, groupId: string) => {
     throw isGroupLimitError(error) ? groupLimitError() : error;
   }
 
-  await system.syncEngine.syncTableFromRemote(groupsTable);
+  await system.syncEngine.syncForPull();
 };
 
 const checkGroupCreateParams = (params: GroupCreateParams) => {
@@ -319,8 +319,8 @@ export const deleteGroup = async (system: System, groupId: string) => {
 
 // Needs the network, since the membership lives in Supabase only.
 export const leaveGroup = async (system: System, groupId: string) => {
-  // Push pending changes first: once out of the group, Supabase refuses them.
-  await system.syncEngine.processLocalOperations();
+  // Sync first to push the pending changes: once out of the group, Supabase refuses them.
+  await system.syncEngine.sync();
 
   if (system.syncEngine.hasLocalOperations()) {
     throw new Error("Pending changes could not be sent");
@@ -334,5 +334,5 @@ export const leaveGroup = async (system: System, groupId: string) => {
 
   // The group and its expenses are no longer visible remotely: syncing
   // removes them from the local database.
-  await system.syncEngine.syncAllTablesFromRemote();
+  await system.syncEngine.sync();
 };

@@ -10,6 +10,10 @@ const routerContext = {
 };
 
 describe("LoginScreen", () => {
+  beforeEach(() => {
+    jest.mocked(system.supabaseConnector.getSession).mockResolvedValue({ data: { session: null }, error: null });
+  });
+
   it("should render snapshot", async () => {
     await renderRouter(routerContext, system, { initialUrl: "/login" });
     expect(screen.toJSON()).toMatchSnapshot();

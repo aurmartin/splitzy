@@ -6,7 +6,9 @@ import type { Group } from "@/lib/groups";
 import { admin, createTestUser } from "@/test/integration/supabase";
 import type { TestUser } from "@/test/integration/supabase";
 import { createTestExpenses, createTestGroup, renameGroup, runSql, signIn, waitUntil } from "@/test/integration/utils";
-import type { OperationType, RemoteOperation, Row } from "@/lib/operation";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type { Row } from "@/lib/operation";
+import { MAX_ROWS } from "@/lib/supabase-connector";
 import type { SupabaseConnector } from "@/lib/supabase-connector";
 import { System } from "@/lib/system";
 import { buildGroupRecord, createGroup } from "@/test/factories";
@@ -14,17 +16,18 @@ import { createDatabase } from "@/test/test-utils";
 
 jest.unmock("@/lib/supabase-connector");
 
+type RealtimeEvent = RealtimePostgresChangesPayload<Row>;
+
+const eventId = (event: RealtimeEvent) => (event.eventType === "DELETE" ? event.old.id : event.new.id);
+
 const recordRealtimeEvents = (connector: SupabaseConnector) => {
-  const events: RemoteOperation[] = [];
-
-  connector.addRealtimeEventListener("groups", (operation) => events.push(operation));
-  connector.addRealtimeEventListener("expenses", (operation) => events.push(operation));
-
+  const events: RealtimeEvent[] = [];
+  connector.startRealtime((event) => events.push(event));
   return events;
 };
 
-const waitForEvent = async (events: RemoteOperation[], entityId: string, operationType: OperationType) => {
-  const isExpected = (event: RemoteOperation) => event.entityId === entityId && event.operationType === operationType;
+const waitForEvent = async (events: RealtimeEvent[], entityId: string, operationType: RealtimeEvent["eventType"]) => {
+  const isExpected = (event: RealtimeEvent) => eventId(event) === entityId && event.eventType === operationType;
 
   if (!(await waitUntil(() => events.some(isExpected), 5000))) {
     throw new Error(`No realtime ${operationType} received for ${entityId}`);
@@ -33,11 +36,11 @@ const waitForEvent = async (events: RemoteOperation[], entityId: string, operati
   return events.find(isExpected)!;
 };
 
-const waitForChannels = async (events: RemoteOperation[], groupId: string) => {
+const waitForChannels = async (events: RealtimeEvent[], groupId: string) => {
   for (let attempt = 0; attempt < 20; attempt++) {
     await renameGroup(groupId);
 
-    if (await waitUntil(() => events.some((event) => event.entityId === groupId), 500)) {
+    if (await waitUntil(() => events.some((event) => eventId(event) === groupId), 500)) {
       events.length = 0;
       return;
     }
@@ -91,25 +94,6 @@ describe("SupabaseConnector", () => {
     const { error } = await connector.setSession(await signIn(user));
     expect(error).toBeNull();
   };
-
-  describe("selectAll", () => {
-    beforeEach(signInUser);
-
-    it("returns the rows of every page", async () => {
-      const expenses = await createTestExpenses(group, 5);
-
-      const { data, error } = await connector.selectAll("expenses", 2);
-
-      expect(error).toBeNull();
-      expect(sortedIds(data!)).toEqual(sortedIds(expenses));
-    });
-
-    it("only returns the rows of the user's groups", async () => {
-      const { data } = await connector.selectAll("groups");
-
-      expect(sortedIds(data!)).toEqual([group.id]);
-    });
-  });
 
   describe("pullChanges", () => {
     beforeEach(signInUser);
@@ -173,10 +157,47 @@ describe("SupabaseConnector", () => {
     });
   });
 
+  describe("selectVisibleGroupIds", () => {
+    beforeEach(signInUser);
+
+    it("returns the ids of the user's groups that aren't deleted", async () => {
+      await createTestGroup(user, { deletedAt: new Date() });
+
+      const { data, error } = await connector.selectVisibleGroupIds();
+
+      expect(error).toBeNull();
+      expect(data).toEqual([group.id]);
+    });
+  });
+
+  describe("selectGroupWithExpenses", () => {
+    beforeEach(signInUser);
+
+    it("returns the group with all its expenses, past max_rows", async () => {
+      const expenses = await createTestExpenses(group, MAX_ROWS + 1);
+      await createTestExpenses(await createTestGroup(user));
+
+      const { data, error } = await connector.selectGroupWithExpenses(group.id);
+
+      expect(error).toBeNull();
+      expect(data!.group).toMatchObject({ id: group.id, name: group.name });
+      expect(sortedIds(data!.expenses)).toEqual(sortedIds(expenses));
+    });
+
+    it("returns nothing for a group the user can't see", async () => {
+      await createTestExpenses(otherGroup);
+
+      const { data, error } = await connector.selectGroupWithExpenses(otherGroup.id);
+
+      expect(error).toBeNull();
+      expect(data).toEqual({ group: null, expenses: [] });
+    });
+  });
+
   describe("writes", () => {
     beforeEach(signInUser);
 
-    it("creates, updates and deletes a group", async () => {
+    it("creates and updates a group", async () => {
       const record = buildGroupRecord({ name: "Created" });
       const { id } = record;
 
@@ -185,9 +206,6 @@ describe("SupabaseConnector", () => {
 
       expect((await connector.update("groups", id, { name: "Updated" })).error).toBeNull();
       expect((await connector.selectSingle("groups", id)).data).toMatchObject({ name: "Updated" });
-
-      expect((await connector.delete("groups", id)).error).toBeNull();
-      expect((await connector.selectSingle("groups", id)).data).toBeNull();
     });
 
     it("leaves a group, which hides it from the user", async () => {
@@ -204,15 +222,14 @@ describe("SupabaseConnector", () => {
     it("receives changes once the user signs in after startup", async () => {
       const events = recordRealtimeEvents(connector);
 
-      connector.startRealtime();
       await signInUser();
 
       await waitForChannels(events, group.id);
     });
 
     describe("with a session persisted before startup", () => {
-      let events: RemoteOperation[];
-      const receivedIds = () => events.map(({ entityId }) => entityId);
+      let events: RealtimeEvent[];
+      const receivedIds = () => events.map(eventId);
 
       beforeEach(async () => {
         await signInUser();
@@ -220,7 +237,6 @@ describe("SupabaseConnector", () => {
         system = new System(system.db);
         connector = system.supabaseConnector;
         events = recordRealtimeEvents(connector);
-        connector.startRealtime();
         await waitForChannels(events, group.id);
       });
 
@@ -229,17 +245,17 @@ describe("SupabaseConnector", () => {
         const [expense] = await createTestExpenses(group);
         await admin.from("expenses").update({ title: "Updated title" }).eq("id", expense.id);
 
-        expect(await waitForEvent(events, group.id, "update")).toMatchObject({ entityTable: "groups" });
-        expect(await waitForEvent(events, expense.id, "insert")).toMatchObject({ entityTable: "expenses" });
-        expect(await waitForEvent(events, expense.id, "update")).toMatchObject({
-          changes: expect.objectContaining({ title: "Updated title" }),
+        expect(await waitForEvent(events, group.id, "UPDATE")).toMatchObject({ table: "groups" });
+        expect(await waitForEvent(events, expense.id, "INSERT")).toMatchObject({ table: "expenses" });
+        expect(await waitForEvent(events, expense.id, "UPDATE")).toMatchObject({
+          new: expect.objectContaining({ title: "Updated title" }),
         });
       });
 
       it("doesn't receive changes to other users' groups", async () => {
         await renameGroup(otherGroup.id);
         await renameGroup(group.id);
-        await waitForEvent(events, group.id, "update");
+        await waitForEvent(events, group.id, "UPDATE");
 
         expect(receivedIds()).not.toContain(otherGroup.id);
       });
@@ -250,7 +266,7 @@ describe("SupabaseConnector", () => {
 
         await renameGroup(group.id);
         await renameGroup(otherGroup.id);
-        await waitForEvent(events, otherGroup.id, "update");
+        await waitForEvent(events, otherGroup.id, "UPDATE");
 
         expect(receivedIds()).not.toContain(group.id);
       });
@@ -258,7 +274,7 @@ describe("SupabaseConnector", () => {
       it("receives deletes of other users' groups", async () => {
         await admin.from("groups").delete().eq("id", otherGroup.id);
 
-        await waitForEvent(events, otherGroup.id, "delete");
+        await waitForEvent(events, otherGroup.id, "DELETE");
       });
 
       it("stops receiving changes once stopped", async () => {

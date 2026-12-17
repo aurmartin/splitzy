@@ -1,12 +1,18 @@
-import { syncQueue, tables } from "@/lib/db/schema";
-import type { Database, SyncQueueRecord, SyncableTable } from "@/lib/db/schema";
-import type { RemoteOperation, Row, SyncOperation } from "@/lib/operation";
-import type { SupabaseConnector } from "@/lib/supabase-connector";
+import { expensesTable, groupsTable, syncQueue, syncStateTable, tables } from "@/lib/db/schema";
+import type { Database, SyncQueueRecord, SyncableTable, Transaction } from "@/lib/db/schema";
+import type { Row, SyncOperation } from "@/lib/operation";
+import { MAX_ROWS } from "@/lib/supabase-connector";
+import type { PulledChanges, QueryResult, SupabaseConnector } from "@/lib/supabase-connector";
 import { asyncTime, createLogger, generateId } from "@/lib/utils";
 import NetInfo from "@react-native-community/netinfo";
 import * as Sentry from "@sentry/react-native";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { asc, eq, getTableName } from "drizzle-orm";
+import { asc, eq, getTableName, inArray } from "drizzle-orm";
+
+type RemoteChanges = PulledChanges & {
+  visibleGroupIds: string[];
+  databaseChanged: boolean;
+};
 
 type TableListener = () => void;
 
@@ -24,44 +30,60 @@ const FATAL_RESPONSE_CODES = [
   new RegExp("^42501$"),
 ];
 
+// PostgREST's answer to `.single()` when no row matches.
+const ROW_NOT_FOUND_CODE = "PGRST116";
+
+const DELETE_BATCH_SIZE = 500;
+
+const unwrap = <T>(result: QueryResult<T>): T => {
+  if (result.error) {
+    throw result.error;
+  }
+
+  return result.data;
+};
+
 const getErrorCode = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
     ? error.code
     : undefined;
 
+class PushError extends Error {
+  constructor(readonly cause: unknown) {
+    super("Failed to push local operations");
+    this.name = "PushError";
+  }
+}
+
 class SyncEngine {
   private supabaseConnector: SupabaseConnector;
   private db: Database;
   private processQueueInterval?: number;
-  private localOperationsRun?: Promise<void>;
+  private runningSync?: Promise<void>;
+  private queuedSync?: Promise<void>;
   private tableListeners: Record<string, TableListener[]> = {};
 
   constructor(supabaseConnector: SupabaseConnector, db: Database) {
     this.supabaseConnector = supabaseConnector;
     this.db = db;
-
-    for (const table of ["groups", "expenses"] as const) {
-      this.supabaseConnector.addRealtimeEventListener(table, (remoteOperation) => {
-        this.handleRemoteOperation(remoteOperation).catch((error) => {
-          Sentry.captureException(error, { level: "error" });
-          logger.error("Error handling remote operation", remoteOperation, error);
-        });
-      });
-    }
   }
 
   async init() {
     logger.info("Initializing sync engine");
 
     if (!this.processQueueInterval) {
-      this.processQueueInterval = setInterval(() => this.processLocalOperationsInBackground(), 5000);
+      this.processQueueInterval = setInterval(() => {
+        if (this.hasLocalOperations()) {
+          this.syncInBackground();
+        }
+      }, 5000);
     }
 
     try {
-      await this.syncAllTablesFromRemote();
+      await this.sync();
     } finally {
       // Realtime reconnects on its own once back online, so start it even if the initial sync failed.
-      this.supabaseConnector.startRealtime();
+      this.supabaseConnector.startRealtime(() => this.syncInBackground());
     }
 
     logger.info("Sync engine initialized");
@@ -75,264 +97,329 @@ class SyncEngine {
     }
 
     await this.supabaseConnector.stopRealtime();
+    await (this.queuedSync ?? this.runningSync)?.catch(() => {});
   }
 
-  async syncAllTablesFromRemote() {
-    await this.syncTableFromRemote(tables.groups);
-    await this.syncTableFromRemote(tables.expenses);
-  }
-
-  private async handleRemoteOperation(remoteOperation: RemoteOperation) {
-    const table = tables[remoteOperation.entityTable] as SyncableTable;
-
-    logger.debug(
-      "Handling remote operation table =",
-      remoteOperation.entityTable,
-      "operation =",
-      remoteOperation.operationType,
-      "id =",
-      remoteOperation.entityId,
-    );
-
-    switch (remoteOperation.operationType) {
-      case "insert":
-        const insertFields = {
-          ...remoteOperation.changes,
-          id: remoteOperation.entityId,
-        };
-
-        await this.db
-          .insert(table)
-          .values(insertFields)
-          .onConflictDoUpdate({
-            target: [table.id],
-            set: insertFields,
-          });
-
-        break;
-
-      case "update":
-        const updateFields = {
-          ...remoteOperation.changes,
-          id: remoteOperation.entityId,
-        };
-
-        await this.db.update(table).set(updateFields).where(eq(table.id, remoteOperation.entityId));
-        break;
-
-      case "delete":
-        const deleted = await this.db.delete(table).where(eq(table.id, remoteOperation.entityId)).returning();
-
-        if (deleted.length === 0) {
-          return;
-        }
-        break;
-    }
-
-    this.notifyTableListeners(table);
-  }
-
-  async insert(table: SyncableTable, id: string, data: Record<string, unknown>) {
-    const updateFields = { ...data, id };
-
-    logger.debug("Insert operation table =", getTableName(table), "- id =", id);
-
+  async sync() {
     try {
-      this.db.transaction((tx) => {
-        tx.insert(table).values(updateFields).run();
-        tx.insert(syncQueue)
-          .values({
-            id: generateId(),
-            entityId: id,
-            entityTable: getTableName(table),
-            operationType: "insert",
-            changes: JSON.stringify(updateFields),
-            createdAt: new Date().toISOString(),
-          })
-          .run();
-      });
-
-      this.notifyTableListeners(table);
-      this.processLocalOperationsInBackground();
+      await this.requestSync();
     } catch (error) {
-      Sentry.captureException(error);
-      logger.error("Error inserting row", id, error);
-      throw error;
+      throw error instanceof PushError ? error.cause : error;
     }
   }
 
-  async update(table: SyncableTable, id: string, data: Record<string, unknown>) {
-    const updateFields = { ...data, id };
-
-    logger.debug("Update operation table =", getTableName(table), "- id =", id);
-
+  async syncForPull() {
     try {
-      this.db.transaction((tx) => {
-        tx.update(table).set(updateFields).where(eq(table.id, id)).run();
-        tx.insert(syncQueue)
-          .values({
-            id: generateId(),
-            entityId: id,
-            entityTable: getTableName(table),
-            operationType: "update",
-            changes: JSON.stringify(updateFields),
-            createdAt: new Date().toISOString(),
-          })
-          .run();
-      });
-
-      this.notifyTableListeners(table);
-      this.processLocalOperationsInBackground();
+      await this.requestSync();
     } catch (error) {
-      Sentry.captureException(error, { level: "error" });
-      logger.error("Error updating row", id, error);
-      throw error;
-    }
-  }
-
-  async delete(table: SyncableTable, id: string) {
-    logger.debug("Delete operation table =", getTableName(table), "- id =", id);
-
-    try {
-      this.db.transaction((tx) => {
-        tx.delete(table).where(eq(table.id, id)).run();
-        tx.insert(syncQueue)
-          .values({
-            id: generateId(),
-            entityId: id,
-            entityTable: getTableName(table),
-            operationType: "delete",
-            createdAt: new Date().toISOString(),
-          })
-          .run();
-      });
-
-      this.notifyTableListeners(table);
-      this.processLocalOperationsInBackground();
-    } catch (error) {
-      Sentry.captureException(error, { level: "error" });
-      logger.error("Error deleting row", id, error);
-      throw error;
-    }
-  }
-
-  async syncTableFromRemote(table: SyncableTable) {
-    await asyncTime(
-      `[SYNC ENGINE] syncTableFromRemote(${getTableName(table)})`,
-      async () => await this._syncTableFromRemote(table),
-    );
-  }
-
-  private async _syncTableFromRemote(table: SyncableTable) {
-    try {
-      const { data: remoteEntities, error } = await this.supabaseConnector.selectAll(getTableName(table));
-
-      if (error) {
+      if (!(error instanceof PushError)) {
         throw error;
       }
+    }
+  }
 
-      if (remoteEntities) {
-        logger.info(`syncTableFromRemote(${getTableName(table)}) found ${remoteEntities.length} entities in supabase.`);
+  private requestSync(): Promise<void> {
+    if (this.queuedSync) {
+      return this.queuedSync;
+    }
 
-        const localOperations = this.getLocalOperationsForTable(table);
+    if (!this.runningSync) {
+      return this.startSync();
+    }
 
-        const localEntities = this.db.select().from(table).all();
+    const queuedSync = this.runningSync
+      .catch(() => {})
+      .then(() => {
+        this.queuedSync = undefined;
+        return this.startSync();
+      });
+    this.queuedSync = queuedSync;
 
-        // Upsert the rows into the database
-        for (const remoteEntity of remoteEntities) {
-          const updatedEntity = this.mergeLocalOperations(remoteEntity, localOperations);
+    return queuedSync;
+  }
 
-          if (updatedEntity) {
-            await this.db
-              .insert(table)
-              .values(updatedEntity)
-              .onConflictDoUpdate({
-                target: [table.id],
-                set: updatedEntity,
-              });
-          }
-        }
+  private syncInBackground() {
+    this.sync().catch(() => {});
+  }
 
-        // Delete missing rows from the database if they are not locally created
-        for (const localEntity of localEntities) {
-          const haveLocalInsertOperation = localOperations.some(
-            ({ entityId, operationType }) => entityId === localEntity.id && operationType === "insert",
-          );
+  private startSync() {
+    const runningSync = this.runSync().finally(() => {
+      this.runningSync = undefined;
+    });
+    this.runningSync = runningSync;
 
-          const inRemoteEntities = remoteEntities.some(({ id }) => id === localEntity.id);
+    return runningSync;
+  }
 
-          if (!inRemoteEntities && !haveLocalInsertOperation) {
-            await this.db.delete(table).where(eq(table.id, localEntity.id));
-          }
-        }
+  private async runSync() {
+    const networkState = await NetInfo.fetch();
+    if (networkState.isInternetReachable === false) {
+      throw new Error("The network is unreachable");
+    }
 
-        this.notifyTableListeners(table);
-      } else {
-        logger.warn(`syncTableFromRemote(${getTableName(table)}) found no data in supabase.`);
+    try {
+      if (!(await this.hasSession())) {
+        logger.info("No session, skipping the sync");
+        return;
+      }
+
+      // An operation Supabase keeps refusing stays queued: pull anyway, so that the remote changes still arrive.
+      try {
+        await this.pushLocalOperations();
+      } catch (error) {
+        throw new PushError(error);
+      } finally {
+        await asyncTime("[SYNC ENGINE] pull", () => this.pull());
       }
     } catch (error) {
       Sentry.captureException(error, { level: "error" });
-      logger.error("Error refreshing table", getTableName(table), error instanceof Error ? error.message : error);
+      logger.error("Error during the sync", error);
       throw error;
     }
   }
 
-  private mergeLocalOperations(entity: Row, operations: SyncOperation[]): Row | null {
+  private async hasSession() {
+    const { data, error } = await this.supabaseConnector.getSession();
+
+    if (error) {
+      throw error;
+    }
+
+    return data.session !== null;
+  }
+
+  switchToUser(userId: string) {
+    if (this.getSyncState().userId === userId) {
+      return;
+    }
+
+    logger.info("Another user signed in, clearing the local data");
+
+    this.db.transaction((tx) => {
+      tx.delete(groupsTable).run();
+      tx.delete(expensesTable).run();
+      tx.delete(syncQueue).run();
+      tx.update(syncStateTable).set({ userId, cursor: null, systemIdentifier: null }).run();
+    });
+
+    this.notifyTableListeners(groupsTable);
+    this.notifyTableListeners(expensesTable);
+  }
+
+  insert(table: SyncableTable, id: string, data: Record<string, unknown>) {
+    return this.write("insert", table, id, data);
+  }
+
+  update(table: SyncableTable, id: string, data: Record<string, unknown>) {
+    return this.write("update", table, id, data);
+  }
+
+  private async write(
+    operationType: SyncOperation["operationType"],
+    table: SyncableTable,
+    id: string,
+    data: Record<string, unknown>,
+  ) {
+    const fields = { ...data, id };
+    const entityTable = getTableName(table);
+
+    logger.debug(operationType, "operation table =", entityTable, "- id =", id);
+
+    try {
+      this.db.transaction((tx) => {
+        if (operationType === "insert") {
+          tx.insert(table).values(fields).run();
+        } else {
+          tx.update(table).set(fields).where(eq(table.id, id)).run();
+        }
+
+        tx.insert(syncQueue)
+          .values({
+            id: generateId(),
+            entityId: id,
+            entityTable,
+            operationType,
+            changes: JSON.stringify(fields),
+            createdAt: new Date().toISOString(),
+          })
+          .run();
+      });
+
+      this.notifyTableListeners(table);
+      this.syncInBackground();
+    } catch (error) {
+      Sentry.captureException(error, { level: "error" });
+      logger.error("Error writing row", operationType, id, error);
+      throw error;
+    }
+  }
+
+  private async pull() {
+    const changes = await this.fetchChanges();
+    const writtenRows = this.applyChanges(changes);
+
+    if (writtenRows.groups > 0) {
+      this.notifyTableListeners(groupsTable);
+    }
+
+    if (writtenRows.expenses > 0) {
+      this.notifyTableListeners(expensesTable);
+    }
+  }
+
+  private async fetchChanges(): Promise<RemoteChanges> {
+    const { cursor, systemIdentifier } = this.getSyncState();
+
+    const [changes, visibility] = await Promise.all([
+      cursor === null ? this.supabaseConnector.pullChanges() : this.supabaseConnector.pullChanges(cursor),
+      this.supabaseConnector.selectVisibleGroupIds(),
+    ]);
+
+    let pulled = unwrap(changes);
+    const visibleGroupIds = unwrap(visibility);
+    const databaseChanged = cursor !== null && pulled.systemIdentifier !== systemIdentifier;
+
+    if (databaseChanged) {
+      logger.info("The Supabase database changed, pulling every row");
+      pulled = unwrap(await this.supabaseConnector.pullChanges());
+    }
+
+    const isFullPull = cursor === null || databaseChanged;
+    const joinedGroups = isFullPull ? [] : await this.selectJoinedGroups(visibleGroupIds);
+
+    logger.info(
+      `Pulled ${pulled.groups.length} groups, ${pulled.expenses.length} expenses and ${joinedGroups.length} joined groups`,
+    );
+
+    return {
+      cursor: pulled.cursor,
+      systemIdentifier: pulled.systemIdentifier,
+      groups: [...pulled.groups, ...joinedGroups.map(({ group }) => group)],
+      expenses: [...pulled.expenses, ...joinedGroups.flatMap(({ expenses }) => expenses)],
+      visibleGroupIds,
+      databaseChanged,
+    };
+  }
+
+  private applyChanges(changes: RemoteChanges) {
+    return this.db.transaction((tx) => {
+      const operations = this.getLocalOperations(tx);
+      const written = { groups: 0, expenses: 0 };
+
+      // The rows of the previous database may be gone from the new one: start over, keeping sync_queue.
+      if (changes.databaseChanged) {
+        written.groups += tx.delete(groupsTable).run().changes;
+        written.expenses += tx.delete(expensesTable).run().changes;
+      }
+
+      written.groups += this.upsertRows(tx, groupsTable, changes.groups, operations);
+      written.expenses += this.upsertRows(tx, expensesTable, changes.expenses, operations);
+
+      const inaccessible = this.deleteInaccessibleRows(tx, changes.visibleGroupIds, operations);
+      written.groups += inaccessible.groups;
+      written.expenses += inaccessible.expenses;
+
+      tx.update(syncStateTable).set({ cursor: changes.cursor, systemIdentifier: changes.systemIdentifier }).run();
+
+      return written;
+    });
+  }
+
+  private getSyncState() {
+    return this.db.select().from(syncStateTable).get() ?? { userId: null, cursor: null, systemIdentifier: null };
+  }
+
+  private async selectJoinedGroups(visibleGroupIds: string[]) {
+    const localGroupIds = new Set(
+      this.db
+        .select()
+        .from(groupsTable)
+        .all()
+        .map(({ id }) => id),
+    );
+    const joinedGroupIds = visibleGroupIds.filter((id) => !localGroupIds.has(id));
+
+    const results = await Promise.all(joinedGroupIds.map((id) => this.supabaseConnector.selectGroupWithExpenses(id)));
+
+    return results.flatMap((result) => {
+      const { group, expenses } = unwrap(result);
+
+      return group ? [{ group, expenses }] : [];
+    });
+  }
+
+  private upsertRows(tx: Transaction, table: SyncableTable, rows: Row[], operations: SyncOperation[]) {
+    const tableOperations = operations.filter(({ entityTable }) => entityTable === getTableName(table));
+
+    for (const row of rows) {
+      const mergedRow = this.mergeLocalOperations(row, tableOperations);
+      tx.insert(table).values(mergedRow).onConflictDoUpdate({ target: table.id, set: mergedRow }).run();
+    }
+
+    return rows.length;
+  }
+
+  private deleteInaccessibleRows(tx: Transaction, visibleGroupIds: string[], operations: SyncOperation[]) {
+    if (visibleGroupIds.length >= MAX_ROWS) {
+      logger.warn("The visible groups may be truncated, keeping the groups that look inaccessible");
+      return { groups: 0, expenses: 0 };
+    }
+
+    const visibleIds = new Set(visibleGroupIds);
+    const createdGroupIds = this.getCreatedIds(groupsTable, operations);
+    const createdExpenseIds = this.getCreatedIds(expensesTable, operations);
+
+    const inaccessibleGroupIds = tx
+      .select({ id: groupsTable.id })
+      .from(groupsTable)
+      .all()
+      .filter(({ id }) => !visibleIds.has(id) && !createdGroupIds.has(id))
+      .map(({ id }) => id);
+
+    const inaccessibleExpenseIds = tx
+      .select({ id: expensesTable.id, groupId: expensesTable.groupId })
+      .from(expensesTable)
+      .all()
+      .filter(({ id, groupId }) => !visibleIds.has(groupId) && !createdExpenseIds.has(id))
+      .map(({ id }) => id);
+
+    return {
+      groups: this.deleteRows(tx, groupsTable, inaccessibleGroupIds),
+      expenses: this.deleteRows(tx, expensesTable, inaccessibleExpenseIds),
+    };
+  }
+
+  private getCreatedIds(table: SyncableTable, operations: SyncOperation[]) {
+    return new Set(
+      operations
+        .filter(({ entityTable, operationType }) => entityTable === getTableName(table) && operationType === "insert")
+        .map(({ entityId }) => entityId),
+    );
+  }
+
+  private deleteRows(tx: Transaction, table: SyncableTable, ids: string[]) {
+    for (let start = 0; start < ids.length; start += DELETE_BATCH_SIZE) {
+      tx.delete(table)
+        .where(inArray(table.id, ids.slice(start, start + DELETE_BATCH_SIZE)))
+        .run();
+    }
+
+    return ids.length;
+  }
+
+  private mergeLocalOperations(entity: Row, operations: SyncOperation[]): Row {
     let result = entity;
 
     for (const operation of operations) {
-      if (operation.entityId !== entity.id) {
-        continue;
-      }
-
-      if (operation.operationType === "update") {
+      if (operation.entityId === entity.id && operation.operationType === "update") {
         result = { ...result, ...operation.changes };
-      } else if (operation.operationType === "delete") {
-        return null;
       }
     }
 
     return result;
   }
 
-  private processLocalOperationsInBackground() {
-    if (this.localOperationsRun) {
-      logger.info("Queue is already being processed, skipping");
-      return;
-    }
-
-    this.processLocalOperations().catch(() => {});
-  }
-
-  async processLocalOperations() {
-    while (this.localOperationsRun) {
-      await this.localOperationsRun.catch(() => {});
-    }
-
-    this.localOperationsRun = this.runLocalOperations().finally(() => {
-      this.localOperationsRun = undefined;
-    });
-
-    await this.localOperationsRun;
-  }
-
-  private async runLocalOperations() {
-    try {
-      const networkState = await NetInfo.fetch();
-      if (!networkState.isInternetReachable) {
-        logger.info("Network is disconnected, skipping queue");
-        return;
-      }
-
-      await this.doProcessLocalOperations();
-    } catch (error) {
-      Sentry.captureException(error, { level: "error" });
-      logger.error("Error processing queue", error);
-      throw error;
-    }
-  }
-
-  private async doProcessLocalOperations() {
+  private async pushLocalOperations() {
     logger.debug("Processing queue...");
 
     while (true) {
@@ -364,9 +451,6 @@ class SyncEngine {
           case "update":
             result = await this.supabaseConnector.update(operation.entityTable, operation.entityId, data);
             break;
-          case "delete":
-            result = await this.supabaseConnector.delete(operation.entityTable, operation.entityId);
-            break;
           default:
             // `operationType` is free text in SQLite: never fall back to a remote delete.
             throw new Error(`Unknown operation type: ${operation.operationType satisfies never}`);
@@ -395,28 +479,29 @@ class SyncEngine {
   }
 
   private async rollback(operation: SyncOperation) {
-    try {
-      logger.info("Rolling back operation", operation);
+    logger.info("Rolling back operation", operation);
 
-      const supabaseRow = await this.supabaseConnector.selectSingle(operation.entityTable, operation.entityId);
+    const supabaseRow = await this.supabaseConnector.selectSingle(operation.entityTable, operation.entityId);
 
-      this.db.transaction((tx) => {
-        // Remove the operation from the queue
-        tx.delete(syncQueue).where(eq(syncQueue.id, operation.id)).run();
-
-        const table = tables[operation.entityTable];
-
-        // If the row exists in supabase, update the row in the database, else delete the row
-        if (supabaseRow.data) {
-          tx.update(table).set(supabaseRow.data).where(eq(table.id, operation.entityId)).run();
-        } else {
-          tx.delete(table).where(eq(table.id, operation.entityId)).run();
-        }
-      });
-    } catch (error) {
-      Sentry.captureException(error, { level: "error" });
-      logger.error("Error rolling back operation", operation, error);
+    if (supabaseRow.error && supabaseRow.error.code !== ROW_NOT_FOUND_CODE) {
+      throw supabaseRow.error;
     }
+
+    const table = tables[operation.entityTable] as SyncableTable;
+
+    this.db.transaction((tx) => {
+      // Remove the operation from the queue
+      tx.delete(syncQueue).where(eq(syncQueue.id, operation.id)).run();
+
+      // If the row exists in supabase, update the row in the database, else delete the row
+      if (supabaseRow.data) {
+        tx.update(table).set(supabaseRow.data).where(eq(table.id, operation.entityId)).run();
+      } else {
+        tx.delete(table).where(eq(table.id, operation.entityId)).run();
+      }
+    });
+
+    this.notifyTableListeners(table);
   }
 
   hasLocalOperations() {
@@ -433,13 +518,8 @@ class SyncEngine {
     return this.decodeOperation(rows[0]);
   }
 
-  private getLocalOperationsForTable(table: SyncableTable): SyncOperation[] {
-    const rows = this.db
-      .select()
-      .from(syncQueue)
-      .where(eq(syncQueue.entityTable, getTableName(table)))
-      .orderBy(asc(syncQueue.createdAt))
-      .all();
+  private getLocalOperations(tx: Transaction): SyncOperation[] {
+    const rows = tx.select().from(syncQueue).orderBy(asc(syncQueue.createdAt)).all();
 
     return rows.map((row) => this.decodeOperation(row));
   }

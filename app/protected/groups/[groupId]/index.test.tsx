@@ -208,10 +208,13 @@ describe("GroupScreen", () => {
     screen.getByText("No expenses");
 
     const expense = buildExpenseRecord(group);
-    // Groups are synced first, then expenses.
-    (system.supabaseConnector.selectAll as jest.Mock)
-      .mockResolvedValueOnce({ data: [encodeGroup(group)], error: null })
-      .mockResolvedValueOnce({ data: [expense], error: null });
+    jest.mocked(system.supabaseConnector.pullChanges).mockResolvedValueOnce({
+      data: { cursor: "1", systemIdentifier: "1", groups: [encodeGroup(group)], expenses: [expense] },
+      error: null,
+    });
+    jest
+      .mocked(system.supabaseConnector.selectVisibleGroupIds)
+      .mockResolvedValueOnce({ data: [group.id], error: null });
 
     await fireEvent(screen.getByTestId("expenses-list"), "onRefresh");
 
