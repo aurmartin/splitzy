@@ -1,7 +1,11 @@
-FROM node:26.15.1-slim AS base
+ARG NODE_VERSION=lts
+FROM node:${NODE_VERSION}-slim AS base
 
 WORKDIR /app
 
+ARG NODE_VERSION
+ARG NPM_VERSION
+RUN test "$(node -v)" = "v$NODE_VERSION" && test -n "$NPM_VERSION" && npm install --global "npm@$NPM_VERSION"
 
 COPY package.json package-lock.json ./
 

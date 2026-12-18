@@ -18,12 +18,21 @@ jobs:
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
+    outputs:
+      node: ${{ steps.versions.outputs.node }}
+      npm: ${{ steps.versions.outputs.npm }}
     steps:
       - name: 📦 Checkout project repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: 📦 Setup Node + npm + install deps
         uses: ./.github/actions/setup-node-npm-install
+
+      - name: Record versions for the server image
+        id: versions
+        run: |
+          echo "node=$(node -p 'process.versions.node')" >> "$GITHUB_OUTPUT"
+          echo "npm=$(npm --version)" >> "$GITHUB_OUTPUT"
 
       - name: 📦 Setup env file
         run: |
@@ -118,6 +127,9 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./server
+          build-args: |
+            NODE_VERSION=${{ needs.test.outputs.node }}
+            NPM_VERSION=${{ needs.test.outputs.npm }}
           push: true
           tags: |
             ghcr.io/aurmartin/splitzy:${{ github.ref_name }}

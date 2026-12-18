@@ -20,6 +20,7 @@
     "test:integration": "NODE_ENV=test dotenv -e .env.integration -- jest --config jest.integration.config.js",
     "format": "prettier --write .",
     "lint": "EXPO_NO_TELEMETRY=1 EXPO_NO_DOTENV=1 expo lint .",
+    "build:server": "docker build ./server --build-arg NODE_VERSION=$(mise current node) --build-arg NPM_VERSION=$(mise current npm)",
     "build:android-dev": "EXPO_NO_DOTENV=1 APP_ENV=development dotenv -e .env.development -- eas build --platform android --profile development --local",
     "build:ios-dev": "sh scripts/ios-env.sh development && EXPO_NO_DOTENV=1 APP_ENV=development expo run:ios --device",
     "build:android-preview": "EXPO_NO_DOTENV=1 APP_ENV=preview dotenv -e .env.preview -- eas build --platform android --profile preview --local --output splitzy-preview.apk",

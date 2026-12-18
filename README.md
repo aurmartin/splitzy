@@ -27,6 +27,12 @@ A local-first, AI-powered expense splitting app that works offline. Built with R
 - Supabase for remote storage
 - Google Generative AI for receipt scanning
 
+## Node.js and npm
+
+Run `mise install --locked` from the repository root to install the Node.js and npm versions used by CI. The version ranges live in `mise.toml` and the exact versions in `mise.lock`. Run `mise lock --bump` to update the lockfile within those ranges.
+
+From the repository root, run `npm run build:server -- -t splitzy-server` to build the server image locally.
+
 ## Local development with Supabase
 
 In development the app talks to a local Supabase stack: `.env.development` points `SUPABASE_URL` and `SUPABASE_ANON_KEY` at it. It needs Docker. The schema comes from `supabase/migrations`, so the local database always matches the versioned schema.
