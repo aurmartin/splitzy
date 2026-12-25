@@ -13,7 +13,7 @@ FROM base AS build
 
 RUN npm ci
 
-COPY tsconfig.json index.ts ./
+COPY tsconfig.json *.ts ./
 
 RUN npm run build
 

@@ -83,7 +83,8 @@ export default function RedirectScreen() {
           code: error.code,
         });
       } else {
-        router.replace("/protected");
+        // Not "/protected": the index resumes the invitation opened before signing in, if any.
+        router.replace("/");
       }
     },
     [system, t],

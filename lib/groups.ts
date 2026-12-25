@@ -2,7 +2,7 @@ import { useSystem } from "@/components/system-provider";
 import { DisplayableError } from "@/lib/displayable-error";
 import { i18n } from "@/lib/i18n";
 import type { GroupRecord } from "@/lib/db/schema";
-import { groupMemberSelectionsTable, groupsTable } from "@/lib/db/schema";
+import { authStorageTable, groupMemberSelectionsTable, groupsTable } from "@/lib/db/schema";
 import { ExpenseService, ExpensesRepository } from "@/lib/expenses";
 import type { Expense } from "@/lib/expenses";
 import type { System } from "@/lib/system";
@@ -110,6 +110,24 @@ export const importGroup = async (system: System, groupId: string) => {
   }
 
   await system.syncEngine.syncForPull();
+};
+
+const pendingInvitationKey = "pending-invitation";
+
+// Stored rather than kept in memory: the app can be killed while the user reads the sign-in email.
+export const savePendingInvitation = (system: System, groupId: string) => {
+  system.db
+    .insert(authStorageTable)
+    .values({ key: pendingInvitationKey, value: groupId })
+    .onConflictDoUpdate({ target: authStorageTable.key, set: { value: groupId } })
+    .run();
+};
+
+export const getPendingInvitation = (system: System) =>
+  system.db.select().from(authStorageTable).where(eq(authStorageTable.key, pendingInvitationKey)).get()?.value;
+
+export const clearPendingInvitation = (system: System) => {
+  system.db.delete(authStorageTable).where(eq(authStorageTable.key, pendingInvitationKey)).run();
 };
 
 function getGroups(system: System): Group[] {

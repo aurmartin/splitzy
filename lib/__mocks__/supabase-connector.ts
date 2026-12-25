@@ -65,6 +65,8 @@ jest.spyOn(SupabaseConnector.prototype, "signInWithOtp").mockResolvedValue({
   data: { user: null, session: null },
 });
 
+jest.spyOn(SupabaseConnector.prototype, "hasLocalSession").mockReturnValue(true);
+
 jest.spyOn(SupabaseConnector.prototype, "getSession").mockResolvedValue({
   data: { session: testSession },
   error: null,

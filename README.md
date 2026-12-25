@@ -33,6 +33,10 @@ Run `mise install --locked` from the repository root to install the Node.js and 
 
 From the repository root, run `npm run build:server -- -t splitzy-server` to build the server image locally.
 
+## Invitation links
+
+Sharing a group sends a link to a page of the server, which opens the app or helps install it. Set `IOS_INSTALL_URL` and `ANDROID_INSTALL_URL` on the server to show the install buttons: a button without a URL is hidden.
+
 ## Local development with Supabase
 
 In development the app talks to a local Supabase stack: `.env.development` points `SUPABASE_URL` and `SUPABASE_ANON_KEY` at it. It needs Docker. The schema comes from `supabase/migrations`, so the local database always matches the versioned schema.

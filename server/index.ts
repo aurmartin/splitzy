@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler, type RequestHandler } from "express"
 import { createClient } from "@supabase/supabase-js";
 import morgan from "morgan";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
+import { invitationPage } from "./invitation-page.js";
 
 const bind_ip = process.env.SERVER_BIND_IP;
 if (!bind_ip) throw new Error("SERVER_BIND_IP is not set");
@@ -92,31 +93,45 @@ const app = express();
 
 app.use(morgan("tiny"));
 
-const importLink = (env: "dev" | "preview" | "prod", groupId: string) => {
-  switch (env) {
-    case "dev":
-      return `splitzy-dev://protected/groups/${groupId}/import`;
-    case "preview":
-      return `splitzy-preview://protected/groups/${groupId}/import`;
-    case "prod":
-      return `splitzy://protected/groups/${groupId}/import`;
-  }
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const createInvitationPageHandler = (
+  scheme: string,
+  installUrls: { ios?: string; android?: string } = {},
+): RequestHandler<{ groupId: string }> => {
+  return (req, res, next) => {
+    const { groupId } = req.params;
+
+    // The page contains the id as is: anything else than a UUID could inject HTML.
+    if (!UUID.test(groupId)) {
+      next();
+      return;
+    }
+
+    const userAgent = req.get("User-Agent") ?? "";
+    const isAndroid = /Android/i.test(userAgent);
+    const isIos = /iPhone|iPad/i.test(userAgent);
+
+    res.vary("Accept-Language, User-Agent").send(
+      invitationPage({
+        language: req.acceptsLanguages("en", "fr") === "fr" ? "fr" : "en",
+        openUrl: `${scheme}://protected/groups/${groupId}/import`,
+        iosInstallUrl: isAndroid ? undefined : installUrls.ios,
+        androidInstallUrl: isIos ? undefined : installUrls.android,
+      }),
+    );
+  };
 };
 
-app.get("/dev/groups/:groupId/import", (req, res) => {
-  const link = importLink("dev", req.params.groupId);
-  res.redirect(link);
-});
-
-app.get("/preview/groups/:groupId/import", (req, res) => {
-  const link = importLink("preview", req.params.groupId);
-  res.redirect(link);
-});
-
-app.get("/groups/:groupId/import", (req, res) => {
-  const link = importLink("prod", req.params.groupId);
-  res.redirect(link);
-});
+app.get("/dev/groups/:groupId/import", createInvitationPageHandler("splitzy-dev"));
+app.get("/preview/groups/:groupId/import", createInvitationPageHandler("splitzy-preview"));
+app.get(
+  "/groups/:groupId/import",
+  createInvitationPageHandler("splitzy", {
+    ios: process.env.IOS_INSTALL_URL,
+    android: process.env.ANDROID_INSTALL_URL,
+  }),
+);
 
 const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },

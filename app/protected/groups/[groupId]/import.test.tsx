@@ -1,10 +1,12 @@
 import GroupImportScreen from "@/app/protected/groups/[groupId]/import";
+import { getPendingInvitation } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { renderRouter } from "@/test/test-utils";
 import { screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
 const routerContext = {
+  "/login": () => <Text>Login Page</Text>,
   "/protected/index": () => <Text>Group list</Text>,
   "/protected/groups/[groupId]/import": () => <GroupImportScreen />,
 };
@@ -19,7 +21,10 @@ beforeEach(() => {
     .mockResolvedValue({ data: { user: { id: "user-1" } }, error: null } as never);
 });
 
-afterEach(() => getUser.mockRestore());
+afterEach(() => {
+  getUser.mockRestore();
+  jest.mocked(system.supabaseConnector.hasLocalSession).mockReturnValue(true);
+});
 
 describe("GroupImportScreen", () => {
   it("explains why the user can't join beyond the group limit", async () => {
@@ -33,7 +38,7 @@ describe("GroupImportScreen", () => {
     screen.getByText("You can be in at most 90 groups. Leave or delete one first.");
   });
 
-  it("shows a generic message for other errors", async () => {
+  it("tells the user to open the link again after another error", async () => {
     (system.supabaseConnector.insert as jest.Mock).mockResolvedValueOnce({
       error: { message: "Network request failed" },
     });
@@ -41,6 +46,16 @@ describe("GroupImportScreen", () => {
     await renderImport();
 
     await screen.findByText("Group list");
-    screen.getByText("An error occurred");
+    screen.getByText("Couldn't join the group. Open the invitation link again to retry.");
+  });
+
+  it("keeps the invitation for after the sign-in when there is no session", async () => {
+    jest.mocked(system.supabaseConnector.hasLocalSession).mockReturnValue(false);
+
+    await renderImport();
+
+    await screen.findByText("Login Page");
+    expect(getPendingInvitation(system)).toBe("group-2");
+    expect(system.supabaseConnector.insert).not.toHaveBeenCalled();
   });
 });

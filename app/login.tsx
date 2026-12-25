@@ -4,6 +4,7 @@ import { allEdges, Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import { useSystem } from "@/components/system-provider";
+import { getPendingInvitation } from "@/lib/groups";
 import { useColors } from "@/lib/theme";
 import { useRouter } from "expo-router";
 import React from "react";
@@ -36,6 +37,7 @@ export default function LoginScreen() {
   const colors = useColors();
 
   const [email, setEmail] = React.useState("");
+  const [hasPendingInvitation] = React.useState(() => getPendingInvitation(system) !== undefined);
   const [state, dispatch] = React.useReducer(promiseStateReducer, {
     loading: false,
   });
@@ -45,7 +47,7 @@ export default function LoginScreen() {
       .getSession()
       .then(({ data }) => {
         if (data.session) {
-          router.replace("/protected");
+          router.replace("/");
         }
       })
       .catch((error) => console.error("Error in getSession", error));
@@ -87,6 +89,8 @@ export default function LoginScreen() {
         </Text>
 
         <Text type="headlineMedium">{t("login.title")}</Text>
+
+        {hasPendingInvitation && <Text>{t("login.invited")}</Text>}
 
         {state.error && <Text style={{ color: colors.negative }}>{state.error}</Text>}
 

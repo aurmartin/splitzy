@@ -1,10 +1,13 @@
+import Index from "@/app/index";
 import LoginScreen from "@/app/login";
+import { savePendingInvitation } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { renderRouter } from "@/test/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 
 const routerContext = {
+  "/index": () => <Index />,
   "/login": () => <LoginScreen />,
   "/protected/index": () => <Text>Protected</Text>,
 };
@@ -17,6 +20,12 @@ describe("LoginScreen", () => {
   it("should render snapshot", async () => {
     await renderRouter(routerContext, system, { initialUrl: "/login" });
     expect(screen.toJSON()).toMatchSnapshot();
+  });
+
+  it("should mention the invitation the user opened", async () => {
+    savePendingInvitation(system, "group-1");
+    await renderRouter(routerContext, system, { initialUrl: "/login" });
+    screen.getByText("You've been invited to a group: you'll join it once you've signed in.");
   });
 
   it("should allow user to sign in with email", async () => {

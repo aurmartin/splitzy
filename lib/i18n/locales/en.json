@@ -25,6 +25,7 @@
     "welcome": "Welcome!",
     "title": "Sign in or create an account",
     "description": "Enter your email address below. If you don't have an account yet, we'll create one for you automatically the first time you sign in!",
+    "invited": "You've been invited to a group: you'll join it once you've signed in.",
     "email": "Email",
     "submit": "Sign in or create an account",
     "submitLabel": "Sign in",
@@ -39,6 +40,7 @@
     "noMembers": "(no members)",
     "syncError": "An error occurred while syncing the groups.",
     "importing": "Importing group...",
+    "importError": "Couldn't join the group. Open the invitation link again to retry.",
     "newGroup": "New group",
     "limitReachedTitle": "Too many groups",
     "limitReached": "You can be in at most {{limit}} groups. Leave or delete one first."

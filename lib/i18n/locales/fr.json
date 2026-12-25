@@ -25,6 +25,7 @@
     "welcome": "Bienvenue !",
     "title": "Connectez-vous ou créez un compte",
     "description": "Saisissez votre adresse e-mail ci-dessous. Si vous n'avez pas encore de compte, nous en créerons automatiquement un pour vous lors de votre première connexion !",
+    "invited": "Vous avez reçu une invitation : vous rejoindrez le groupe après la connexion.",
     "email": "E-mail",
     "submit": "Se connecter ou créer un compte",
     "submitLabel": "Connexion",
@@ -39,6 +40,7 @@
     "noMembers": "(aucun membre)",
     "syncError": "Une erreur est survenue lors de la synchronisation des groupes.",
     "importing": "Importation du groupe...",
+    "importError": "Impossible de rejoindre le groupe. Ouvrez à nouveau le lien d'invitation pour réessayer.",
     "newGroup": "Nouveau groupe",
     "limitReachedTitle": "Trop de groupes",
     "limitReached": "Vous pouvez faire partie de {{limit}} groupes au maximum. Quittez-en ou supprimez-en un d'abord."

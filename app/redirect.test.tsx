@@ -1,5 +1,7 @@
+import Index from "@/app/index";
 import RedirectScreen from "@/app/redirect";
 import { Env } from "@/lib/env";
+import { savePendingInvitation } from "@/lib/groups";
 import { SupabaseConnector } from "@/lib/supabase-connector";
 import { system } from "@/test/system-setup";
 import * as Sentry from "@sentry/react-native";
@@ -10,9 +12,11 @@ import * as Linking from "expo-linking";
 import { Alert, Text } from "react-native";
 
 const routerContext = {
+  "/index": () => <Index />,
   "/redirect": () => <RedirectScreen />,
   "/login": () => <Text>Login Page</Text>,
   "/protected/index": () => <Text>Protected</Text>,
+  "/protected/groups/[groupId]/import": () => <Text>Group import</Text>,
 };
 
 jest.mock("@sentry/react-native", () => ({
@@ -46,6 +50,15 @@ describe("RedirectScreen", () => {
     jest.mocked(Linking.useLinkingURL).mockReturnValue(url);
     await renderRouter(routerContext, system, { initialUrl: url });
     await screen.findByText("Protected");
+  });
+
+  it("should resume the invitation opened before signing in", async () => {
+    savePendingInvitation(system, "group-1");
+
+    const url = `/redirect?code=test-code`;
+    jest.mocked(Linking.useLinkingURL).mockReturnValue(url);
+    await renderRouter(routerContext, system, { initialUrl: url });
+    await screen.findByText("Group import");
   });
 
   it("should retry when the network connection is lost", async () => {
