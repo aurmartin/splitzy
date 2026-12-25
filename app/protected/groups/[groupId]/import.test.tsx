@@ -46,7 +46,7 @@ describe("GroupImportScreen", () => {
     await renderImport();
 
     await screen.findByText("Group list");
-    screen.getByText("Couldn't join the group. Open the invitation link again to retry.");
+    screen.getByText("Couldn't load the group. Open the invitation link again to retry.");
   });
 
   it("keeps the invitation for after the sign-in when there is no session", async () => {

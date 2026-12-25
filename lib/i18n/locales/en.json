@@ -40,7 +40,7 @@
     "noMembers": "(no members)",
     "syncError": "An error occurred while syncing the groups.",
     "importing": "Importing group...",
-    "importError": "Couldn't join the group. Open the invitation link again to retry.",
+    "importError": "Couldn't load the group. Open the invitation link again to retry.",
     "newGroup": "New group",
     "limitReachedTitle": "Too many groups",
     "limitReached": "You can be in at most {{limit}} groups. Leave or delete one first."
@@ -116,6 +116,8 @@
     "receiptCurrencyTitle": "Check the amounts",
     "receiptCurrencyMessage": "This receipt seems to be in {{receiptCurrency}}, but the group is in {{groupCurrency}}. The amounts were not converted.",
     "receiptError": "An error occurred while scanning the receipt",
+    "scanLimitTitle": "Scan limit reached",
+    "scanLimitMessage": "You can scan more receipts tomorrow. In the meantime, enter the expense by hand.",
     "takePhoto": "Take a photo",
     "choosePhoto": "Choose a photo",
     "cameraDenied": "Please allow access to the camera",

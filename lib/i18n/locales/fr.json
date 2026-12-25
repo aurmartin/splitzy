@@ -40,7 +40,7 @@
     "noMembers": "(aucun membre)",
     "syncError": "Une erreur est survenue lors de la synchronisation des groupes.",
     "importing": "Importation du groupe...",
-    "importError": "Impossible de rejoindre le groupe. Ouvrez à nouveau le lien d'invitation pour réessayer.",
+    "importError": "Le groupe n'a pas pu être chargé. Ouvrez à nouveau le lien d'invitation pour réessayer.",
     "newGroup": "Nouveau groupe",
     "limitReachedTitle": "Trop de groupes",
     "limitReached": "Vous pouvez faire partie de {{limit}} groupes au maximum. Quittez-en ou supprimez-en un d'abord."
@@ -116,6 +116,8 @@
     "receiptCurrencyTitle": "Vérifiez les montants",
     "receiptCurrencyMessage": "Ce ticket semble être en {{receiptCurrency}}, mais le groupe est en {{groupCurrency}}. Les montants n'ont pas été convertis.",
     "receiptError": "Une erreur est survenue lors de l'analyse du ticket",
+    "scanLimitTitle": "Limite de scans atteinte",
+    "scanLimitMessage": "Vous pourrez scanner d'autres tickets demain. En attendant, saisissez la dépense à la main.",
     "takePhoto": "Prendre une photo",
     "choosePhoto": "Choisir une photo",
     "cameraDenied": "Veuillez autoriser l'accès à la caméra",

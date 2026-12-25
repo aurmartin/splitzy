@@ -8,6 +8,7 @@ import { Text } from "@/components/text";
 import { TextInput } from "@/components/text-input";
 import type { Expense, Receipt, Split } from "@/lib/expenses";
 import { CalendarDate } from "@/lib/calendar-date";
+import { DisplayableError } from "@/lib/displayable-error";
 import type { Group } from "@/lib/groups";
 import { useMe } from "@/lib/groups";
 import { Money } from "@/lib/money";
@@ -203,6 +204,13 @@ const ExpenseForm = (props: {
         );
       }
     } catch (error) {
+      setReceiptLoading(false);
+
+      if (error instanceof DisplayableError) {
+        alertInForeground(error.title, error.message);
+        return;
+      }
+
       if (error instanceof Error) {
         console.error(error.stack);
       } else {
@@ -210,8 +218,6 @@ const ExpenseForm = (props: {
       }
 
       snackBar.show(t("expense.receiptError"), "error");
-
-      setReceiptLoading(false);
     }
   };
 

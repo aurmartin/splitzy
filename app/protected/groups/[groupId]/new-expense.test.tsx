@@ -6,6 +6,7 @@ import { pressHeaderButton } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
 import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { CalendarDate } from "@/lib/calendar-date";
+import { DisplayableError } from "@/lib/displayable-error";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 import { eq } from "drizzle-orm";
 import { Money } from "@/lib/money";
@@ -201,6 +202,22 @@ describe("NewExpenseScreen", () => {
       await screen.findByDisplayValue(receipt.title);
 
       expect(alert.mock.calls).toEqual(alerts);
+    } finally {
+      alert.mockRestore();
+    }
+  });
+
+  it("explains why the receipt can't be scanned beyond the daily limit", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    jest
+      .mocked(ServerConnector.prototype.parseReceipt)
+      .mockRejectedValueOnce(new DisplayableError("Scan limit reached", "Try again tomorrow"));
+
+    try {
+      await renderRouter(routerContext, system, { initialUrl: `${newExpenseScreenUrl}?scan=1` });
+      await screen.findByTestId("amount-input");
+
+      expect(alert.mock.calls).toEqual([["Scan limit reached", "Try again tomorrow"]]);
     } finally {
       alert.mockRestore();
     }

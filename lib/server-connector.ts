@@ -1,5 +1,6 @@
 import { CalendarDate } from "@/lib/calendar-date";
 import { getMinorUnitAmount } from "@/lib/currency";
+import { DisplayableError } from "@/lib/displayable-error";
 import { Env } from "@/lib/env";
 import { i18n } from "@/lib/i18n";
 import type { Receipt } from "@/lib/expenses";
@@ -51,6 +52,10 @@ class ServerConnector {
       headers,
       body: JSON.stringify(body),
     });
+
+    if (response.status === 429) {
+      throw new DisplayableError(i18n.t("expense.scanLimitTitle"), i18n.t("expense.scanLimitMessage"));
+    }
 
     if (!response.ok) {
       throw new Error(`Failed to post ${path}: ${response.status} - ${response.statusText}`);

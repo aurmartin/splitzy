@@ -1,6 +1,7 @@
 import { createReceiptSplit } from "@/components/split-input/receipt-split";
 import { computeBalance } from "@/lib/balance";
 import { CalendarDate } from "@/lib/calendar-date";
+import { DisplayableError } from "@/lib/displayable-error";
 import { Money } from "@/lib/money";
 import type { Currency } from "@/lib/money";
 import { buildExpense, buildGroup } from "@/test/factories";
@@ -90,5 +91,26 @@ describe("ServerConnector.parseReceipt", () => {
       Alice: Money.create({ amount: 430, currency: "USD" }),
       Bob: Money.create({ amount: -430, currency: "USD" }),
     });
+  });
+});
+
+describe("ServerConnector.post", () => {
+  let fetchSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    fetchSpy = jest.spyOn(globalThis, "fetch");
+  });
+
+  afterEach(() => fetchSpy.mockRestore());
+
+  it("explains that the daily scan limit is reached", async () => {
+    fetchSpy.mockResolvedValueOnce({ ok: false, status: 429 });
+
+    await expect(new ServerConnector(system).post("/parse-receipt", {})).rejects.toEqual(
+      new DisplayableError(
+        "Scan limit reached",
+        "You can scan more receipts tomorrow. In the meantime, enter the expense by hand.",
+      ),
+    );
   });
 });

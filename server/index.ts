@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import morgan from "morgan";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { invitationPage } from "./invitation-page.js";
+import { takeScan } from "./scan-limit.js";
 
 const bind_ip = process.env.SERVER_BIND_IP;
 if (!bind_ip) throw new Error("SERVER_BIND_IP is not set");
@@ -147,13 +148,14 @@ const requireUser: RequestHandler = async (req, res, next) => {
     return;
   }
 
-  const { error } = await authClient.auth.getUser(accessToken);
+  const { data, error } = await authClient.auth.getUser(accessToken);
 
   if (error) {
     res.status(401).send("Unauthorized");
     return;
   }
 
+  res.locals.userId = data.user.id;
   next();
 };
 
@@ -168,6 +170,12 @@ app.post("/parse-receipt", requireUser, express.json({ limit: "20mb" }), async (
 
   const requested = req.body?.language;
   const language = Object.hasOwn(OUTPUT_LANGUAGES, requested) ? OUTPUT_LANGUAGES[requested] : OUTPUT_LANGUAGES.en;
+
+  if (!takeScan(res.locals.userId)) {
+    res.status(429).json({ error: "Daily scan limit reached" });
+    return;
+  }
+
   const result = await parseReceipt(file, language);
 
   res.json(result);
