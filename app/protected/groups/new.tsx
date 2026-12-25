@@ -62,7 +62,7 @@ const GroupForm = () => {
     <Screen>
       <Stack.Title>{t("newGroup.title")}</Stack.Title>
       <HeaderActions actions={[{ label: t("common.save"), icon: "save", onPress: handleSubmit }]} />
-      <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+      <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false} automaticallyAdjustKeyboardInsets>
         <TextInput value={name} onChangeText={setName} placeholder={t("common.name")} />
 
         <View style={{ marginTop: 8 }}>

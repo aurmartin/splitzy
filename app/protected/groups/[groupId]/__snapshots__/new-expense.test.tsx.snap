@@ -153,6 +153,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
             >
               <RCTScrollView
                 alwaysBounceVertical={false}
+                automaticallyAdjustKeyboardInsets={true}
                 showsVerticalScrollIndicator={false}
               >
                 <View>
