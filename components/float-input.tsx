@@ -82,6 +82,7 @@ const FloatInput = (props: FloatInputProps) => {
       onChangeText={onChangeText}
       keyboardType={keyboardType}
       placeholder={placeholder}
+      selectTextOnFocus
       {...rest}
     />
   );

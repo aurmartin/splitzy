@@ -62,7 +62,12 @@ const GroupForm = () => {
     <Screen>
       <Stack.Title>{t("newGroup.title")}</Stack.Title>
       <HeaderActions actions={[{ label: t("common.save"), icon: "save", onPress: handleSubmit }]} />
-      <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false} automaticallyAdjustKeyboardInsets>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+      >
         <TextInput value={name} onChangeText={setName} placeholder={t("common.name")} />
 
         <View style={{ marginTop: 8 }}>
@@ -79,6 +84,7 @@ const GroupForm = () => {
               key={index}
               value={member}
               placeholder={t("common.newMember")}
+              autoFocus={index > 0}
               onChangeText={(text) => changeMember(index, text)}
               right={
                 index > 0 && (
@@ -86,6 +92,7 @@ const GroupForm = () => {
                     name="trash-outline"
                     size={20}
                     color={colors.secondaryLabel}
+                    accessibilityLabel={t("groupSettings.cancelAdd")}
                     onPress={() => removeMember(index)}
                   />
                 )

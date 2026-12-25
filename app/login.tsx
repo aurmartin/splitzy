@@ -9,7 +9,8 @@ import { useColors } from "@/lib/theme";
 import { useRouter } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
+import { isAuthApiError, isAuthRetryableFetchError } from "@supabase/supabase-js";
 
 type PromiseState = {
   loading: boolean;
@@ -29,6 +30,22 @@ function promiseStateReducer(_state: PromiseState, action: Action) {
       return { loading: false, success: action.payload };
   }
 }
+
+const getErrorKey = (error: unknown) => {
+  if (isAuthRetryableFetchError(error) && error.status === 0) {
+    return "login.offline";
+  }
+
+  if (isAuthApiError(error) && error.status === 429) {
+    return "login.tooManyRequests";
+  }
+
+  if (isAuthApiError(error) && (error.code === "validation_failed" || error.code === "email_address_invalid")) {
+    return "login.invalidEmail";
+  }
+
+  return "common.error";
+};
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -57,7 +74,7 @@ export default function LoginScreen() {
     try {
       dispatch({ type: "start" });
 
-      const { error } = await system.supabaseConnector.signInWithOtp(email);
+      const { error } = await system.supabaseConnector.signInWithOtp(email.trim());
 
       if (error) {
         throw error;
@@ -72,7 +89,7 @@ export default function LoginScreen() {
 
       dispatch({
         type: "error",
-        payload: (error instanceof Error && error.message) || t("common.error"),
+        payload: t(getErrorKey(error)),
       });
     }
   }, [dispatch, system.supabaseConnector, email, t]);
@@ -83,7 +100,13 @@ export default function LoginScreen() {
 
   return (
     <Screen edges={allEdges}>
-      <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+      >
         <Text type="displayLarge" style={{ textAlign: "center", marginBottom: 32, marginTop: 32 }}>
           {t("login.welcome")}
         </Text>
@@ -106,19 +129,20 @@ export default function LoginScreen() {
           placeholder={t("login.email")}
           value={email}
           onChangeText={setEmail}
+          returnKeyType="send"
+          onSubmitEditing={signInWithEmail}
         />
 
         <Button onPress={signInWithEmail} accessibilityLabel={t("login.submitLabel")}>
           {t("login.submit")}
         </Button>
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     padding: 8,
     gap: 20,
   },

@@ -154,6 +154,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
               <RCTScrollView
                 alwaysBounceVertical={false}
                 automaticallyAdjustKeyboardInsets={true}
+                keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
                 <View>
@@ -442,6 +443,7 @@ exports[`NewExpenseScreen should render correctly 1`] = `
                     >
                       <Text
                         allowFontScaling={false}
+                        aria-hidden={true}
                         selectable={false}
                         style={
                           [

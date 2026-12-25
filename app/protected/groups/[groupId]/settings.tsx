@@ -119,7 +119,12 @@ function GroupSettingsForm({ group }: { group: Group }) {
       <Stack.Title>{t("groupSettings.title")}</Stack.Title>
       <HeaderActions actions={[{ label: t("common.save"), icon: "save", onPress: handleSave }]} />
 
-      <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false} automaticallyAdjustKeyboardInsets>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+      >
         <Label>{t("common.name")}</Label>
         <TextInput
           value={name}

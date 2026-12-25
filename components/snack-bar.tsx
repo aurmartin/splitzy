@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { Keyboard, View } from "react-native";
 import { Text } from "@/components/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useColors } from "@/lib/theme";
@@ -56,6 +56,7 @@ const SnackBarProvider = (props: { children: React.ReactNode }) => {
   }, []);
 
   const show = React.useCallback((message: string, type: "success" | "error") => {
+    Keyboard.dismiss();
     setSnack({ message, type });
 
     if (timerRef.current) {

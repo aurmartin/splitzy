@@ -31,9 +31,12 @@
     "submitLabel": "Sign in",
     "checkEmail": "We emailed you a sign-in link. Open it on this phone.",
     "loading": "Signing in...",
+    "invalidEmail": "This email address isn't valid.",
+    "tooManyRequests": "Too many requests. Wait a moment, then try again.",
+    "offline": "Check your internet connection, then try again.",
     "failedTitle": "Couldn't sign in",
     "invalidLink": "This link isn't valid on this phone. Request a new one.",
-    "networkError": "Check your internet connection, then open the link again."
+    "networkError": "Check your internet connection, then request a new link."
   },
   "groups": {
     "empty": "No groups yet. Create one to get started.",

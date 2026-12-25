@@ -39,6 +39,7 @@ exports[`FloatInput renders correctly 1`] = `
           ],
         }
       }
+      selectTextOnFocus={true}
       selectionColor={
         {
           "dynamic": {

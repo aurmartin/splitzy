@@ -38,7 +38,7 @@ export default function GroupImportScreen() {
       })
       .finally(() => {
         clearPendingInvitation(system);
-        router.replace("/protected");
+        router.dismissTo("/protected");
       });
   }, [groupId, hasSession, importGroup, snackBar, system]);
 

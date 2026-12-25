@@ -53,6 +53,15 @@ describe("NewGroupScreen", () => {
     ).toEqual(["JPY"]);
   });
 
+  it("focuses only the members added after the first one", async () => {
+    const user = userEvent.setup();
+    await renderNewGroup();
+
+    await user.press(screen.getByText("Add a member"));
+
+    expect(screen.getAllByPlaceholderText("New member").map((input) => input.props.autoFocus)).toEqual([false, true]);
+  });
+
   it("explains why a group beyond the limit can't be created", async () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     for (let i = 0; i < GROUP_LIMIT; i++) {

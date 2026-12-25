@@ -77,7 +77,7 @@ describe("RedirectScreen", () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
-  it("should tell the user to open the link again when the network stays down", async () => {
+  it("should tell the user to request a new link when the network stays down", async () => {
     const signInWithCode = jest.spyOn(system, "signInWithCode").mockResolvedValueOnce({
       data: { user: null, session: null },
       error: new AuthRetryableFetchError("fetch failed: The network connection was lost.", 0),
@@ -89,7 +89,7 @@ describe("RedirectScreen", () => {
     await screen.findByText("Login Page");
     signInWithCode.mockRestore();
     expect(alert.mock.calls).toEqual([
-      ["Couldn't sign in", "Check your internet connection, then open the link again."],
+      ["Couldn't sign in", "Check your internet connection, then request a new link."],
     ]);
   });
 

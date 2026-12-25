@@ -3,6 +3,8 @@ import LoginScreen from "@/app/login";
 import { savePendingInvitation } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { renderRouter } from "@/test/test-utils";
+import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
+import type { AuthError } from "@supabase/supabase-js";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 
@@ -38,18 +40,45 @@ describe("LoginScreen", () => {
     await screen.findByText("We emailed you a sign-in link. Open it on this phone.");
   });
 
-  it("should handle sign in error", async () => {
+  it("should ignore the spaces around the email", async () => {
     const user = userEvent.setup();
     await renderRouter(routerContext, system, { initialUrl: "/login" });
 
-    (system.supabaseConnector.signInWithOtp as jest.Mock).mockImplementation(() => {
-      throw new Error("Invalid email");
-    });
+    await user.type(screen.getByPlaceholderText("Email"), "test@test.com ");
+    await user.press(screen.getByRole("button"));
+
+    expect(system.supabaseConnector.signInWithOtp).toHaveBeenCalledWith("test@test.com");
+  });
+
+  it("should sign in from the keyboard", async () => {
+    const user = userEvent.setup();
+    await renderRouter(routerContext, system, { initialUrl: "/login" });
+
+    await user.type(screen.getByPlaceholderText("Email"), "test@test.com", { submitEditing: true });
+
+    expect(system.supabaseConnector.signInWithOtp).toHaveBeenCalledWith("test@test.com");
+  });
+
+  it.each([
+    [new AuthApiError("invalid format", 400, "validation_failed"), "This email address isn't valid."],
+    [
+      new AuthApiError("only after 42 seconds", 429, "over_email_send_rate_limit"),
+      "Too many requests. Wait a moment, then try again.",
+    ],
+    [new AuthRetryableFetchError("Network request failed", 0), "Check your internet connection, then try again."],
+    [new AuthRetryableFetchError("Error sending confirmation email", 500), "An error occurred"],
+    [new Error("Unexpected"), "An error occurred"],
+  ])("should explain the error (%s)", async (error, message) => {
+    jest
+      .mocked(system.supabaseConnector.signInWithOtp)
+      .mockResolvedValueOnce({ data: { user: null, session: null }, error: error as AuthError });
+    const user = userEvent.setup();
+    await renderRouter(routerContext, system, { initialUrl: "/login" });
 
     await user.type(screen.getByPlaceholderText("Email"), "test@test.com");
     await user.press(screen.getByRole("button"));
 
-    await screen.findByText("Invalid email");
+    await screen.findByText(message);
   });
 
   it("should redirect to protected route if user is signed in", async () => {

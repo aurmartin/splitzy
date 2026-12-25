@@ -57,7 +57,7 @@ const ReimbursementItem = (props: { group: Group; reimbursement: Reimbursement }
       onPress={() => router.navigate(`/protected/groups/${group.id}/expenses/${reimbursement.id}`)}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Ionicons name="swap-horizontal" size={20} color={colors.secondaryLabel} />
+        <Ionicons name="swap-horizontal" size={20} color={colors.secondaryLabel} aria-hidden />
         <Text style={{ flex: 1, color: colors.secondaryLabel }} numberOfLines={1}>
           {t("reimbursement.summary", {
             payer: reimbursement.payerName,

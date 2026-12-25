@@ -21,7 +21,7 @@ function Button(props: ButtonProps) {
 
   return (
     <Pressable {...rest} style={[styles.button, { backgroundColor }, style]} accessibilityRole="button">
-      {icon ? <Ionicons name={icon} size={20} color={color} /> : null}
+      {icon ? <Ionicons name={icon} size={20} color={color} aria-hidden /> : null}
       <Text style={{ color }}>{children}</Text>
     </Pressable>
   );

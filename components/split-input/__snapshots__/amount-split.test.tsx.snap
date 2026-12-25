@@ -85,6 +85,7 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
             ],
           }
         }
+        selectTextOnFocus={true}
         selectionColor={
           {
             "dynamic": {
@@ -256,6 +257,7 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
             ],
           }
         }
+        selectTextOnFocus={true}
         selectionColor={
           {
             "dynamic": {
@@ -359,6 +361,7 @@ exports[`AmountSplit AmountSplitInput renders correctly 1`] = `
             ],
           }
         }
+        selectTextOnFocus={true}
         selectionColor={
           {
             "dynamic": {

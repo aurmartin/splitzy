@@ -31,9 +31,12 @@
     "submitLabel": "Connexion",
     "checkEmail": "Nous vous avons envoyé un lien de connexion par e-mail. Ouvrez-le sur ce téléphone.",
     "loading": "Connexion en cours...",
+    "invalidEmail": "Cette adresse e-mail n'est pas valide.",
+    "tooManyRequests": "Trop de demandes. Patientez un peu, puis réessayez.",
+    "offline": "Vérifiez votre connexion internet, puis réessayez.",
     "failedTitle": "Connexion impossible",
     "invalidLink": "Ce lien n'est pas valide sur ce téléphone. Demandez-en un nouveau.",
-    "networkError": "Vérifiez votre connexion internet, puis ouvrez à nouveau le lien."
+    "networkError": "Vérifiez votre connexion internet, puis demandez un nouveau lien."
   },
   "groups": {
     "empty": "Aucun groupe pour l'instant. Créez-en un pour commencer.",

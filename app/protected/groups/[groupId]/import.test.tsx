@@ -2,7 +2,8 @@ import GroupImportScreen from "@/app/protected/groups/[groupId]/import";
 import { getPendingInvitation } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { renderRouter } from "@/test/test-utils";
-import { screen } from "@testing-library/react-native";
+import { act, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { Text } from "react-native";
 
 const routerContext = {
@@ -47,6 +48,15 @@ describe("GroupImportScreen", () => {
 
     await screen.findByText("Group list");
     screen.getByText("Couldn't load the group. Open the invitation link again to retry.");
+  });
+
+  it("goes back to the group list that was already open", async () => {
+    await renderRouter(routerContext, system, { initialUrl: "/protected" });
+
+    await act(async () => router.navigate("/protected/groups/group-2/import"));
+
+    await screen.findByText("Group list");
+    expect(router.canGoBack()).toBe(false);
   });
 
   it("keeps the invitation for after the sign-in when there is no session", async () => {

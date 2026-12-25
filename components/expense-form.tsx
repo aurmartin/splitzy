@@ -257,7 +257,12 @@ const ExpenseForm = (props: {
       {headerTitle}
       <HeaderActions actions={headerActions} />
 
-      <ScrollView showsVerticalScrollIndicator={false} alwaysBounceVertical={false} automaticallyAdjustKeyboardInsets>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={{ flex: 1, gap: 16 }}>
           <AmountInput
             ref={amountInputRef}
