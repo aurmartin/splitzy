@@ -57,7 +57,7 @@ export const syncedTable = (name: string, columns: Record<string, SQLiteColumnBu
 export type SyncableTable = ReturnType<typeof syncedTable>;
 
 export const syncQueue = sqliteTable("sync_queue", {
-  id: text().primaryKey(),
+  id: integer().primaryKey({ autoIncrement: true }),
   operationType: text().notNull(),
   entityTable: text().notNull(),
   entityId: text().notNull(),

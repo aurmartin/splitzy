@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { Button } from "@/components/button";
 import { confirm } from "@/components/confirm";
 import { Label } from "@/components/label";
@@ -190,9 +191,8 @@ export default function GroupSettingsScreen() {
   const { groupId }: { groupId: string } = useLocalSearchParams();
   const group = useGroup(groupId);
 
-  // Leaving removes the group while this screen is still open.
   if (!group) {
-    return null;
+    return <DismissTo href="/protected" />;
   }
 
   return <GroupSettingsForm group={group} />;

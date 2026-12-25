@@ -55,7 +55,7 @@ describe("useExpense", () => {
     };
 
     await act(async () => {
-      await ExpensesRepository.updateExpense(system, updatedExpense);
+      await ExpensesRepository.updateExpense(system, testExpense.id, updatedExpense);
     });
 
     // Assert

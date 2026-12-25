@@ -35,6 +35,7 @@ describe("group limit", () => {
 
     system = new System(createDatabase());
     await system.supabaseConnector.setSession(await signIn(user));
+    system.syncEngine.switchToUser(user.id);
   });
 
   afterEach(async () => {

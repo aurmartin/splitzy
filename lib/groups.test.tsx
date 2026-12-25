@@ -1,5 +1,4 @@
 import { tables } from "@/lib/db/schema";
-import { DisplayableError } from "@/lib/displayable-error";
 import { ExpensesRepository, encodeExpense } from "@/lib/expenses/repository";
 import {
   GROUP_LIMIT,
@@ -37,6 +36,20 @@ describe("addGroup", () => {
   const params = { name: "Tokyo", currency: "JPY" as const, members: ["Alice"] };
 
   const groupCount = () => system.db.select().from(tables.groups).all().length;
+
+  it("trims the name and the members", async () => {
+    await addGroup(system, { ...params, name: " Tokyo ", members: [" Alice", "Bob ", " "] });
+
+    const added = system.db.select().from(tables.groups).where(eq(tables.groups.name, "Tokyo")).get()!;
+    expect(JSON.parse(added.members)).toEqual(["Alice", "Bob"]);
+  });
+
+  it("refuses duplicate members", async () => {
+    await expect(addGroup(system, { ...params, members: ["Alice", "alice "] })).rejects.toMatchObject({
+      title: "Invalid members",
+      message: "alice is already in the group",
+    });
+  });
 
   it("refuses a group beyond the limit, without writing anything", async () => {
     for (let i = 1; i < GROUP_LIMIT; i++) {
@@ -106,9 +119,10 @@ describe("updateGroup", () => {
       splitExpense: buildEqualSplit(group, 1000, splitMembers),
     });
 
-    await expect(updateGroup(system, groupId, { name: "Trip", members: ["Alice"] })).rejects.toEqual(
-      new DisplayableError("Can't remove this member", "Bob appears in the group's expenses. Delete them first."),
-    );
+    await expect(updateGroup(system, groupId, { name: "Trip", members: ["Alice"] })).rejects.toMatchObject({
+      title: "Can't remove this member",
+      message: "Bob appears in the group's expenses. Delete them first.",
+    });
 
     expect(getGroupRow(system, groupId)!.members).toEqual(["Alice", "Bob"]);
   });
@@ -259,7 +273,6 @@ describe("importGroup", () => {
     system.db
       .insert(tables.syncQueue)
       .values({
-        id: "pending-update",
         entityTable: "groups",
         entityId: groupId,
         operationType: "update",
@@ -293,6 +306,16 @@ describe("importGroup", () => {
     await expect(importGroup(system, "group-2")).rejects.toEqual({
       message: "new row violates row-level security policy",
     });
+  });
+
+  it("syncs when the user is already in the group", async () => {
+    jest.mocked(system.supabaseConnector.insert).mockResolvedValueOnce({
+      error: { code: "23505", message: 'duplicate key value violates unique constraint "members_pkey"' },
+    } as never);
+
+    await importGroup(system, groupId);
+
+    expect(system.supabaseConnector.pullChanges).toHaveBeenCalled();
   });
 
   it("explains the refusal when the user is in too many groups", async () => {

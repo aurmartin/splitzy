@@ -1,11 +1,13 @@
 // @ts-ignore
 import mockRNCNetInfo from "@react-native-community/netinfo/jest/netinfo-mock";
-import { randomUUID as mockRandomUUID } from "crypto";
+import { randomUUID as mockRandomUUID, webcrypto as mockWebCrypto } from "crypto";
 import { ClientEnv as mockClientEnv } from "@/env";
 import { i18n } from "@/lib/i18n";
 
 jest.mock("expo-crypto", () => ({
   randomUUID: mockRandomUUID,
+  getRandomValues: mockWebCrypto.getRandomValues.bind(mockWebCrypto),
+  digest: mockWebCrypto.subtle.digest.bind(mockWebCrypto.subtle),
 }));
 
 jest.mock("expo-font", () => {

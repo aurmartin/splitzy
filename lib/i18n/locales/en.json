@@ -28,8 +28,11 @@
     "email": "Email",
     "submit": "Sign in or create an account",
     "submitLabel": "Sign in",
-    "checkEmail": "Check your email for a magic sign-in link.",
-    "loading": "Signing in..."
+    "checkEmail": "We emailed you a sign-in link. Open it on this phone.",
+    "loading": "Signing in...",
+    "failedTitle": "Couldn't sign in",
+    "invalidLink": "This link isn't valid on this phone. Request a new one.",
+    "networkError": "Check your internet connection, then open the link again."
   },
   "groups": {
     "empty": "No groups yet. Create one to get started.",
@@ -108,6 +111,8 @@
     "split": "Split",
     "receipt": "Receipt",
     "processingReceipt": "Scanning the receipt...",
+    "receiptCurrencyTitle": "Check the amounts",
+    "receiptCurrencyMessage": "This receipt seems to be in {{receiptCurrency}}, but the group is in {{groupCurrency}}. The amounts were not converted.",
     "receiptError": "An error occurred while scanning the receipt",
     "takePhoto": "Take a photo",
     "choosePhoto": "Choose a photo",
@@ -168,6 +173,7 @@
     "invalidAmount": "Invalid amount",
     "enterAmount": "Please enter an amount",
     "invalidSplit": "Invalid split",
+    "enterPercentage": "At least one percentage must be greater than 0",
     "splitMismatch": "The amounts don't add up to the total"
   }
 }

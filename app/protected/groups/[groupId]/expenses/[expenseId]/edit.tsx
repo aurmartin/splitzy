@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { ExpenseForm } from "@/components/expense-form";
 import type { ExpenseFormFields } from "@/components/expense-form";
 import { Screen } from "@/components/screen";
@@ -15,6 +16,7 @@ import { useTranslation } from "react-i18next";
 
 const EditExpenseForm = (props: { group: Group; expense: Expense }) => {
   const { group, expense } = props;
+  const [openedExpense] = React.useState(expense);
 
   const snackBar = useSnackBar();
   const system = useSystem();
@@ -23,12 +25,7 @@ const EditExpenseForm = (props: { group: Group; expense: Expense }) => {
 
   const onSubmit = async (fields: ExpenseFormFields) => {
     try {
-      const params = {
-        ...fields,
-        groupId: group.id,
-      };
-
-      await ExpenseService.updateExpense(system, expense.id, params);
+      await ExpenseService.updateExpense(system, openedExpense, fields);
 
       snackBar.show(t("expense.updated"), "success");
 
@@ -53,11 +50,11 @@ export default function EditExpenseScreen() {
   const expense = useExpense(expenseId);
 
   if (!group) {
-    throw new Error("Group not found");
+    return <DismissTo href="/protected" />;
   }
 
   if (!expense) {
-    return null;
+    return <DismissTo href={`/protected/groups/${groupId}`} />;
   }
 
   // Reimbursements cannot be edited.

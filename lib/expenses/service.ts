@@ -3,39 +3,36 @@ import { getEffectiveAmounts } from "@/components/split-input/amount-split";
 import { ExpensesRepository } from "@/lib/expenses/repository";
 import type { System } from "@/lib/system";
 import { generateId } from "@/lib/utils";
-import { ValidationError } from "@/lib/validation-error";
 import { Money } from "@/lib/money";
 import type { Expense, ExpenseCreateParams, ExpenseUpdateParams, Split } from "./types";
 import { DisplayableError } from "@/lib/displayable-error";
 import { i18n } from "@/lib/i18n";
 
 const insertExpense = async (system: System, params: ExpenseCreateParams) => {
-  const validParams = validateCreateExpenseParams(params);
-  const expense = createExpense(validParams);
-  await ExpensesRepository.insertExpense(system, expense);
+  validateExpenseParams(params);
+  await ExpensesRepository.insertExpense(system, createExpense(params));
 };
 
-const updateExpense = async (system: System, id: string, params: ExpenseUpdateParams) => {
-  const expense = ExpensesRepository.getExpenseOrThrow(system, id);
-
-  const validParams = validateUpdateExpenseParams(params);
-  const updatedExpense = {
-    ...expense,
-    ...validParams,
-    updatedAt: new Date(),
-  };
-  await ExpensesRepository.updateExpense(system, updatedExpense);
+const updateExpense = async (system: System, original: Expense, params: ExpenseUpdateParams) => {
+  validateExpenseParams(params);
+  await ExpensesRepository.updateExpense(system, original.id, getChangedFields(original, params));
 };
+
+// Sending only what the user changed keeps what others changed in the meantime.
+const getChangedFields = (original: ExpenseUpdateParams, params: ExpenseUpdateParams): Partial<ExpenseUpdateParams> =>
+  Object.fromEntries(
+    Object.entries(params).filter(([field, value]) => value !== original[field as keyof ExpenseUpdateParams]),
+  );
 
 const deleteExpense = async (system: System, id: string) => {
   await ExpensesRepository.deleteExpense(system, id);
 };
 
-const createExpense = (validParams: ExpenseCreateParams): Expense => {
+const createExpense = (params: ExpenseCreateParams): Expense => {
   const now = new Date();
 
   return {
-    ...validParams,
+    ...params,
     id: generateId(),
     kind: "expense",
     createdAt: now,
@@ -44,7 +41,7 @@ const createExpense = (validParams: ExpenseCreateParams): Expense => {
   };
 };
 
-const validateCreateExpenseParams = (params: ExpenseCreateParams) => {
+const validateExpenseParams = (params: ExpenseUpdateParams) => {
   if (params.title.length === 0) {
     throw new DisplayableError(i18n.t("validation.invalidTitle"), i18n.t("validation.enterTitle"));
   }
@@ -57,52 +54,26 @@ const validateCreateExpenseParams = (params: ExpenseCreateParams) => {
   if (splitError) {
     throw new DisplayableError(i18n.t("validation.invalidSplit"), splitError);
   }
-
-  return params;
-};
-
-const validateUpdateExpenseParams = (params: ExpenseUpdateParams) => {
-  const errors: Record<string, string> = {};
-
-  if (params.title.length === 0) {
-    errors.title = i18n.t("validation.enterTitle");
-  }
-
-  if (params.payerName.length === 0) {
-    errors.payerName = i18n.t("validation.selectMember");
-  }
-
-  const splitError = validateSplit(params.splitExpense);
-  if (splitError) {
-    errors.splitExpense = splitError;
-  }
-
-  if (Object.keys(errors).length > 0) {
-    throw new ValidationError(errors);
-  }
-
-  return params;
 };
 
 const validateSplit = (split: Split): string | undefined => {
-  if (split.type === "amount") {
-    const effectiveAmounts = getEffectiveAmounts(split);
+  if (split.type === "percentage" && Object.values(split.ratios).every((ratio) => ratio === 0)) {
+    return i18n.t("validation.enterPercentage");
+  }
 
-    const total = Object.values(effectiveAmounts).reduce(
-      (acc, curr) => Money.add(acc, curr),
-      Money.create({ amount: 0, currency: split.total.currency }),
-    );
+  const total = Object.values(getSplitAmounts(split)).reduce(
+    (acc, curr) => Money.add(acc, curr),
+    Money.create({ amount: 0, currency: split.total.currency }),
+  );
 
-    if (total.amount !== split.total.amount) {
-      return i18n.t("validation.splitMismatch");
-    }
+  if (total.amount !== split.total.amount) {
+    return i18n.t("validation.splitMismatch");
   }
 };
 
-const getAmounts = (expense: Expense): Record<string, Money> => {
-  const amountSplit = convertSplit(expense.splitExpense);
-  return getEffectiveAmounts(amountSplit);
-};
+const getSplitAmounts = (split: Split): Record<string, Money> => getEffectiveAmounts(convertSplit(split));
+
+const getAmounts = (expense: Expense): Record<string, Money> => getSplitAmounts(expense.splitExpense);
 
 export const ExpenseService = {
   insertExpense,

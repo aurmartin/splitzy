@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { Card } from "@/components/card";
 import { confirm } from "@/components/confirm";
 import { Label } from "@/components/label";
@@ -246,7 +247,7 @@ const BalanceScreen = () => {
   const group = useGroup(groupId);
 
   if (!group) {
-    throw new Error("Group not found");
+    return <DismissTo href="/protected" />;
   }
 
   return (

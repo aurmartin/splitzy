@@ -31,7 +31,7 @@ const parseReceipt = (response: object, currency: Currency) => {
 
 describe("ServerConnector.parseReceipt", () => {
   it("prices the items in the given currency", async () => {
-    const receipt = await parseReceipt(receiptResponse("USD"), "USD");
+    const { receipt } = await parseReceipt(receiptResponse("USD"), "USD");
 
     expect(receipt.items.map((item) => item.price)).toEqual([
       Money.create({ amount: 1250, currency: "USD" }),
@@ -45,33 +45,38 @@ describe("ServerConnector.parseReceipt", () => {
       ...receiptResponse("JPY"),
       items: [{ description: "RAMEN", humanReadableDescription: "Ramen", price: 1500 }],
     };
-    const receipt = await parseReceipt(response, "JPY");
+    const { receipt } = await parseReceipt(response, "JPY");
 
     expect(receipt.total).toEqual({ amount: 1500, currency: "JPY", precision: 0 });
   });
 
   it("reads the date of the receipt", async () => {
-    const receipt = await parseReceipt(receiptResponse("EUR"), "EUR");
+    const { receipt } = await parseReceipt(receiptResponse("EUR"), "EUR");
 
     expect(receipt.date).toEqual(new Date(2026, 10, 7));
   });
 
   it("dates the receipt today when its date is unreadable", async () => {
-    const receipt = await parseReceipt({ ...receiptResponse("EUR"), date: "" }, "EUR");
+    const { receipt } = await parseReceipt({ ...receiptResponse("EUR"), date: "" }, "EUR");
 
     expect(receipt.date).toEqual(CalendarDate.toDate(CalendarDate.today()));
   });
 
-  it("ignores the currency read on the receipt", async () => {
-    const receipt = await parseReceipt(receiptResponse("GBP"), "EUR");
+  it("reports the currency read on the receipt without converting the prices", async () => {
+    const { receipt, detectedCurrency } = await parseReceipt(receiptResponse("GBP"), "EUR");
 
+    expect(detectedCurrency).toBe("GBP");
     expect(receipt.total.currency).toEqual("EUR");
     expect(receipt.items.map((item) => item.price.currency)).toEqual(["EUR", "EUR"]);
   });
 
+  it("reports no currency when it can't read one", async () => {
+    expect((await parseReceipt(receiptResponse("$"), "EUR")).detectedCurrency).toBeNull();
+  });
+
   it("gives a split that a balance in the group's currency accepts", async () => {
     const group = buildGroup({ currency: "USD", members: ["Alice", "Bob"] });
-    const receipt = await parseReceipt(receiptResponse("USD"), group.currency);
+    const { receipt } = await parseReceipt(receiptResponse("USD"), group.currency);
     receipt.items[0].paid_for = ["Alice"];
     receipt.items[1].paid_for = ["Bob"];
 

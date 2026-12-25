@@ -11,7 +11,6 @@ import { DisplayableError } from "@/lib/displayable-error";
 import type { Currency } from "@/lib/currency-codes";
 import { useAddGroup } from "@/lib/groups";
 import { useColors } from "@/lib/theme";
-import { ValidationError } from "@/lib/validation-error";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
@@ -34,13 +33,7 @@ const GroupForm = () => {
 
       router.navigate("/");
     } catch (error) {
-      if (error instanceof ValidationError) {
-        if (error.errors.name) {
-          Alert.alert(t("validation.invalidName"), error.errors.name);
-        } else if (error.errors.members) {
-          Alert.alert(t("validation.invalidMembers"), error.errors.members);
-        }
-      } else if (error instanceof DisplayableError) {
+      if (error instanceof DisplayableError) {
         Alert.alert(error.title, error.message);
       } else {
         console.error("Error adding group", error);

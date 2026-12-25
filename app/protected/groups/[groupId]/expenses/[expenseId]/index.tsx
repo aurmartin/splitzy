@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { Button } from "@/components/button";
 import { confirm } from "@/components/confirm";
 import { Label } from "@/components/label";
@@ -307,7 +308,7 @@ export default function ShowExpenseRoute() {
   const expense = useExpense(expenseId);
 
   if (!expense) {
-    return null;
+    return <DismissTo href={`/protected/groups/${groupId}`} />;
   }
 
   if (ReimbursementService.isReimbursement(expense)) {

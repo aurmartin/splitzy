@@ -1,7 +1,6 @@
 import { useSystem } from "@/components/system-provider";
 import { DisplayableError } from "@/lib/displayable-error";
 import { i18n } from "@/lib/i18n";
-import { ValidationError } from "@/lib/validation-error";
 import type { GroupRecord } from "@/lib/db/schema";
 import { groupMemberSelectionsTable, groupsTable } from "@/lib/db/schema";
 import { ExpenseService, ExpensesRepository } from "@/lib/expenses";
@@ -42,6 +41,8 @@ const groupLimitError = () =>
 const isGroupLimitError = (error: { code?: string; message: string }) =>
   error.code === "23514" && error.message === "group_limit_reached";
 
+const isAlreadyMemberError = (error: { code?: string }) => error.code === "23505";
+
 const countGroups = (system: System) =>
   system.db.select().from(groupsTable).where(isNull(groupsTable.deletedAt)).all().length;
 
@@ -55,7 +56,7 @@ export const addGroup = (system: System, params: GroupCreateParams) =>
   time("addGroup", () => _addGroup(system, params));
 
 const _addGroup = async (system: System, params: GroupCreateParams) => {
-  params = checkGroupCreateParams(params);
+  const { name, members } = validateNameAndMembers(params);
 
   if (countGroups(system) >= GROUP_LIMIT) {
     throw groupLimitError();
@@ -67,9 +68,9 @@ const _addGroup = async (system: System, params: GroupCreateParams) => {
   try {
     const fields = encodeGroup({
       id,
-      name: params.name,
+      name,
       currency: params.currency,
-      members: params.members,
+      members,
       createdAt: now,
       updatedAt: now,
       deletedAt: undefined,
@@ -104,31 +105,11 @@ export const importGroup = async (system: System, groupId: string) => {
     group_id: groupId,
   });
 
-  if (error) {
+  if (error && !isAlreadyMemberError(error)) {
     throw isGroupLimitError(error) ? groupLimitError() : error;
   }
 
   await system.syncEngine.syncForPull();
-};
-
-const checkGroupCreateParams = (params: GroupCreateParams) => {
-  const errors: Record<string, string> = {};
-
-  params.members = params.members.filter((member) => member.length > 0);
-
-  if (params.name.length === 0) {
-    errors.name = i18n.t("validation.enterName");
-  }
-
-  if (params.members.length === 0) {
-    errors.members = i18n.t("validation.enterMember");
-  }
-
-  if (Object.keys(errors).length > 0) {
-    throw new ValidationError(errors);
-  }
-
-  return params;
 };
 
 function getGroups(system: System): Group[] {
@@ -244,7 +225,7 @@ export const getMembersInExpenses = (expenses: Expense[]): Set<string> => {
 
 const sameName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
 
-const validateGroupUpdateParams = (system: System, group: Group, params: GroupUpdateParams): GroupUpdateParams => {
+const validateNameAndMembers = (params: GroupUpdateParams): GroupUpdateParams => {
   const name = params.name.trim();
   const members = params.members.map((member) => member.trim()).filter((member) => member.length > 0);
 
@@ -263,6 +244,12 @@ const validateGroupUpdateParams = (system: System, group: Group, params: GroupUp
       i18n.t("validation.duplicateMember", { member: duplicate }),
     );
   }
+
+  return { name, members };
+};
+
+const validateGroupUpdateParams = (system: System, group: Group, params: GroupUpdateParams): GroupUpdateParams => {
+  const { name, members } = validateNameAndMembers(params);
 
   const removed = group.members.filter((member) => !members.includes(member));
   const me = getMe(system, group.id);

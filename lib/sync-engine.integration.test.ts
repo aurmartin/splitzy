@@ -140,6 +140,21 @@ describe("SyncEngine", () => {
     expect(applied).toBe(true);
   });
 
+  it("drops an edit made in a group left on another device", async () => {
+    const group = await createTestGroup(user);
+    const [expense] = await createTestExpenses(group);
+    await system.syncEngine.sync();
+    await admin.from("members").delete().eq("user_id", user.id).eq("group_id", group.id);
+
+    await ExpensesRepository.updateExpense(system, expense.id, { ...expense, title: "Edited too late" });
+    await waitForEmptyQueue();
+    await system.syncEngine.sync();
+
+    expect(localExpenses(group.id)).toEqual([]);
+    const { data } = await admin.from("expenses").select("title").eq("id", expense.id).single();
+    expect(data).toEqual({ title: expense.title });
+  });
+
   it("drops a change that Supabase refuses", async () => {
     const otherGroup = await createTestGroup(await createTestUser());
     const expense = buildExpense(otherGroup);

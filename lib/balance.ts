@@ -12,21 +12,19 @@ export type Reimbursement = {
 };
 
 export function computeBalance(group: Group, expenses: Expense[]): Balance {
-  const balance = group.members.reduce((acc, member) => {
-    acc[member] = Money.create({ amount: 0, currency: group.currency });
-    return acc;
-  }, {} as Balance);
+  const zero = Money.create({ amount: 0, currency: group.currency });
+  const balance: Balance = Object.fromEntries(group.members.map((member) => [member, zero]));
+
+  // An expense can name someone another device removed from the group.
+  const credit = (name: string, amount: Money) => {
+    balance[name] = Money.add(balance[name] ?? zero, amount);
+  };
 
   expenses.forEach((expense) => {
-    const payer = expense.payerName;
-    const total = expense.splitExpense.total;
+    credit(expense.payerName, expense.splitExpense.total);
 
-    balance[payer] = Money.add(balance[payer], total);
-
-    const amounts = ExpenseService.getAmounts(expense);
-
-    Object.entries(amounts).forEach(([name, amount]) => {
-      balance[name] = Money.subtract(balance[name], amount);
+    Object.entries(ExpenseService.getAmounts(expense)).forEach(([name, amount]) => {
+      credit(name, Money.negate(amount));
     });
   });
 
@@ -56,15 +54,15 @@ export function computeOptimalReimbursements(balance: Balance): Reimbursement[] 
     // Find the person who is owed the most (most positive balance)
     const maxCreditor = members.reduce((a, b) => (Money.greaterThan(workingBalance[a], workingBalance[b]) ? a : b));
 
-    // If both balances are effectively zero (less than 1 cent), break
-    if (Money.isZero(workingBalance[maxDebtor]) && Money.isZero(workingBalance[maxCreditor])) {
-      break;
-    }
-
     // Calculate the reimbursement amount (minimum of absolute values)
     const debtorAmount = Money.negate(workingBalance[maxDebtor]); // Make positive
     const creditorAmount = workingBalance[maxCreditor];
     const amount = Money.lessThan(debtorAmount, creditorAmount) ? debtorAmount : creditorAmount;
+
+    // The balances don't add up to zero: nobody is left to pay or to be paid
+    if (amount.amount <= 0) {
+      break;
+    }
 
     // Update the balances
     workingBalance[maxDebtor] = Money.add(workingBalance[maxDebtor], amount);

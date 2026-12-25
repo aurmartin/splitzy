@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { ExpenseForm } from "@/components/expense-form";
 import type { ExpenseFormFields } from "@/components/expense-form";
 import { Screen } from "@/components/screen";
@@ -52,7 +53,7 @@ export default function NewExpenseScreen() {
   }, [navigation, scan]);
 
   if (!group) {
-    throw new Error("Group not found");
+    return <DismissTo href="/protected" />;
   }
 
   return (

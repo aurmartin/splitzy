@@ -166,7 +166,7 @@ describe("updateExpense", () => {
     await ExpensesRepository.insertExpense(system, testExpense);
 
     // Act
-    await ExpensesRepository.updateExpense(system, {
+    await ExpensesRepository.updateExpense(system, testExpense.id, {
       ...testExpense,
       title: "Updated Title",
     });

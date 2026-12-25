@@ -1,6 +1,6 @@
 import { expensesTable } from "@/lib/db/schema";
 import { ExpenseService } from "@/lib/expenses";
-import { ExpensesRepository } from "@/lib/expenses/repository";
+import { ExpensesRepository, encodeExpense } from "@/lib/expenses/repository";
 import type { System } from "@/lib/system";
 import { system } from "@/test/system-setup";
 import {
@@ -10,6 +10,8 @@ import {
   buildGroup,
   buildPercentageSplit,
   buildReceipt,
+  createExpense,
+  createGroup,
 } from "@/test/factories";
 import { generateId } from "@/lib/utils";
 import { DisplayableError } from "@/lib/displayable-error";
@@ -118,6 +120,35 @@ describe("insertExpense", () => {
     const payerExpenses = getExpensesByGroupId(system, invalidPayerGroupId);
     expect(payerExpenses).toHaveLength(0);
   });
+
+  it("refuses percentages that are all zero", async () => {
+    await expect(
+      ExpenseService.insertExpense(system, {
+        groupId: group.id,
+        title: "Dinner",
+        payerName: "Alice",
+        splitExpense: buildPercentageSplit(group, { Alice: 0, Bob: 0 }),
+        date: "2026-01-01",
+        receipt: null,
+      }),
+    ).rejects.toThrow("At least one percentage must be greater than 0");
+  });
+
+  it("refuses a receipt with an item nobody pays for", async () => {
+    const receipt = buildReceipt(group);
+    receipt.items[1].paid_for = [];
+
+    await expect(
+      ExpenseService.insertExpense(system, {
+        groupId: group.id,
+        title: "Dinner",
+        payerName: "Alice",
+        splitExpense: { type: "receipt", total: receipt.total, members: group.members, receipt },
+        date: "2026-01-01",
+        receipt,
+      }),
+    ).rejects.toThrow("The amounts don't add up to the total");
+  });
 });
 
 describe("updateExpense", () => {
@@ -125,7 +156,7 @@ describe("updateExpense", () => {
     const expense = buildExpense(group, { date: "2026-01-01" });
     await ExpensesRepository.insertExpense(system, expense);
 
-    await ExpenseService.updateExpense(system, expense.id, {
+    await ExpenseService.updateExpense(system, expense, {
       title: expense.title,
       payerName: expense.payerName,
       splitExpense: expense.splitExpense,
@@ -136,6 +167,34 @@ describe("updateExpense", () => {
     const updated = ExpensesRepository.getExpenseOrThrow(system, expense.id);
     expect(updated.date).toEqual("2025-12-24");
     expect(updated.createdAt).toEqual(expense.createdAt);
+  });
+
+  it("doesn't bring back an expense another member deleted", async () => {
+    const localGroup = createGroup(system);
+    const expense = createExpense(system, localGroup);
+    const deletedAt = "2026-02-01T00:00:00.000Z";
+    jest.mocked(system.supabaseConnector.update).mockRejectedValueOnce(new Error("Network request failed"));
+    jest.mocked(system.supabaseConnector.pullChanges).mockResolvedValueOnce({
+      data: { cursor: "1", systemIdentifier: "1", groups: [], expenses: [{ ...encodeExpense(expense), deletedAt }] },
+      error: null,
+    });
+
+    await ExpenseService.updateExpense(system, expense, { ...expense, title: "Edited offline" });
+    await system.syncEngine.sync();
+
+    expect(getExpensesByGroupId(system, localGroup.id)).toEqual([
+      expect.objectContaining({ title: "Edited offline", deletedAt }),
+    ]);
+  });
+
+  it("explains why the params are invalid", async () => {
+    const expense = buildExpense(group);
+    await ExpensesRepository.insertExpense(system, expense);
+
+    await expect(ExpenseService.updateExpense(system, expense, { ...expense, title: "" })).rejects.toMatchObject({
+      title: "Invalid title",
+      message: "Please enter a title",
+    });
   });
 });
 

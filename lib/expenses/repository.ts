@@ -5,7 +5,7 @@ import { Money } from "@/lib/money";
 import type { Currency } from "@/lib/money";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
-import type { Expense, Receipt } from "./types";
+import type { Expense, ExpenseUpdateParams, Receipt } from "./types";
 
 // The JSON shapes of `splitExpense` and `receipt` as stored in SQLite.
 type MoneyRecord = {
@@ -61,9 +61,15 @@ async function insertExpense(system: System, expense: Expense): Promise<void> {
   await system.syncEngine.insert(expensesTable, expense.id, row);
 }
 
-async function updateExpense(system: System, expense: Expense): Promise<void> {
-  const row = encodeExpense(expense);
-  await system.syncEngine.update(expensesTable, expense.id, row);
+async function updateExpense(system: System, id: string, params: Partial<ExpenseUpdateParams>): Promise<void> {
+  await system.syncEngine.update(expensesTable, id, {
+    title: params.title,
+    payerName: params.payerName,
+    splitExpense: params.splitExpense && JSON.stringify(params.splitExpense),
+    date: params.date,
+    receipt: params.receipt && JSON.stringify(params.receipt),
+    updatedAt: new Date().toISOString(),
+  });
 }
 
 async function deleteExpense(system: System, id: string): Promise<void> {
@@ -92,13 +98,9 @@ function watchGroupExpenses(system: System, groupId: string, callback: (expenses
   });
 }
 
-function watchExpense(system: System, id: string, callback: (expense: Expense) => void): () => void {
+function watchExpense(system: System, id: string, callback: (expense: Expense | null) => void): () => void {
   return system.syncEngine.watchTable(expensesTable, () => {
-    const expense = getExpense(system, id);
-
-    if (expense) {
-      callback(expense);
-    }
+    callback(getExpense(system, id));
   });
 }
 

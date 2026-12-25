@@ -1,12 +1,15 @@
+import { alertInForeground } from "@/components/alert-in-foreground";
 import { LoadingScreen } from "@/components/loading-screen";
 import { allEdges } from "@/components/screen";
 import { useSystem } from "@/components/system-provider";
+import { Env } from "@/lib/env";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import React from "react";
 import { AppState } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as Sentry from "@sentry/react-native";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 
 function getQueryParams(input: string): {
   errorCode: string | null;
@@ -42,41 +45,48 @@ export default function RedirectScreen() {
 
   const createSessionFromUrl = React.useCallback(
     async (url: string) => {
+      const refuseLink = (error: unknown, extra: Record<string, unknown>) => {
+        reportLoginError(error, extra);
+        alertInForeground(
+          t("login.failedTitle"),
+          t(isAuthRetryableFetchError(error) ? "login.networkError" : "login.invalidLink"),
+        );
+        router.replace("/login");
+      };
+
       const { params, errorCode } = getQueryParams(url);
 
       if (errorCode) {
-        reportLoginError(new Error(`Login redirect error: ${errorCode}`), { errorCode });
-        return router.replace("/login");
+        return refuseLink(new Error(`Login redirect error: ${errorCode}`), { errorCode });
       }
 
-      const { access_token, refresh_token } = params;
+      const { code, access_token, refresh_token } = params;
+      // Anyone can forge a link with their own session, so only accept the ones of `npm run db:login`.
+      const isDevLogin = Env.APP_ENV === "development" && access_token;
 
-      if (!access_token) {
+      if (!code && !isDevLogin) {
         // Only the parameter names: the values are credentials.
-        reportLoginError(new Error("No access_token provided"), { params: Object.keys(params) });
-        return router.replace("/login");
+        return refuseLink(new Error("No code provided"), { params: Object.keys(params) });
       }
 
       const appStateAtRedirect = AppState.currentState;
-      const { error } = await system.setSession({
-        access_token,
-        refresh_token,
-      });
+      const { error } = code
+        ? await system.signInWithCode(code)
+        : await system.setSession({ access_token, refresh_token });
 
       if (error) {
-        reportLoginError(error, {
+        refuseLink(error, {
           appStateAtRedirect,
           appState: AppState.currentState,
           errorName: error.name,
           status: error.status,
           code: error.code,
         });
-        router.replace("/login");
       } else {
         router.replace("/protected");
       }
     },
-    [system],
+    [system, t],
   );
 
   React.useEffect(() => {

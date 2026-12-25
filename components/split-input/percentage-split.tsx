@@ -35,17 +35,10 @@ const PercentageSplitInput = (props: { value: PercentageSplit; onChange: (value:
 };
 
 const createPercentageSplit = (total: Money, members: string[]): PercentageSplit => {
-  const ratio = Math.round(100 / members.length);
-  const lastRatio = 100 - ratio * (members.length - 1);
-  const ratios = members.reduce(
-    (acc, member, index) => {
-      acc[member] = ratio;
-      if (index === members.length - 1) {
-        acc[member] = lastRatio;
-      }
-      return acc;
-    },
-    {} as { [member: string]: number },
+  const ratio = Math.floor(100 / members.length);
+  const remainder = 100 % members.length;
+  const ratios = Object.fromEntries(
+    members.map((member, index) => [member, index < members.length - remainder ? ratio : ratio + 1]),
   );
 
   return {

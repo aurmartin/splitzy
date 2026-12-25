@@ -26,7 +26,7 @@ describe("LoginScreen", () => {
     await user.type(screen.getByPlaceholderText("Email"), "test@test.com");
     await user.press(screen.getByRole("button"));
 
-    await screen.findByText("Check your email for a magic sign-in link.");
+    await screen.findByText("We emailed you a sign-in link. Open it on this phone.");
   });
 
   it("should handle sign in error", async () => {

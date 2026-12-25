@@ -3,7 +3,7 @@ import type { tables } from "@/lib/db/schema";
 type Row = { id: string; [column: string]: unknown };
 
 type SyncOperation = {
-  id: string;
+  id: number;
   operationType: "insert" | "update";
   entityId: string;
   entityTable: keyof typeof tables;

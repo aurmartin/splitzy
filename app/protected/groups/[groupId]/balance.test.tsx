@@ -4,7 +4,7 @@ import { Money } from "@/lib/money";
 import { system } from "@/test/system-setup";
 import { buildEqualSplit, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { renderRouter } from "@/test/test-utils";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import { Alert, Text } from "react-native";
 import type { AlertButton } from "react-native";
 
@@ -39,6 +39,7 @@ beforeEach(() => {
 });
 
 const routerContext = {
+  "/protected/index": () => <Text>Group list</Text>,
   "/protected/groups/[groupId]/index": () => <Text>Group screen</Text>,
   "/protected/groups/[groupId]/balance": () => <BalanceScreen />,
   "/protected/groups/[groupId]/expenses/[expenseId]": () => <Text>Expense screen</Text>,
@@ -70,6 +71,15 @@ describe("BalanceScreen", () => {
     expect(reimbursement.payerName).toBe("Bob");
     expect(reimbursement.splitExpense.members).toEqual(["Alice"]);
     expect(reimbursement.splitExpense.total).toEqual(Money.create({ amount: 1000, currency: "EUR" }));
+  });
+
+  it("goes back to the group list when the group is removed by a sync", async () => {
+    await renderBalance();
+    jest.mocked(system.supabaseConnector.selectVisibleGroupIds).mockResolvedValueOnce({ data: [], error: null });
+
+    await act(() => system.syncEngine.sync());
+
+    expect(await screen.findByText("Group list")).toBeOnTheScreen();
   });
 
   it("records nothing when the confirmation is cancelled", async () => {

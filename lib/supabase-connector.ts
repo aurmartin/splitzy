@@ -1,5 +1,6 @@
+import "./web-crypto";
 import { createClient } from "@supabase/supabase-js";
-import type { PostgrestError, SupabaseClient, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type { AuthError, PostgrestError, SupabaseClient, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { eq } from "drizzle-orm";
 import { authStorageTable } from "./db/schema";
 import type { Database } from "./db/schema";
@@ -9,6 +10,7 @@ import type { System } from "./system";
 import { createLogger } from "./utils";
 
 const storageKey = "supabase.auth.token";
+const codeVerifierKey = `${storageKey}-code-verifier`;
 
 // PostgREST's max_rows (supabase/config.toml): a select never returns more rows.
 const MAX_ROWS = 1000;
@@ -17,7 +19,13 @@ type QueryResult<T> = { data: T; error: null } | { data: null; error: PostgrestE
 type PulledChanges = { cursor: string; systemIdentifier: string; groups: Row[]; expenses: Row[] };
 type GroupWithExpenses = { group: Row | null; expenses: Row[] };
 
+const REQUEST_TIMEOUT_MS = 60_000;
+
 const logger = createLogger("SupabaseConnector");
+
+// A request that never settles would block every later sync.
+const fetchWithTimeout: typeof fetch = (input, init) =>
+  fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
 const createAuthStorage = (db: Database) => ({
   getItem(key: string) {
@@ -38,6 +46,7 @@ export class SupabaseConnector {
   private readonly storage: ReturnType<typeof createAuthStorage>;
   private client: SupabaseClient;
   private onRemoteChange?: (event: RealtimePostgresChangesPayload<Row>) => void;
+  private onSubscribed?: () => void;
   private authSubscription: { unsubscribe: () => void } | undefined;
   private realtimeAccessToken: string | undefined;
   private realtimeUpdate: Promise<void> = Promise.resolve();
@@ -49,17 +58,20 @@ export class SupabaseConnector {
         persistSession: true,
         storage: this.storage,
         storageKey,
+        flowType: "pkce",
       },
+      global: { fetch: fetchWithTimeout },
     });
   }
 
   // Channels joined while the stored session loads stay anon: https://github.com/supabase/supabase-js/issues/1730
-  startRealtime(onRemoteChange: (event: RealtimePostgresChangesPayload<Row>) => void) {
+  startRealtime(onRemoteChange: (event: RealtimePostgresChangesPayload<Row>) => void, onSubscribed: () => void) {
     if (this.authSubscription) {
       return;
     }
 
     this.onRemoteChange = onRemoteChange;
+    this.onSubscribed = onSubscribed;
     const { data } = this.client.auth.onAuthStateChange((_event, session) => {
       this.followAccessToken(session?.access_token);
     });
@@ -70,6 +82,7 @@ export class SupabaseConnector {
     this.authSubscription?.unsubscribe();
     this.authSubscription = undefined;
     this.onRemoteChange = undefined;
+    this.onSubscribed = undefined;
     this.followAccessToken(undefined);
     await this.realtimeUpdate;
   }
@@ -108,9 +121,13 @@ export class SupabaseConnector {
   private realtimeSubscribe() {
     for (const table of ["groups", "expenses"]) {
       this.client
-        .channel(table)
+        .channel(table, { config: { postgres_changes_options: { wait: true } } })
         .on<Row>("postgres_changes", { event: "*", schema: "public", table }, (event) => this.onRemoteChange?.(event))
-        .subscribe();
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            this.onSubscribed?.();
+          }
+        });
     }
   }
 
@@ -126,18 +143,37 @@ export class SupabaseConnector {
     return this.client.auth.setSession(session);
   }
 
+  // Fails when this device didn't request the link: only the one that did has the verifier.
+  exchangeCode(code: string) {
+    return this.keepCodeVerifierOnError(() => this.client.auth.exchangeCodeForSession(code));
+  }
+
   getUser() {
     return this.client.auth.getUser();
   }
 
   signInWithOtp(email: string) {
-    return this.client.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${Env.SCHEME}://redirect?`,
-        shouldCreateUser: true,
-      },
-    });
+    return this.keepCodeVerifierOnError(() =>
+      this.client.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${Env.SCHEME}://redirect?`,
+          shouldCreateUser: true,
+        },
+      }),
+    );
+  }
+
+  // supabase-js forgets the verifier after any error, but the last link received may still be valid.
+  private async keepCodeVerifierOnError<T extends { error: AuthError | null }>(request: () => Promise<T>) {
+    const codeVerifier = this.storage.getItem(codeVerifierKey);
+    const response = await request();
+
+    if (codeVerifier && response.error) {
+      this.storage.setItem(codeVerifierKey, codeVerifier);
+    }
+
+    return response;
   }
 
   selectSingle(table: string, id: string) {
@@ -223,8 +259,9 @@ export class SupabaseConnector {
     return this.client.from(table).insert(data);
   }
 
+  // `single` makes the update fail when it matches no row: Supabase hides the rows the user can't access.
   update(table: string, id: string, data: Record<string, unknown>) {
-    return this.client.from(table).update(data).eq("id", id);
+    return this.client.from(table).update(data).eq("id", id).select("id").single();
   }
 
   // Deletes the signed-in user's membership: the group and its expenses are

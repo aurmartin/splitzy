@@ -74,6 +74,16 @@ describe("PercentageSplit", () => {
       expect(Object.values(result.ratios).reduce((sum, ratio) => sum + ratio, 0)).toBe(100);
     });
 
+    it("spreads the remainder between the members of a large group", () => {
+      const total = Money.create({ amount: 1000, currency: "USD" });
+      const members = Array.from({ length: 18 }, (_, index) => `user${index}`);
+
+      const ratios = Object.values(createPercentageSplit(total, members).ratios);
+
+      expect([...new Set(ratios)]).toEqual([5, 6]);
+      expect(ratios.reduce((sum, ratio) => sum + ratio, 0)).toBe(100);
+    });
+
     it("handles single member", () => {
       const total = Money.create({ amount: 1000, currency: "USD" });
       const members = ["user1"];

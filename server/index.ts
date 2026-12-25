@@ -1,4 +1,4 @@
-import express, { type ErrorRequestHandler } from "express";
+import express, { type ErrorRequestHandler, type RequestHandler } from "express";
 import { createClient } from "@supabase/supabase-js";
 import morgan from "morgan";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
@@ -91,7 +91,6 @@ const parseReceipt = async (receiptBase64: string, language: string) => {
 const app = express();
 
 app.use(morgan("tiny"));
-app.use(express.json({ limit: "20mb" }));
 
 const importLink = (env: "dev" | "preview" | "prod", groupId: string) => {
   switch (env) {
@@ -125,7 +124,7 @@ const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 const accessTokenFrom = (authorization: string | undefined) => authorization?.match(/^Bearer (\S+)$/i)?.[1];
 
-app.post("/parse-receipt", async (req, res) => {
+const requireUser: RequestHandler = async (req, res, next) => {
   const accessToken = accessTokenFrom(req.headers.authorization);
 
   if (!accessToken) {
@@ -140,6 +139,11 @@ app.post("/parse-receipt", async (req, res) => {
     return;
   }
 
+  next();
+};
+
+// Authenticate before reading the body: it can be large.
+app.post("/parse-receipt", requireUser, express.json({ limit: "20mb" }), async (req, res) => {
   const file = req.body?.file;
 
   if (typeof file !== "string" || file.length === 0) {

@@ -12,6 +12,7 @@ import {
 } from "@/test/factories";
 import { getHeaderItemLabels } from "@/test/header";
 import { act, fireEvent, renderRouter, screen } from "@/test/test-utils";
+import { router } from "expo-router";
 import { Alert, Text } from "react-native";
 import type { AlertButton } from "react-native";
 
@@ -33,14 +34,15 @@ beforeEach(() => {
   createGroup(system, group, { me: "Alice" });
 });
 
-const renderExpense = (expenseId: string) =>
+const renderExpense = (expenseId: string, initialUrl = `/protected/groups/${group.id}/expenses/${expenseId}`) =>
   renderRouter(
     {
+      "/protected/index": () => <Text>Group list</Text>,
       "/protected/groups/[groupId]/index": () => <Text>Group screen</Text>,
       "/protected/groups/[groupId]/expenses/[expenseId]/index": () => <ShowExpenseScreen />,
     },
     system,
-    { initialUrl: `/protected/groups/${group.id}/expenses/${expenseId}` },
+    { initialUrl },
   );
 
 const getMemberNames = () =>
@@ -169,6 +171,19 @@ describe("ShowExpenseScreen", () => {
     await renderExpense(expense.id);
 
     expect(screen.getByText("Added on Jan 1, 2026 · edited on Jan 3, 2026")).toBeOnTheScreen();
+  });
+
+  it("goes back to the group when the expense is deleted elsewhere", async () => {
+    const expense = createExpense(system, group);
+    await renderExpense(expense.id, "/protected");
+    await act(() => router.push(`/protected/groups/${group.id}`));
+    await act(() => router.push(`/protected/groups/${group.id}/expenses/${expense.id}`));
+
+    await act(() => ExpensesRepository.deleteExpense(system, expense.id));
+    expect(screen).toHavePathname(`/protected/groups/${group.id}`);
+
+    await act(() => router.back());
+    expect(screen).toHavePathname("/protected");
   });
 
   it("deletes the expense once confirmed", async () => {

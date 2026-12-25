@@ -43,7 +43,7 @@ jest.spyOn(SupabaseConnector.prototype, "insert").mockResolvedValue({
 });
 
 jest.spyOn(SupabaseConnector.prototype, "update").mockResolvedValue({
-  data: null,
+  data: { id: "updated-row" },
   error: null,
   success: true,
   count: 0,
@@ -72,6 +72,11 @@ jest.spyOn(SupabaseConnector.prototype, "getSession").mockResolvedValue({
 
 jest.spyOn(SupabaseConnector.prototype, "setSession").mockResolvedValue({
   data: { user: null, session: null },
+  error: null,
+});
+
+jest.spyOn(SupabaseConnector.prototype, "exchangeCode").mockResolvedValue({
+  data: { user: testSession.user, session: testSession },
   error: null,
 });
 

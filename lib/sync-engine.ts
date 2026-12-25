@@ -3,7 +3,7 @@ import type { Database, SyncQueueRecord, SyncableTable, Transaction } from "@/li
 import type { Row, SyncOperation } from "@/lib/operation";
 import { MAX_ROWS } from "@/lib/supabase-connector";
 import type { PulledChanges, QueryResult, SupabaseConnector } from "@/lib/supabase-connector";
-import { asyncTime, createLogger, generateId } from "@/lib/utils";
+import { asyncTime, createLogger } from "@/lib/utils";
 import NetInfo from "@react-native-community/netinfo";
 import * as Sentry from "@sentry/react-native";
 import type { PostgrestError } from "@supabase/supabase-js";
@@ -18,7 +18,10 @@ type TableListener = () => void;
 
 const logger = createLogger("SyncEngine");
 
-/// Postgres Response codes that we cannot recover from by retrying.
+// PostgREST's answer to `.single()` when no row matches.
+const ROW_NOT_FOUND_CODE = "PGRST116";
+
+/// Response codes that we cannot recover from by retrying.
 const FATAL_RESPONSE_CODES = [
   // Class 22 — Data Exception
   // Examples include data type mismatch.
@@ -28,10 +31,9 @@ const FATAL_RESPONSE_CODES = [
   new RegExp("^23...$"),
   // INSUFFICIENT PRIVILEGE - typically a row-level security violation
   new RegExp("^42501$"),
+  // The row to update doesn't exist, or the user lost access to it
+  new RegExp(`^${ROW_NOT_FOUND_CODE}$`),
 ];
-
-// PostgREST's answer to `.single()` when no row matches.
-const ROW_NOT_FOUND_CODE = "PGRST116";
 
 const DELETE_BATCH_SIZE = 500;
 
@@ -59,6 +61,7 @@ class SyncEngine {
   private supabaseConnector: SupabaseConnector;
   private db: Database;
   private processQueueInterval?: number;
+  private unwatchNetwork?: () => void;
   private runningSync?: Promise<void>;
   private queuedSync?: Promise<void>;
   private tableListeners: Record<string, TableListener[]> = {};
@@ -79,11 +82,15 @@ class SyncEngine {
       }, 5000);
     }
 
+    this.unwatchNetwork ??= this.syncWhenBackOnline();
+
     try {
       await this.sync();
     } finally {
       // Realtime reconnects on its own once back online, so start it even if the initial sync failed.
-      this.supabaseConnector.startRealtime(() => this.syncInBackground());
+      // Changes made while it's disconnected emit no event, so sync each time it subscribes.
+      const syncInBackground = () => this.syncInBackground();
+      this.supabaseConnector.startRealtime(syncInBackground, syncInBackground);
     }
 
     logger.info("Sync engine initialized");
@@ -96,8 +103,26 @@ class SyncEngine {
       this.processQueueInterval = undefined;
     }
 
+    this.unwatchNetwork?.();
+    this.unwatchNetwork = undefined;
+
     await this.supabaseConnector.stopRealtime();
     await (this.queuedSync ?? this.runningSync)?.catch(() => {});
+  }
+
+  // Realtime can reconnect before NetInfo notices the network is back: the sync it requests then fails.
+  private syncWhenBackOnline() {
+    let wasOffline = false;
+
+    return NetInfo.addEventListener(({ isInternetReachable }) => {
+      if (isInternetReachable && wasOffline) {
+        this.syncInBackground();
+      }
+
+      if (isInternetReachable !== null) {
+        wasOffline = !isInternetReachable;
+      }
+    });
   }
 
   async sync() {
@@ -158,10 +183,14 @@ class SyncEngine {
     }
 
     try {
-      if (!(await this.hasSession())) {
+      const userId = await this.getSessionUserId();
+
+      if (!userId) {
         logger.info("No session, skipping the sync");
         return;
       }
+
+      this.switchToUser(userId);
 
       // An operation Supabase keeps refusing stays queued: pull anyway, so that the remote changes still arrive.
       try {
@@ -178,14 +207,21 @@ class SyncEngine {
     }
   }
 
-  private async hasSession() {
+  private async getSessionUserId() {
     const { data, error } = await this.supabaseConnector.getSession();
 
     if (error) {
       throw error;
     }
 
-    return data.session !== null;
+    return data.session?.user.id;
+  }
+
+  // Supabase answers for the session of the moment: another user's, or an anonymous one that can't write anything.
+  private async requireUserSession() {
+    if ((await this.getSessionUserId()) !== this.getSyncState().userId) {
+      throw new Error("The user's session ended during the push");
+    }
   }
 
   switchToUser(userId: string) {
@@ -235,7 +271,6 @@ class SyncEngine {
 
         tx.insert(syncQueue)
           .values({
-            id: generateId(),
             entityId: id,
             entityTable,
             operationType,
@@ -255,7 +290,14 @@ class SyncEngine {
   }
 
   private async pull() {
+    const { userId } = this.getSyncState();
     const changes = await this.fetchChanges();
+
+    if (this.getSyncState().userId !== userId) {
+      logger.info("Another user signed in during the pull, dropping its changes");
+      return;
+    }
+
     const writtenRows = this.applyChanges(changes);
 
     if (writtenRows.groups > 0) {
@@ -456,6 +498,8 @@ class SyncEngine {
             throw new Error(`Unknown operation type: ${operation.operationType satisfies never}`);
         }
 
+        await this.requireUserSession();
+
         if (result.error) {
           throw result.error;
         }
@@ -468,7 +512,7 @@ class SyncEngine {
         const code = getErrorCode(error);
         if (code !== undefined && FATAL_RESPONSE_CODES.some((regex) => regex.test(code))) {
           Sentry.captureException(error, { level: "error" });
-          await this.rollback(operation);
+          await this.rollback(operation, code);
         } else {
           throw error;
         }
@@ -478,13 +522,19 @@ class SyncEngine {
     logger.debug("Queue processed successfully");
   }
 
-  private async rollback(operation: SyncOperation) {
+  private async rollback(operation: SyncOperation, refusalCode: string) {
     logger.info("Rolling back operation", operation);
 
     const supabaseRow = await this.supabaseConnector.selectSingle(operation.entityTable, operation.entityId);
+    await this.requireUserSession();
 
     if (supabaseRow.error && supabaseRow.error.code !== ROW_NOT_FOUND_CODE) {
       throw supabaseRow.error;
+    }
+
+    // The user can update every row they can read, so the update was sent without a session: keep it for the next sync.
+    if (supabaseRow.data && refusalCode === ROW_NOT_FOUND_CODE) {
+      throw new Error("The update found no row, but the row exists");
     }
 
     const table = tables[operation.entityTable] as SyncableTable;
@@ -493,11 +543,13 @@ class SyncEngine {
       // Remove the operation from the queue
       tx.delete(syncQueue).where(eq(syncQueue.id, operation.id)).run();
 
-      // If the row exists in supabase, update the row in the database, else delete the row
+      // If the row exists in supabase, restore it under the edits still queued, else delete the row
       if (supabaseRow.data) {
-        tx.update(table).set(supabaseRow.data).where(eq(table.id, operation.entityId)).run();
+        this.upsertRows(tx, table, [supabaseRow.data], this.getLocalOperations(tx));
       } else {
         tx.delete(table).where(eq(table.id, operation.entityId)).run();
+        // A row the user lost access to comes back only with a full pull if they join its group again.
+        tx.update(syncStateTable).set({ cursor: null }).run();
       }
     });
 
@@ -509,7 +561,7 @@ class SyncEngine {
   }
 
   private getNextLocalOperation(): SyncOperation | null {
-    const rows = this.db.select().from(syncQueue).orderBy(asc(syncQueue.createdAt)).limit(1).all();
+    const rows = this.db.select().from(syncQueue).orderBy(asc(syncQueue.id)).limit(1).all();
 
     if (rows.length === 0) {
       return null;
@@ -519,7 +571,7 @@ class SyncEngine {
   }
 
   private getLocalOperations(tx: Transaction): SyncOperation[] {
-    const rows = tx.select().from(syncQueue).orderBy(asc(syncQueue.createdAt)).all();
+    const rows = tx.select().from(syncQueue).orderBy(asc(syncQueue.id)).all();
 
     return rows.map((row) => this.decodeOperation(row));
   }

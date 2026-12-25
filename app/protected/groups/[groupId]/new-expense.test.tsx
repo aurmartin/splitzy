@@ -1,7 +1,7 @@
 import NewExpenseScreen from "@/app/protected/groups/[groupId]/new-expense";
 import { tables } from "@/lib/db/schema";
 import { system } from "@/test/system-setup";
-import { createGroup } from "@/test/factories";
+import { buildGroup, buildReceipt, createGroup } from "@/test/factories";
 import { pressHeaderButton } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
 import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
@@ -11,6 +11,7 @@ import { eq } from "drizzle-orm";
 import { Money } from "@/lib/money";
 import { ServerConnector } from "@/lib/server-connector";
 import * as ImagePicker from "expo-image-picker";
+import { Alert, Text } from "react-native";
 
 const showActionSheetWithOptions = jest.fn();
 jest.mocked(useActionSheet).mockReturnValue({
@@ -26,6 +27,7 @@ afterEach(() => {
 });
 
 const routerContext = {
+  "/protected/index": () => <Text>Group list</Text>,
   "/protected/groups/[groupId]/new-expense": () => <NewExpenseScreen />,
 };
 
@@ -106,12 +108,10 @@ describe("NewExpenseScreen", () => {
     await screen.findByText("Please enter a title");
   });
 
-  it("should throw an error if the group is not found", async () => {
-    await expect(
-      renderRouter(routerContext, system, {
-        initialUrl: "/protected/groups/not-found/new-expense",
-      }),
-    ).rejects.toThrow("Group not found");
+  it("should redirect to the group list if the group is not found", async () => {
+    await renderRouter(routerContext, system, { initialUrl: "/protected/groups/not-found/new-expense" });
+
+    expect(await screen.findByText("Group list")).toBeOnTheScreen();
   });
 
   it("should handle receipt", async () => {
@@ -187,14 +187,36 @@ describe("NewExpenseScreen", () => {
     expect(ImagePicker.requestMediaLibraryPermissionsAsync).toHaveBeenCalled();
   });
 
+  it.each([
+    ["USD", [["Check the amounts", expect.stringContaining("in USD, but the group is in EUR")]]],
+    ["EUR", []],
+    [null, []],
+  ] as const)("warns when the receipt isn't in the group's currency (%s)", async (detectedCurrency, alerts) => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const receipt = buildReceipt(buildGroup());
+    jest.mocked(ServerConnector.prototype.parseReceipt).mockResolvedValueOnce({ receipt, detectedCurrency });
+
+    try {
+      await renderRouter(routerContext, system, { initialUrl: `${newExpenseScreenUrl}?scan=1` });
+      await screen.findByDisplayValue(receipt.title);
+
+      expect(alert.mock.calls).toEqual(alerts);
+    } finally {
+      alert.mockRestore();
+    }
+  });
+
   it("should take the total and the date of the receipt, then let the amount change", async () => {
     const user = userEvent.setup();
     showActionSheetWithOptions.mockImplementation((_, callback) => callback(1));
     jest.mocked(ServerConnector.prototype.parseReceipt).mockResolvedValueOnce({
-      items: [],
-      total: Money.create({ amount: 2500, currency: "EUR" }),
-      date: new Date(2026, 10, 7),
-      title: "Restaurant",
+      receipt: {
+        items: [],
+        total: Money.create({ amount: 2500, currency: "EUR" }),
+        date: new Date(2026, 10, 7),
+        title: "Restaurant",
+      },
+      detectedCurrency: "EUR",
     });
 
     await renderRouter(routerContext, system, {

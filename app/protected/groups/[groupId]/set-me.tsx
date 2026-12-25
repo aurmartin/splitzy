@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { ListGroup } from "@/components/list-group";
 import { Screen } from "@/components/screen";
 import { useSystem } from "@/components/system-provider";
@@ -47,7 +48,7 @@ function SetMeScreen() {
   const group = useGroup(groupId);
 
   if (!group) {
-    throw new Error("Group not found");
+    return <DismissTo href="/protected" />;
   }
 
   return (

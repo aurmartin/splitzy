@@ -52,6 +52,19 @@ describe("balance computation", () => {
     expect(balance.Bob.amount).toEqual(5);
     expect(balance.Charlie.amount).toEqual(-10);
   });
+
+  it("includes someone who is no longer in the group but still in an expense", () => {
+    const group = buildGroup({ members: ["Alice", "Bob"] });
+    const expense = buildExpense(group, {
+      payerName: "Zoe",
+      splitExpense: buildAmountSplit(group, { Alice: 5, Bob: 5 }),
+    });
+
+    const balance = computeBalance(group, [expense]);
+
+    expect(balance.Zoe.amount).toEqual(10);
+    expect(balance.Alice.amount).toEqual(-5);
+  });
 });
 
 describe("optimal reimbursements computation", () => {
@@ -129,5 +142,16 @@ describe("optimal reimbursements computation", () => {
 
     const fromDavid = reimbursements.filter((r) => r.from === "David").reduce((sum, r) => sum + r.amount.amount, 0);
     expect(fromDavid).toBe(1500);
+  });
+
+  it("stops when the balances don't add up to zero", () => {
+    const balance = {
+      Alice: Money.create({ amount: 2000, currency: "USD" }),
+      Bob: Money.create({ amount: -1000, currency: "USD" }),
+    };
+
+    expect(computeOptimalReimbursements(balance)).toEqual([
+      { from: "Bob", to: "Alice", amount: Money.create({ amount: 1000, currency: "USD" }) },
+    ]);
   });
 });

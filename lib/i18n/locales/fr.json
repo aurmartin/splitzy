@@ -28,8 +28,11 @@
     "email": "E-mail",
     "submit": "Se connecter ou créer un compte",
     "submitLabel": "Connexion",
-    "checkEmail": "Vérifiez votre e-mail pour un lien magique de connexion.",
-    "loading": "Connexion en cours..."
+    "checkEmail": "Nous vous avons envoyé un lien de connexion par e-mail. Ouvrez-le sur ce téléphone.",
+    "loading": "Connexion en cours...",
+    "failedTitle": "Connexion impossible",
+    "invalidLink": "Ce lien n'est pas valide sur ce téléphone. Demandez-en un nouveau.",
+    "networkError": "Vérifiez votre connexion internet, puis ouvrez à nouveau le lien."
   },
   "groups": {
     "empty": "Aucun groupe pour l'instant. Créez-en un pour commencer.",
@@ -108,6 +111,8 @@
     "split": "Répartition",
     "receipt": "Ticket de caisse",
     "processingReceipt": "Analyse du ticket en cours...",
+    "receiptCurrencyTitle": "Vérifiez les montants",
+    "receiptCurrencyMessage": "Ce ticket semble être en {{receiptCurrency}}, mais le groupe est en {{groupCurrency}}. Les montants n'ont pas été convertis.",
     "receiptError": "Une erreur est survenue lors de l'analyse du ticket",
     "takePhoto": "Prendre une photo",
     "choosePhoto": "Choisir une photo",
@@ -168,6 +173,7 @@
     "invalidAmount": "Le montant est invalide",
     "enterAmount": "Veuillez entrer un montant",
     "invalidSplit": "Le partage est invalide",
+    "enterPercentage": "Au moins un pourcentage doit être supérieur à 0",
     "splitMismatch": "La somme des montants ne correspond pas au total"
   }
 }

@@ -1,3 +1,4 @@
+import { DismissTo } from "@/components/dismiss-to";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { FAB } from "@/components/fab";
@@ -253,7 +254,7 @@ const GroupScreen = React.memo(function GroupScreen() {
   }, [group, t]);
 
   if (!group || group.deletedAt) {
-    return <Redirect href="/protected" />;
+    return <DismissTo href="/protected" />;
   }
 
   const me = getMe(system, groupId);

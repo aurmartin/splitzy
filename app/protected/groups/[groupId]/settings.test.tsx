@@ -4,7 +4,7 @@ import { system } from "@/test/system-setup";
 import { buildGroup, createExpense, createGroup } from "@/test/factories";
 import { pressHeaderButton } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import { Alert, Text } from "react-native";
 import type { AlertButton } from "react-native";
 
@@ -55,6 +55,15 @@ describe("GroupSettingsScreen", () => {
     const group = getGroupRow(system, groupId)!;
     expect(group.name).toBe("Road trip");
     expect(group.members).toEqual(["Alice", "Bob", "Charlie"]);
+  });
+
+  it("goes back to the group list when the group is removed by a sync", async () => {
+    await renderSettings();
+    jest.mocked(system.supabaseConnector.selectVisibleGroupIds).mockResolvedValueOnce({ data: [], error: null });
+
+    await act(() => system.syncEngine.sync());
+
+    expect(screen).toHavePathname("/protected");
   });
 
   it("removes a member no expense refers to", async () => {

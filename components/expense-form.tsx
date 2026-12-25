@@ -1,3 +1,4 @@
+import { alertInForeground } from "@/components/alert-in-foreground";
 import { Button } from "@/components/button";
 import { AmountInput } from "@/components/amount-input";
 import { DateInput } from "@/components/date-input";
@@ -72,28 +73,18 @@ const ExpenseForm = (props: {
 
   const amountInputRef = React.useRef<TextInputInstance>(null);
 
-  const [title, setTitle] = React.useState("");
-  const [date, setDate] = React.useState(CalendarDate.today);
+  const [title, setTitle] = React.useState(expense?.title ?? "");
+  const [date, setDate] = React.useState(expense?.date ?? CalendarDate.today);
 
-  const [payerName, setPayerName] = React.useState(me);
+  const [payerName, setPayerName] = React.useState(expense?.payerName ?? me);
 
-  const [total, setTotal] = React.useState(Money.create({ amount: 0, currency: group.currency }));
-  const [split, setSplit] = React.useState<Split>(createSplit("equal", total, group.members));
+  const [total, setTotal] = React.useState(
+    expense?.splitExpense.total ?? Money.create({ amount: 0, currency: group.currency }),
+  );
+  const [split, setSplit] = React.useState<Split>(expense?.splitExpense ?? createSplit("equal", total, group.members));
 
-  const [receipt, setReceipt] = React.useState<Receipt | null>(null);
+  const [receipt, setReceipt] = React.useState<Receipt | null>(expense?.receipt ?? null);
   const [receiptLoading, setReceiptLoading] = React.useState(false);
-
-  // Fill the form with the expense values when the expense is loaded.
-  const [loadedExpense, setLoadedExpense] = React.useState<typeof expense>();
-  if (expense && expense !== loadedExpense) {
-    setLoadedExpense(expense);
-    setTitle(expense.title);
-    setPayerName(expense.payerName);
-    setTotal(expense.splitExpense.total);
-    setSplit(expense.splitExpense);
-    setDate(expense.date);
-    setReceipt(expense.receipt);
-  }
 
   const handleTypeChange = (type: Split["type"]) => {
     setSplit((split) => changeType(split, type));
@@ -196,7 +187,7 @@ const ExpenseForm = (props: {
     try {
       setReceiptLoading(true);
 
-      const receipt = await system.serverConnector.parseReceipt(imageBase64, group.currency);
+      const { receipt, detectedCurrency } = await system.serverConnector.parseReceipt(imageBase64, group.currency);
 
       setReceiptLoading(false);
       setReceipt(receipt);
@@ -204,6 +195,13 @@ const ExpenseForm = (props: {
       setTotal(receipt.total);
       setDate(CalendarDate.fromDate(receipt.date));
       setSplit(createReceiptSplit(receipt, group.members));
+
+      if (detectedCurrency && detectedCurrency !== group.currency) {
+        alertInForeground(
+          t("expense.receiptCurrencyTitle"),
+          t("expense.receiptCurrencyMessage", { receiptCurrency: detectedCurrency, groupCurrency: group.currency }),
+        );
+      }
     } catch (error) {
       if (error instanceof Error) {
         console.error(error.stack);

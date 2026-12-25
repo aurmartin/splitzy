@@ -1,10 +1,11 @@
 import EditExpenseScreen from "@/app/protected/groups/[groupId]/expenses/[expenseId]/edit";
-import { ExpensesRepository } from "@/lib/expenses/repository";
+import { ExpensesRepository, encodeExpense } from "@/lib/expenses/repository";
+import { getGroupRow } from "@/lib/groups";
 import { system } from "@/test/system-setup";
-import { buildEqualSplit, createExpense, createGroup } from "@/test/factories";
+import { buildEqualSplit, buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/test/factories";
 import { pressHeaderButton } from "@/test/header";
 import { renderRouter } from "@/test/test-utils";
-import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { useActionSheet } from "@expo/react-native-action-sheet";
 
 jest.mocked(useActionSheet).mockReturnValue({ showActionSheetWithOptions: jest.fn() });
@@ -50,6 +51,44 @@ describe("EditExpenseScreen", () => {
       expect(updated.splitExpense.total.amount).toBe(4500);
       expect(updated.splitExpense.members).toEqual(["Alice", "Bob"]);
       expect(updated.date).toBe("2025-12-24");
+    });
+  });
+
+  it("keeps what the user typed when a sync brings another expense", async () => {
+    const expense = await renderEdit();
+    await fireEvent.changeText(screen.getByLabelText("Title"), "Christmas dinner");
+
+    jest.mocked(system.supabaseConnector.pullChanges).mockResolvedValueOnce({
+      data: {
+        cursor: "1",
+        systemIdentifier: "1",
+        groups: [],
+        expenses: [buildExpenseRecord(buildGroup({ id: expense.groupId }))],
+      },
+      error: null,
+    });
+    await act(() => system.syncEngine.sync());
+
+    expect(ExpensesRepository.getGroupExpenses(system, expense.groupId)).toHaveLength(2);
+    expect(screen.getByLabelText("Title")).toHaveDisplayValue("Christmas dinner");
+  });
+
+  it("keeps the amount another member changed while the user edits the title", async () => {
+    const expense = await renderEdit();
+    const group = getGroupRow(system, expense.groupId)!;
+    const splitExpense = buildEqualSplit(group, 8000);
+    jest.mocked(system.supabaseConnector.pullChanges).mockResolvedValueOnce({
+      data: { cursor: "1", systemIdentifier: "1", groups: [], expenses: [encodeExpense({ ...expense, splitExpense })] },
+      error: null,
+    });
+    await act(() => system.syncEngine.sync());
+
+    await fireEvent.changeText(screen.getByLabelText("Title"), "Christmas dinner");
+    await pressHeaderButton("Save");
+
+    expect(ExpensesRepository.getExpense(system, expense.id)).toMatchObject({
+      title: "Christmas dinner",
+      splitExpense,
     });
   });
 

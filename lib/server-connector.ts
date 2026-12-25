@@ -13,8 +13,14 @@ type ReceiptResponse = {
     price: number;
     humanReadableDescription: string;
   }[];
+  currency: string;
   date: string;
   title: string;
+};
+
+type ParsedReceipt = {
+  receipt: Receipt;
+  detectedCurrency: Currency | null;
 };
 
 class ServerConnector {
@@ -53,7 +59,7 @@ class ServerConnector {
     return response.json();
   }
 
-  async parseReceipt(file: string, currency: Currency): Promise<Receipt> {
+  async parseReceipt(file: string, currency: Currency): Promise<ParsedReceipt> {
     const body = { file, language: i18n.language };
     const response = (await this.post("/parse-receipt", body)) as ReceiptResponse;
 
@@ -72,10 +78,13 @@ class ServerConnector {
     );
 
     return {
-      items,
-      total,
-      date: CalendarDate.toDate(CalendarDate.parse(response.date) ?? CalendarDate.today()),
-      title: response.title,
+      receipt: {
+        items,
+        total,
+        date: CalendarDate.toDate(CalendarDate.parse(response.date) ?? CalendarDate.today()),
+        title: response.title,
+      },
+      detectedCurrency: Money.isCurrency(response.currency) ? response.currency : null,
     };
   }
 }

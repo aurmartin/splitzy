@@ -22,7 +22,10 @@ const eventId = (event: RealtimeEvent) => (event.eventType === "DELETE" ? event.
 
 const recordRealtimeEvents = (connector: SupabaseConnector) => {
   const events: RealtimeEvent[] = [];
-  connector.startRealtime((event) => events.push(event));
+  connector.startRealtime(
+    (event) => events.push(event),
+    () => {},
+  );
   return events;
 };
 
@@ -225,6 +228,18 @@ describe("SupabaseConnector", () => {
       await signInUser();
 
       await waitForChannels(events, group.id);
+    });
+
+    it("receives every change made once it reports the subscription", async () => {
+      const events: RealtimeEvent[] = [];
+      const onSubscribed = jest.fn();
+      connector.startRealtime((event) => events.push(event), onSubscribed);
+      await signInUser();
+      expect(await waitUntil(() => onSubscribed.mock.calls.length === 2, 10000)).toBe(true);
+
+      await renameGroup(group.id);
+
+      await waitForEvent(events, group.id, "UPDATE");
     });
 
     describe("with a session persisted before startup", () => {

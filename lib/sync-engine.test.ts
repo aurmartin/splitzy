@@ -24,12 +24,16 @@ const buildOperationRecordFromEntity = (
   table: "groups" | "expenses",
   entity: GroupRecord | ExpenseRecord,
 ) => ({
-  id: generateId(),
   operationType: type,
   entityTable: table,
   entityId: entity.id,
   changes: JSON.stringify(entity),
   createdAt: new Date().toISOString(),
+});
+
+const sessionOf = (userId: string) => ({
+  data: { session: { ...testSession, user: { ...testSession.user, id: userId } } },
+  error: null,
 });
 
 const pulledChanges = (changes: Partial<PulledChanges> = {}) => ({
@@ -78,6 +82,23 @@ describe("init", () => {
     await expect(system.syncEngine.init()).rejects.toThrow(networkError);
 
     expect(system.supabaseConnector.startRealtime).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("network", () => {
+  it("syncs when the network comes back", async () => {
+    await system.syncEngine.dispose();
+    await system.syncEngine.init();
+    const [onNetworkChange] = jest.mocked(NetInfo.addEventListener).mock.lastCall!;
+    const setReachable = (isInternetReachable: boolean | null) =>
+      onNetworkChange({ isInternetReachable } as NetInfoState);
+    const syncs = () => jest.mocked(system.supabaseConnector.pullChanges).mock.calls.length;
+    expect(syncs()).toBe(1);
+
+    [true, false, null, true, true].forEach(setReachable);
+    await system.syncEngine.dispose();
+
+    expect(syncs()).toBe(2);
   });
 });
 
@@ -237,7 +258,6 @@ describe("pull", () => {
         .insert(tables.syncQueue)
         .values([
           {
-            id: generateId(),
             operationType: "update",
             entityTable: "groups",
             entityId: remoteGroup.id,
@@ -245,7 +265,6 @@ describe("pull", () => {
             createdAt: "2026-01-01T00:00:00.000Z",
           },
           {
-            id: generateId(),
             operationType: "update",
             entityTable: "groups",
             entityId: remoteGroup.id,
@@ -334,11 +353,17 @@ describe("pull", () => {
 });
 
 describe("session", () => {
+  afterEach(() => {
+    jest.mocked(system.supabaseConnector.getSession).mockResolvedValue(sessionOf(testSession.user.id));
+  });
+
   const signInAs = (userId: string) => {
     jest.mocked(system.supabaseConnector.setSession).mockResolvedValueOnce({
       data: { user: { ...testSession.user, id: userId }, session: null },
       error: null,
     } as never);
+
+    jest.mocked(system.supabaseConnector.getSession).mockResolvedValue(sessionOf(userId));
 
     return system.setSession({ access_token: "access-token", refresh_token: "refresh-token" });
   };
@@ -364,6 +389,26 @@ describe("session", () => {
     expect(system.db.select().from(tables.syncQueue).all()).toEqual([]);
     expect(system.supabaseConnector.pullChanges).toHaveBeenCalledWith();
     expect(getSyncState()).toEqual({ userId: "other-user", cursor: "1", systemIdentifier: "1" });
+  });
+
+  it("drops the changes being pulled for the previous user", async () => {
+    storeSyncState("41");
+    const group = buildGroupRecord();
+    let signIn!: Promise<unknown>;
+    mockPull({ cursor: "42", expenses: [buildExpenseRecord(buildGroup({ id: group.id }))] }, async () => {
+      signIn = signInAs("other-user");
+      await waitFor(() => expect(getSyncState()!.userId).toBe("other-user"));
+    });
+    mockPull({ cursor: "43", groups: [group] });
+    mockVisibleGroups(group.id);
+    mockVisibleGroups(group.id);
+
+    await system.syncEngine.sync();
+    await signIn;
+
+    expect(system.supabaseConnector.pullChanges).toHaveBeenLastCalledWith();
+    expect(localGroups()).toEqual([group]);
+    expect(localExpenses()).toEqual([]);
   });
 
   it("keeps the local data when the same user signs in again", async () => {
@@ -414,6 +459,21 @@ describe("session", () => {
 });
 
 describe("push", () => {
+  it("drops the user's changes instead of sending them with the session of another one", async () => {
+    const localGroup = createGroup(system);
+    system.db
+      .insert(tables.syncQueue)
+      .values(buildOperationRecordFromEntity("update", "groups", encodeGroup(localGroup)))
+      .run();
+    jest.mocked(system.supabaseConnector.getSession).mockResolvedValueOnce(sessionOf("other-user"));
+
+    await system.syncEngine.sync();
+
+    expect(system.supabaseConnector.update).not.toHaveBeenCalled();
+    expect(system.syncEngine.hasLocalOperations()).toBe(false);
+    expect(getSyncState()!.userId).toBe("other-user");
+  });
+
   it("should handle inserting and updating the same entity", async () => {
     // Setup
     const initialGroup = buildGroupRecord({ name: "initial group name" });
@@ -428,6 +488,23 @@ describe("push", () => {
     // Assert
     expect(system.supabaseConnector.insert).toHaveBeenCalledWith("groups", initialGroup);
     expect(system.supabaseConnector.update).toHaveBeenCalledWith("groups", initialGroup.id, updatedGroup);
+  });
+
+  it("sends the operations in the order they were made, even when the clock goes back", async () => {
+    const group = buildGroupRecord();
+    system.db
+      .insert(tables.syncQueue)
+      .values([
+        { ...buildOperationRecordFromEntity("insert", "groups", group), createdAt: "2026-01-02T00:00:00.000Z" },
+        { ...buildOperationRecordFromEntity("update", "groups", group), createdAt: "2026-01-01T00:00:00.000Z" },
+      ])
+      .run();
+
+    await system.syncEngine.sync();
+
+    const [insertOrder] = jest.mocked(system.supabaseConnector.insert).mock.invocationCallOrder;
+    const [updateOrder] = jest.mocked(system.supabaseConnector.update).mock.invocationCallOrder;
+    expect(insertOrder).toBeLessThan(updateOrder);
   });
 
   it("pulls even when Supabase refuses an operation, then fails with its error", async () => {
@@ -557,6 +634,40 @@ describe("sync requests", () => {
   });
 });
 
+const noRowUpdated = { error: { code: "PGRST116", message: "Cannot coerce the result to a single JSON object" } };
+
+describe("session lost during a push", () => {
+  const session = sessionOf(testSession.user.id);
+  const noSession = { data: { session: null }, error: null };
+  const otherSession = sessionOf("other-user");
+  const refusal = { error: { code: "42501", message: "new row violates row-level security policy" } };
+
+  const mockSessions = (...sessions: (typeof session | typeof noSession)[]) =>
+    sessions.forEach((result) => jest.mocked(system.supabaseConnector.getSession).mockResolvedValueOnce(result));
+
+  it.each([
+    ["Supabase refuses the operation", refusal, [session, noSession]],
+    ["Supabase finds no row to update", noRowUpdated, [session, noSession]],
+    ["the refused row is read back", refusal, [session, session, noSession]],
+    ["another user signs in during the request", { error: null }, [session, otherSession]],
+    ["another user signs in while the refused row is read back", refusal, [session, session, otherSession]],
+  ])("keeps the operation when %s", async (_case, answer, sessions) => {
+    const localGroup = createGroup(system);
+    system.db
+      .insert(tables.syncQueue)
+      .values(buildOperationRecordFromEntity("update", "groups", encodeGroup(localGroup)))
+      .run();
+    mockSessions(...sessions);
+    jest.mocked(system.supabaseConnector.update).mockResolvedValueOnce(answer as never);
+    jest.mocked(system.supabaseConnector.pullChanges).mockResolvedValueOnce({ data: null, ...refusal } as never);
+
+    await expect(system.syncEngine.sync()).rejects.toMatchObject(refusal.error);
+
+    expect(getGroupRow(system, localGroup.id)).toEqual(localGroup);
+    expect(system.syncEngine.hasLocalOperations()).toBe(true);
+  });
+});
+
 describe("rollback", () => {
   const refusal = { error: { code: "42501", message: "new row violates row-level security policy" } };
 
@@ -567,6 +678,17 @@ describe("rollback", () => {
       .values(buildOperationRecordFromEntity(type, "groups", localGroup))
       .run();
     jest.mocked(system.supabaseConnector[type]).mockResolvedValueOnce(refusal as never);
+  };
+
+  const queueExpenseUpdate = () => {
+    const group = createGroup(system);
+    const expense = encodeExpense(createExpense(system, group));
+    system.db
+      .insert(tables.syncQueue)
+      .values(buildOperationRecordFromEntity("update", "expenses", expense))
+      .run();
+
+    return { group, expense };
   };
 
   it("deletes the local row when Supabase doesn't have it", async () => {
@@ -589,6 +711,65 @@ describe("rollback", () => {
 
     expect(system.db.select().from(tables.groups).all()).toEqual([remoteGroup]);
     expect(system.db.select().from(tables.syncQueue).all()).toEqual([]);
+  });
+
+  it("keeps the edits made after the refused one", async () => {
+    const remoteGroup = buildGroupRecord({ name: "Remote name" });
+    queueRefusedOperation("update", { ...remoteGroup, currency: "JPY" });
+    const laterEdit = { name: "Later name" };
+    system.db.update(tables.groups).set(laterEdit).run();
+    system.db
+      .insert(tables.syncQueue)
+      .values({
+        ...buildOperationRecordFromEntity("update", "groups", remoteGroup),
+        changes: JSON.stringify(laterEdit),
+      })
+      .run();
+    jest
+      .mocked(system.supabaseConnector.selectSingle)
+      .mockResolvedValueOnce({ data: remoteGroup, error: null } as never);
+    mockVisibleGroups(remoteGroup.id);
+
+    await system.syncEngine.sync();
+
+    expect(localGroups()).toEqual([{ ...remoteGroup, ...laterEdit }]);
+  });
+
+  it("drops the edit of an expense whose group the user left on another device", async () => {
+    queueExpenseUpdate();
+    jest.mocked(system.supabaseConnector.update).mockResolvedValueOnce(noRowUpdated as never);
+
+    await system.syncEngine.sync();
+
+    expect(localExpenses()).toEqual([]);
+    expect(system.syncEngine.hasLocalOperations()).toBe(false);
+  });
+
+  it("gets a refused expense back when the user joins its group again before the next pull", async () => {
+    const { group, expense } = queueExpenseUpdate();
+    jest.mocked(system.supabaseConnector.update).mockResolvedValueOnce(noRowUpdated as never);
+    jest.mocked(system.supabaseConnector.pullChanges).mockRejectedValueOnce(new Error("Network request failed"));
+    await expect(system.syncEngine.sync()).rejects.toThrow("Network request failed");
+    expect(localExpenses()).toEqual([]);
+
+    jest
+      .mocked(system.supabaseConnector.pullChanges)
+      .mockImplementationOnce(async (since) =>
+        pulledChanges(since === undefined ? { groups: [encodeGroup(group)], expenses: [expense] } : {}),
+      );
+    await system.syncEngine.sync();
+
+    expect(localExpenses()).toEqual([expense]);
+  });
+
+  it("keeps an update that found no row although the user can read it", async () => {
+    const { expense } = queueExpenseUpdate();
+    jest.mocked(system.supabaseConnector.update).mockResolvedValueOnce(noRowUpdated as never);
+    jest.mocked(system.supabaseConnector.selectSingle).mockResolvedValueOnce({ data: expense, error: null } as never);
+
+    await expect(system.syncEngine.sync()).rejects.toThrow("The update found no row, but the row exists");
+
+    expect(system.syncEngine.hasLocalOperations()).toBe(true);
   });
 
   it("keeps the local row and its operation when Supabase can't be read", async () => {
@@ -629,6 +810,16 @@ describe("realtime", () => {
     emitChange();
     await waitFor(() => expect(getGroupRow(system, localGroup.id)!.name).toBe("Pulled name"));
     expect(system.supabaseConnector.pullChanges).toHaveBeenLastCalledWith("1");
+  });
+
+  it("syncs each time realtime subscribes, to catch the changes made while it was disconnected", async () => {
+    await system.syncEngine.init();
+    const [[, onSubscribed]] = jest.mocked(system.supabaseConnector.startRealtime).mock.calls;
+
+    onSubscribed();
+    await system.syncEngine.sync();
+
+    expect(system.supabaseConnector.pullChanges).toHaveBeenCalledTimes(3);
   });
 
   it("serves the events received during a sync with one sync after it", async () => {
