@@ -69,6 +69,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         photosPermission: "The app accesses your photos to scan receipts.",
         cameraPermission: "The app accesses your camera to scan receipts.",
+        microphonePermission: false,
       },
     ],
   ],
