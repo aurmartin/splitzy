@@ -1,7 +1,7 @@
 import { CalendarDate } from "@/lib/calendar-date";
 import GroupScreen from "@/app/protected/groups/[groupId]/index";
 import { tables } from "@/lib/db/schema";
-import { encodeGroup, removeMe, setMe } from "@/lib/groups";
+import { encodeGroup, getMe, removeMe, setMe } from "@/lib/groups";
 import { formatDate } from "@/lib/locale";
 import { system } from "@/test/system-setup";
 import { buildExpenseRecord, buildGroup, createExpense, createGroup } from "@/test/factories";
@@ -28,7 +28,6 @@ const routerContext = {
   "/protected/index": () => <Text>Group list</Text>,
   "/protected/groups/[groupId]/settings": () => <Text>Settings</Text>,
   "/protected/groups/[groupId]/index": () => <GroupScreen />,
-  "/protected/groups/[groupId]/set-me": () => <Text>Set me</Text>,
   "/protected/groups/[groupId]/new-expense": function NewExpense() {
     const { scan } = useLocalSearchParams<{ scan?: string }>();
     return <Text>{scan === "1" ? "Scan receipt" : "New expense"}</Text>;
@@ -49,20 +48,24 @@ describe("GroupScreen", () => {
     expect(getHeaderItemLabels().sort()).toEqual(["Group settings", "Share"]);
   });
 
-  it("should redirect to set-me if me is not set", async () => {
+  it("should ask who the user is, then show the group", async () => {
     removeMe(system, "test-group-id");
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,
     });
-    screen.getByText("Set me");
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Bob" }));
+
+    screen.getByText("Reimbursements");
+    expect(getMe(system, "test-group-id")).toBe("Bob");
   });
 
-  it("should redirect to set-me if me was removed from the members", async () => {
+  it("should ask who the user is if me was removed from the members", async () => {
     setMe(system, "test-group-id", "Charlie");
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,
     });
-    screen.getByText("Set me");
+    screen.getByText("Tell us who you are in this group:");
   });
 
   it("should redirect to the group list if group is not found", async () => {

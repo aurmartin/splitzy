@@ -3,6 +3,7 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { FAB } from "@/components/fab";
 import { Screen } from "@/components/screen";
+import { SetMe } from "@/components/set-me";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
 import { Text } from "@/components/text";
@@ -13,13 +14,13 @@ import { Env } from "@/lib/env";
 import { ReimbursementService, useAmounts, useExpenses } from "@/lib/expenses";
 import type { Reimbursement, Expense } from "@/lib/expenses";
 import type { Group } from "@/lib/groups";
-import { useGroup, useMe, getMe } from "@/lib/groups";
+import { useGroup, useMe, getMe, setMe } from "@/lib/groups";
 import { CalendarDate } from "@/lib/calendar-date";
 import { formatDate, getDeviceLocale } from "@/lib/locale";
 import { Money } from "@/lib/money";
 import { useColors } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { Redirect, router, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { router, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -228,6 +229,12 @@ const GroupScreen = React.memo(function GroupScreen() {
   const system = useSystem();
   const { t } = useTranslation();
   const colors = useColors();
+  const [me, setLocalMe] = React.useState(() => getMe(system, groupId));
+
+  const selectMe = (member: string) => {
+    setMe(system, groupId, member);
+    setLocalMe(member);
+  };
 
   const shareGroup = React.useCallback(() => {
     if (!group) {
@@ -257,9 +264,8 @@ const GroupScreen = React.memo(function GroupScreen() {
     return <DismissTo href="/protected" />;
   }
 
-  const me = getMe(system, groupId);
   if (me === null || !group.members.includes(me)) {
-    return <Redirect href={`/protected/groups/${groupId}/set-me`} />;
+    return <SetMe group={group} onSelect={selectMe} />;
   }
 
   return (
