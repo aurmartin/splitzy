@@ -1,5 +1,6 @@
 import NewExpenseScreen from "@/app/protected/groups/[groupId]/new-expense";
-import { tables } from "@/lib/db/schema";
+import { acceptReceiptSharing, confirmReceiptSharing } from "@/components/confirm-receipt-sharing";
+import { authStorageTable, tables } from "@/lib/db/schema";
 import { system } from "@/test/system-setup";
 import { buildGroup, buildReceipt, createGroup } from "@/test/factories";
 import { pressHeaderButton } from "@/test/header";
@@ -13,6 +14,7 @@ import { Money } from "@/lib/money";
 import { ServerConnector } from "@/lib/server-connector";
 import * as ImagePicker from "expo-image-picker";
 import { Alert, Text } from "react-native";
+import type { AlertButton } from "react-native";
 
 const showActionSheetWithOptions = jest.fn();
 jest.mocked(useActionSheet).mockReturnValue({
@@ -21,6 +23,7 @@ jest.mocked(useActionSheet).mockReturnValue({
 
 beforeEach(() => {
   createGroup(system, { id: "test-group-id" }, { me: "Alice" });
+  acceptReceiptSharing(system);
 });
 
 afterEach(() => {
@@ -139,6 +142,39 @@ describe("NewExpenseScreen", () => {
     expect(ImagePicker.launchCameraAsync).toHaveBeenCalled();
     expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
     expect(showActionSheetWithOptions).not.toHaveBeenCalled();
+  });
+
+  describe("before the first scan", () => {
+    const alert = jest.spyOn(Alert, "alert");
+
+    const scanAndAnswer = async (buttonText: string) => {
+      system.db.delete(authStorageTable).run();
+      jest.mocked(ImagePicker.launchCameraAsync).mockClear();
+      alert.mockImplementation((_title, _message, buttons?: AlertButton[]) => {
+        buttons?.find((button) => button.text === buttonText)?.onPress?.();
+      });
+      await renderRouter(routerContext, system, { initialUrl: `${newExpenseScreenUrl}?scan=1` });
+    };
+
+    afterEach(() => {
+      alert.mockReset();
+    });
+
+    it("asks to send the photo to Google, only once", async () => {
+      await scanAndAnswer("Continue");
+
+      await screen.findByDisplayValue("Test receipt");
+      expect(await confirmReceiptSharing(system)).toBe(true);
+      expect(alert.mock.calls.map(([title]) => title)).toEqual(["Send the photo to Google?"]);
+    });
+
+    it("doesn't take a photo when the user refuses", async () => {
+      await scanAndAnswer("Cancel");
+
+      screen.getByRole("button", { name: /Scan a receipt/ });
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
+    });
   });
 
   it("should fall back to the photo library when the camera is unavailable", async () => {

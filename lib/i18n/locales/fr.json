@@ -2,6 +2,7 @@
   "common": {
     "cancel": "Annuler",
     "confirm": "Confirmer",
+    "continue": "Continuer",
     "delete": "Supprimer",
     "save": "Enregistrer",
     "error": "Une erreur est survenue",
@@ -124,6 +125,8 @@
     "split": "Répartition",
     "receipt": "Ticket de caisse",
     "processingReceipt": "Analyse du ticket en cours...",
+    "receiptSharingTitle": "Envoyer la photo à Google ?",
+    "receiptSharingMessage": "Pour lire un ticket, Splitzy envoie sa photo à Google (Gemini). Splitzy ne la conserve pas.",
     "receiptCurrencyTitle": "Vérifiez les montants",
     "receiptCurrencyMessage": "Ce ticket semble être en {{receiptCurrency}}, mais le groupe est en {{groupCurrency}}. Les montants n'ont pas été convertis.",
     "receiptError": "Une erreur est survenue lors de l'analyse du ticket",

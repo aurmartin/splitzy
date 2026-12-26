@@ -1,6 +1,7 @@
 import { alertInForeground } from "@/components/alert-in-foreground";
 import { Button } from "@/components/button";
 import { AmountInput } from "@/components/amount-input";
+import { confirmReceiptSharing } from "@/components/confirm-receipt-sharing";
 import { DateInput } from "@/components/date-input";
 import { SplitInput, changeTotal, changeType, createReceiptSplit, createSplit } from "@/components/split-input";
 import { useSystem } from "@/components/system-provider";
@@ -133,6 +134,10 @@ const ExpenseForm = (props: {
     });
 
   const pickReceipt = async (open: () => Promise<ImagePicker.ImagePickerResult | null>) => {
+    if (!(await confirmReceiptSharing(system))) {
+      return;
+    }
+
     try {
       const result = await open();
       if (result) await processReceiptImage(result);

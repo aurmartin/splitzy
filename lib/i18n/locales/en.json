@@ -2,6 +2,7 @@
   "common": {
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "continue": "Continue",
     "delete": "Delete",
     "save": "Save",
     "error": "An error occurred",
@@ -124,6 +125,8 @@
     "split": "Split",
     "receipt": "Receipt",
     "processingReceipt": "Scanning the receipt...",
+    "receiptSharingTitle": "Send the photo to Google?",
+    "receiptSharingMessage": "To read a receipt, Splitzy sends its photo to Google (Gemini). Splitzy doesn't keep it.",
     "receiptCurrencyTitle": "Check the amounts",
     "receiptCurrencyMessage": "This receipt seems to be in {{receiptCurrency}}, but the group is in {{groupCurrency}}. The amounts were not converted.",
     "receiptError": "An error occurred while scanning the receipt",
