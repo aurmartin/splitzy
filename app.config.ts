@@ -18,7 +18,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   assetBundlePatterns: ["**/*"],
   ios: {
-    supportsTablet: true,
     bundleIdentifier: Env.BUNDLE_ID,
     appleTeamId: "AVS7SR2AV8",
     config: {

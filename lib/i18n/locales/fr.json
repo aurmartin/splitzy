@@ -74,6 +74,7 @@
   },
   "settings": {
     "title": "Réglages",
+    "privacy": "Confidentialité",
     "deleteAccount": "Supprimer mon compte",
     "deleteAccountTitle": "Supprimer votre compte ?",
     "deleteAccountMessage": "Votre compte et les groupes que personne d'autre n'a rejoints seront supprimés définitivement. Dans les groupes partagés, votre nom et les dépenses restent visibles pour les autres membres.",

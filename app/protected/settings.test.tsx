@@ -1,11 +1,12 @@
 import SettingsScreen from "@/app/protected/settings";
 import { groupsTable, syncStateTable } from "@/lib/db/schema";
+import { Env } from "@/lib/env";
 import { system } from "@/test/system-setup";
 import { createGroup } from "@/test/factories";
 import { renderRouter } from "@/test/test-utils";
 import { screen, userEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
-import { Alert, Text } from "react-native";
+import { Alert, Linking, Text } from "react-native";
 import type { AlertButton } from "react-native";
 
 const alert = jest.spyOn(Alert, "alert");
@@ -36,6 +37,16 @@ describe("SettingsScreen", () => {
 
   afterEach(() => {
     alert.mockReset();
+  });
+
+  it("opens the privacy page", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue();
+    await renderRouter(routerContext, system, { initialUrl: "/protected/settings" });
+
+    await userEvent.setup().press(screen.getByText("Privacy"));
+
+    expect(openURL).toHaveBeenCalledWith(`${Env.SERVER_URL}/privacy`);
+    openURL.mockRestore();
   });
 
   it("deletes the account and the local data once confirmed", async () => {

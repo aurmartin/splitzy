@@ -23,6 +23,7 @@ if (Env.APP_ENV !== "development") {
   Sentry.init({
     dsn: "https://3aee514840b1dc9932c41c86ef30e6cb@o4507203999694848.ingest.de.sentry.io/4508896492060752",
     environment: Env.APP_ENV,
+    enableAutoSessionTracking: false,
 
     // uncomment the line below to enable Spotlight (https://spotlightjs.com)
     // spotlight: __DEV__,

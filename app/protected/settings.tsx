@@ -3,9 +3,11 @@ import { confirm } from "@/components/confirm";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
+import { Env } from "@/lib/env";
 import { Stack, useRouter } from "expo-router";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { Linking, View } from "react-native";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -39,9 +41,14 @@ export default function SettingsScreen() {
     <Screen>
       <Stack.Title>{t("settings.title")}</Stack.Title>
 
-      <Button type="destructive" onPress={handleDeleteAccount}>
-        {t("settings.deleteAccount")}
-      </Button>
+      <View style={{ gap: 8 }}>
+        <Button type="secondary" onPress={() => Linking.openURL(`${Env.SERVER_URL}/privacy`)}>
+          {t("settings.privacy")}
+        </Button>
+        <Button type="destructive" onPress={handleDeleteAccount}>
+          {t("settings.deleteAccount")}
+        </Button>
+      </View>
     </Screen>
   );
 }

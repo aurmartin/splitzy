@@ -1,8 +1,9 @@
-import express, { type ErrorRequestHandler, type RequestHandler } from "express";
+import express, { type ErrorRequestHandler, type Request, type RequestHandler } from "express";
 import { createClient } from "@supabase/supabase-js";
 import morgan from "morgan";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { invitationPage } from "./invitation-page.js";
+import { privacyPage } from "./privacy-page.js";
 import { takeScan } from "./scan-limit.js";
 
 const bind_ip = process.env.SERVER_BIND_IP;
@@ -96,6 +97,9 @@ app.use(morgan("tiny"));
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+const pageLanguage = (req: Pick<Request, "acceptsLanguages">) =>
+  req.acceptsLanguages("en", "fr") === "fr" ? "fr" : "en";
+
 const createInvitationPageHandler = (
   scheme: string,
   installUrls: { ios?: string; android?: string } = {},
@@ -115,7 +119,7 @@ const createInvitationPageHandler = (
 
     res.vary("Accept-Language, User-Agent").send(
       invitationPage({
-        language: req.acceptsLanguages("en", "fr") === "fr" ? "fr" : "en",
+        language: pageLanguage(req),
         openUrl: `${scheme}://protected/groups/${groupId}/import`,
         iosInstallUrl: isAndroid ? undefined : installUrls.ios,
         androidInstallUrl: isIos ? undefined : installUrls.android,
@@ -133,6 +137,10 @@ app.get(
     android: process.env.ANDROID_INSTALL_URL,
   }),
 );
+
+app.get("/privacy", (req, res) => {
+  res.vary("Accept-Language").send(privacyPage(pageLanguage(req)));
+});
 
 const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },

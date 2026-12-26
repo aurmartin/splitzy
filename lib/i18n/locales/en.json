@@ -74,6 +74,7 @@
   },
   "settings": {
     "title": "Settings",
+    "privacy": "Privacy",
     "deleteAccount": "Delete my account",
     "deleteAccountTitle": "Delete your account?",
     "deleteAccountMessage": "Your account and the groups nobody else has joined will be permanently deleted. In shared groups, your name and the expenses stay visible to the other members.",
