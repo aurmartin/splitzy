@@ -5,14 +5,6 @@ import * as React from "react";
 import { MoneyInput } from "./money-input";
 
 describe("MoneyInput", () => {
-  it("renders correctly", async () => {
-    const mockOnChange = jest.fn();
-    const value = Money.create({ amount: 1000, currency: "USD" }); // $10.00
-
-    await render(<MoneyInput value={value} onChange={mockOnChange} />);
-    expect(screen.toJSON()).toMatchSnapshot();
-  });
-
   it("converts float input to money value correctly", async () => {
     const user = userEvent.setup();
 

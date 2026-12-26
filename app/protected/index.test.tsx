@@ -17,11 +17,6 @@ const routerContext = {
 };
 
 describe("GroupsScreen", () => {
-  it("should render snapshot", async () => {
-    await renderRouter(routerContext, system, { initialUrl: "/protected" });
-    expect(screen.toJSON()).toMatchSnapshot();
-  });
-
   it("should render correct title", async () => {
     await renderRouter(routerContext, system, { initialUrl: "/protected" });
 

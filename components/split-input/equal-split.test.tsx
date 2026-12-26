@@ -5,7 +5,7 @@ import { Money } from "@/lib/money";
 
 describe("EqualSplit", () => {
   describe("EqualSplitInput", () => {
-    it("renders correctly", async () => {
+    it("displays each member and their share", async () => {
       const mockSplit = {
         type: "equal" as const,
         total: Money.create({ amount: 2000, currency: "USD" }),
@@ -13,7 +13,9 @@ describe("EqualSplit", () => {
       };
 
       await render(<EqualSplitInput value={mockSplit} />);
-      expect(screen.toJSON()).toMatchSnapshot();
+      expect(screen.getByText("user1")).toBeOnTheScreen();
+      expect(screen.getByText("user2")).toBeOnTheScreen();
+      expect(screen.getAllByText("$10.00")).toHaveLength(2);
     });
   });
 

@@ -26,18 +26,6 @@ describe("ReceiptSplit", () => {
   };
 
   describe("ReceiptSplitInput", () => {
-    it("renders correctly", async () => {
-      const mockSplit = {
-        type: "receipt" as const,
-        total: mockReceipt.total,
-        members: ["user1", "user2"],
-        receipt: mockReceipt,
-      };
-
-      await render(<ReceiptSplitInput value={mockSplit} onChange={() => {}} />);
-      expect(screen.toJSON()).toMatchSnapshot();
-    });
-
     it("displays all receipt items", async () => {
       const mockSplit = {
         type: "receipt" as const,

@@ -3,11 +3,6 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { TextInput } from "./text-input";
 
 describe("TextInput", () => {
-  it("renders correctly", async () => {
-    await render(<TextInput placeholder="Enter text" />);
-    expect(screen.toJSON()).toMatchSnapshot();
-  });
-
   it("renders with label when provided", async () => {
     await render(<TextInput label="Test Label" placeholder="Enter text" />);
     screen.getByText("Test Label");

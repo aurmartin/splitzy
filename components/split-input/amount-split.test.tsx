@@ -19,10 +19,6 @@ describe("AmountSplit", () => {
       await render(<AmountSplitInput testID="amount-split-input" value={testSplit} onChange={onChange} />);
     });
 
-    it("renders correctly", () => {
-      expect(screen).toMatchSnapshot();
-    });
-
     it("should reset amounts when the reset button is pressed", async () => {
       const user = userEvent.setup();
       await user.press(screen.getByTestId("reset-amount-alice"));

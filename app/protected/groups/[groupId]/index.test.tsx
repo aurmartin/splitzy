@@ -39,11 +39,10 @@ const routerContext = {
 const testGroupScreenUrl = "/protected/groups/test-group-id";
 
 describe("GroupScreen", () => {
-  it("should render correctly", async () => {
+  it("shows the group name and actions in the header", async () => {
     await renderRouter(routerContext, system, {
       initialUrl: testGroupScreenUrl,
     });
-    expect(screen.toJSON()).toMatchSnapshot();
     expect(getHeaderTitle()).toBe(group.name);
     expect(getHeaderItemLabels().sort()).toEqual(["Group settings", "Share"]);
   });

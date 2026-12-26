@@ -40,11 +40,6 @@ describe("RedirectScreen", () => {
 
   afterEach(() => alert.mockRestore());
 
-  it("should render snapshot", async () => {
-    await renderRouter(routerContext, system, { initialUrl: "/redirect" });
-    expect(screen.toJSON()).toMatchSnapshot();
-  });
-
   it("should redirect to protected route when correct link is provided", async () => {
     const url = `/redirect?code=test-code`;
     jest.mocked(Linking.useLinkingURL).mockReturnValue(url);

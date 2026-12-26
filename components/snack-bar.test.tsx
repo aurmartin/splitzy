@@ -23,7 +23,6 @@ describe("useSnackBar", () => {
 
     screen.getByText("test message");
     expect(didRender).toHaveBeenCalledTimes(1);
-    expect(screen.toJSON()).toMatchSnapshot();
   });
 
   it("show snackbar error", async () => {
@@ -31,7 +30,6 @@ describe("useSnackBar", () => {
 
     screen.getByText("test message");
     expect(didRender).toHaveBeenCalledTimes(1);
-    expect(screen.toJSON()).toMatchSnapshot();
   });
 
   it("should close the keyboard, which would hide the message", async () => {

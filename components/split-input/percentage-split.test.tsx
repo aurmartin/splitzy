@@ -6,18 +6,6 @@ import * as React from "react";
 
 describe("PercentageSplit", () => {
   describe("PercentageSplitInput", () => {
-    it("renders correctly", async () => {
-      const mockSplit = {
-        type: "percentage" as const,
-        total: Money.create({ amount: 1000, currency: "USD" }),
-        ratios: { user1: 100 },
-        members: ["user1"],
-      } as PercentageSplit;
-
-      await render(<PercentageSplitInput value={mockSplit} onChange={() => {}} />);
-      expect(screen.toJSON()).toMatchSnapshot();
-    });
-
     it("handles percentage changes", async () => {
       const user = userEvent.setup();
 

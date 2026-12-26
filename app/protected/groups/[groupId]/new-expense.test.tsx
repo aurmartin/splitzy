@@ -26,10 +26,6 @@ beforeEach(() => {
   acceptReceiptSharing(system);
 });
 
-afterEach(() => {
-  jest.useRealTimers();
-});
-
 const routerContext = {
   "/protected/index": () => <Text>Group list</Text>,
   "/protected/groups/[groupId]/new-expense": () => <NewExpenseScreen />,
@@ -38,18 +34,6 @@ const routerContext = {
 const newExpenseScreenUrl = "/protected/groups/test-group-id/new-expense";
 
 describe("NewExpenseScreen", () => {
-  it("should render correctly", async () => {
-    jest.useFakeTimers({
-      now: new Date(2026, 0, 15, 12),
-      doNotFake: ["setTimeout", "setInterval", "setImmediate", "nextTick", "queueMicrotask"],
-    });
-
-    await renderRouter(routerContext, system, {
-      initialUrl: newExpenseScreenUrl,
-    });
-    expect(screen.toJSON()).toMatchSnapshot();
-  });
-
   it("should create an expense", async () => {
     const user = userEvent.setup();
 

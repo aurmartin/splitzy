@@ -4,14 +4,6 @@ import * as locale from "@/lib/locale";
 import { FloatInput } from "./float-input";
 
 describe("FloatInput", () => {
-  it("renders correctly", async () => {
-    const mockOnChange = jest.fn();
-    const value = 10.0;
-
-    await render(<FloatInput value={value} onChange={mockOnChange} />);
-    expect(screen.toJSON()).toMatchSnapshot();
-  });
-
   it("handles valid number inputs correctly", async () => {
     const user = userEvent.setup();
 

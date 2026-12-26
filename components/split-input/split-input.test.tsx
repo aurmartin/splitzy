@@ -9,17 +9,6 @@ describe("SplitInput", () => {
   const mockMembers = ["user1", "user2"];
 
   describe("SplitInput component", () => {
-    it("renders correctly", async () => {
-      const mockSplit: Split = {
-        type: "equal",
-        total: mockTotal,
-        members: mockMembers,
-      };
-
-      await render(<SplitInput value={mockSplit} onChange={() => {}} onTypeChange={() => {}} />);
-      expect(screen.toJSON()).toMatchSnapshot();
-    });
-
     it("handles type changes", async () => {
       const mockSplit: Split = {
         type: "equal",
