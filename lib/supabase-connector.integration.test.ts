@@ -221,6 +221,27 @@ describe("SupabaseConnector", () => {
     });
   });
 
+  describe("deleteAccount", () => {
+    it("fails without a session", async () => {
+      await expect(connector.deleteAccount()).rejects.toMatchObject({ code: "42501" });
+    });
+
+    it("deletes the user and the groups nobody else joined, then signs out", async () => {
+      await signInUser();
+      await admin.from("members").insert({ user_id: user.id, group_id: otherGroup.id });
+
+      await connector.deleteAccount();
+
+      const { data: remainingUser } = await admin.auth.admin.getUserById(user.id);
+      const { data: groups } = await admin.from("groups").select("id").in("id", [group.id, otherGroup.id]);
+      const { data: members } = await admin.from("members").select("user_id").eq("group_id", otherGroup.id);
+      expect(remainingUser.user).toBeNull();
+      expect(groups).toEqual([{ id: otherGroup.id }]);
+      expect(members).toEqual([{ user_id: otherUser.id }]);
+      expect(connector.hasLocalSession()).toBe(false);
+    });
+  });
+
   describe("realtime", () => {
     it("receives changes once the user signs in after startup", async () => {
       const events = recordRealtimeEvents(connector);

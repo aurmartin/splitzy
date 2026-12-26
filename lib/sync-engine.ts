@@ -224,12 +224,12 @@ class SyncEngine {
     }
   }
 
-  switchToUser(userId: string) {
+  switchToUser(userId: string | null) {
     if (this.getSyncState().userId === userId) {
       return;
     }
 
-    logger.info("Another user signed in, clearing the local data");
+    logger.info("The user changed, clearing the local data");
 
     this.db.transaction((tx) => {
       tx.delete(groupsTable).run();

@@ -157,6 +157,11 @@ export class System {
     return this.signIn(() => this.supabaseConnector.setSession(session));
   }
 
+  async deleteAccount() {
+    await this.supabaseConnector.deleteAccount();
+    this.syncEngine.switchToUser(null);
+  }
+
   private async signIn(authenticate: () => Promise<AuthResponse>) {
     // Opening the magic link brings the app back from Mail or Safari, and iOS often fails the
     // first request after that with "The network connection was lost".

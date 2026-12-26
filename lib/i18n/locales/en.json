@@ -72,6 +72,13 @@
     "welcome": "Welcome to the group {{name}}! 👋",
     "prompt": "Tell us who you are in this group:"
   },
+  "settings": {
+    "title": "Settings",
+    "deleteAccount": "Delete my account",
+    "deleteAccountTitle": "Delete your account?",
+    "deleteAccountMessage": "Your account and the groups nobody else has joined will be permanently deleted. In shared groups, your name and the expenses stay visible to the other members.",
+    "deleteAccountError": "Couldn't delete the account. Check your connection."
+  },
   "groupSettings": {
     "title": "Group settings",
     "nameLabel": "Group name",

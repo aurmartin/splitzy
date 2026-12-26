@@ -60,6 +60,8 @@ jest.spyOn(SupabaseConnector.prototype, "leaveGroup").mockResolvedValue({
   statusText: "No Content",
 });
 
+jest.spyOn(SupabaseConnector.prototype, "deleteAccount").mockResolvedValue();
+
 jest.spyOn(SupabaseConnector.prototype, "signInWithOtp").mockResolvedValue({
   error: null,
   data: { user: null, session: null },

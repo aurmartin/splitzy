@@ -288,11 +288,42 @@ exports[`GroupsScreen should render snapshot 1`] = `
             direction="ltr"
             disableBackButtonMenu={false}
             experimental_userInterfaceStyle="light"
+            headerRightBarButtonItems={
+              [
+                {
+                  "accessibilityLabel": "Settings",
+                  "badge": undefined,
+                  "buttonId": "0-right",
+                  "icon": {
+                    "name": "gearshape",
+                    "type": "sfSymbol",
+                  },
+                  "imageSource": undefined,
+                  "index": 0,
+                  "onPress": [Function],
+                  "selected": false,
+                  "sfSymbolName": "gearshape",
+                  "sharesBackground": true,
+                  "templateSource": undefined,
+                  "tintColor": undefined,
+                  "title": "",
+                  "titleStyle": {
+                    "color": undefined,
+                    "fontFamily": "System",
+                    "fontWeight": "400",
+                  },
+                  "type": "button",
+                  "xcassetName": undefined,
+                },
+              ]
+            }
             hidden={false}
             hideBackButton={false}
             hideShadow={true}
             largeTitleHideShadow={false}
             legacyTopInsetBehavior={false}
+            onPressHeaderBarButtonItem={[Function]}
+            onPressHeaderBarButtonMenuItem={[Function]}
             pointerEvents="box-none"
             style={
               {

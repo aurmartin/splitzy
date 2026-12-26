@@ -1,5 +1,6 @@
 import { Card } from "@/components/card";
 import { FAB } from "@/components/fab";
+import { HeaderActions } from "@/components/header-actions";
 import { Screen } from "@/components/screen";
 import { useSnackBar } from "@/components/snack-bar";
 import { useSystem } from "@/components/system-provider";
@@ -76,6 +77,11 @@ export default function GroupsScreen() {
 
   return (
     <Screen>
+      <HeaderActions
+        actions={[
+          { label: t("settings.title"), icon: "settings", onPress: () => router.navigate("/protected/settings") },
+        ]}
+      />
       <Groups />
 
       {Platform.OS === "ios" ? (

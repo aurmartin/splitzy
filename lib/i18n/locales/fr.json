@@ -72,6 +72,13 @@
     "welcome": "Bienvenue dans le groupe {{name}} ! 👋",
     "prompt": "Dites-nous qui vous êtes dans ce groupe :"
   },
+  "settings": {
+    "title": "Réglages",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteAccountTitle": "Supprimer votre compte ?",
+    "deleteAccountMessage": "Votre compte et les groupes que personne d'autre n'a rejoints seront supprimés définitivement. Dans les groupes partagés, votre nom et les dépenses restent visibles pour les autres membres.",
+    "deleteAccountError": "Impossible de supprimer le compte. Vérifiez votre connexion."
+  },
   "groupSettings": {
     "title": "Paramètres du groupe",
     "nameLabel": "Nom du groupe",

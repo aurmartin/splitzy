@@ -2,7 +2,7 @@ import { Text } from "@/components/text";
 import { encodeGroup } from "@/lib/groups";
 import { system } from "@/test/system-setup";
 import { createGroup } from "@/test/factories";
-import { getHeaderTitle } from "@/test/header";
+import { getHeaderTitle, pressHeaderButton } from "@/test/header";
 import { getToolbarItemLabels, pressToolbarButton } from "@/test/toolbar";
 import { Platform } from "react-native";
 import { renderRouter } from "@/test/test-utils";
@@ -13,6 +13,7 @@ const routerContext = {
   "/protected/index": () => <GroupsScreen />,
   "/protected/groups/:id": () => <Text>Group Details</Text>,
   "/protected/groups/new": () => <Text>New Group</Text>,
+  "/protected/settings": () => <Text>Settings screen</Text>,
 };
 
 describe("GroupsScreen", () => {
@@ -25,6 +26,14 @@ describe("GroupsScreen", () => {
     await renderRouter(routerContext, system, { initialUrl: "/protected" });
 
     expect(getHeaderTitle()).toBe("Splitzy Dev");
+  });
+
+  it("should open the settings", async () => {
+    await renderRouter(routerContext, system, { initialUrl: "/protected" });
+
+    await pressHeaderButton("Settings");
+
+    screen.getByText("Settings screen");
   });
 
   it("should render groups", async () => {

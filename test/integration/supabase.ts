@@ -47,7 +47,7 @@ const deleteUsersAndTheirGroups = async (userIds: string[]) => {
 
   for (const userId of userIds) {
     const { error: userError } = await admin.auth.admin.deleteUser(userId);
-    if (userError) {
+    if (userError && userError.code !== "user_not_found") {
       throw userError;
     }
   }
