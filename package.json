@@ -1,7 +1,7 @@
 {
   "name": "spezio",
   "main": "expo-router/entry",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "scripts": {
     "start": "EXPO_NO_DOTENV=1 expo start --scheme spezio-dev",
     "android": "EXPO_NO_DOTENV=1 expo run:android",
