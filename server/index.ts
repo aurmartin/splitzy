@@ -128,11 +128,11 @@ const createInvitationPageHandler = (
   };
 };
 
-app.get("/dev/groups/:groupId/import", createInvitationPageHandler("splitzy-dev"));
-app.get("/preview/groups/:groupId/import", createInvitationPageHandler("splitzy-preview"));
+app.get("/dev/groups/:groupId/import", createInvitationPageHandler("spezio-dev"));
+app.get("/preview/groups/:groupId/import", createInvitationPageHandler("spezio-preview"));
 app.get(
   "/groups/:groupId/import",
-  createInvitationPageHandler("splitzy", {
+  createInvitationPageHandler("spezio", {
     ios: process.env.IOS_INSTALL_URL,
     android: process.env.ANDROID_INSTALL_URL,
   }),

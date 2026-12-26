@@ -1,15 +1,15 @@
-# Splitzy
+# Spezio
 
-[![Unit Tests](https://github.com/aurmartin/splitzy/actions/workflows/ci.yml/badge.svg)](https://github.com/aurmartin/splitzy/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/aurmartin/splitzy/graph/badge.svg?token=HMW2DSCAOV)](https://codecov.io/gh/aurmartin/splitzy)
+[![Unit Tests](https://github.com/aurmartin/spezio/actions/workflows/ci.yml/badge.svg)](https://github.com/aurmartin/spezio/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/aurmartin/spezio/graph/badge.svg?token=HMW2DSCAOV)](https://codecov.io/gh/aurmartin/spezio)
 
 A local-first, AI-powered expense splitting app that works offline. Built with React Native and Expo.
 
 ## Screenshots
 
 <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-  <img src="assets/images/splitzy-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 1.png" width="200" />
-  <img src="assets/images/splitzy-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 2.png" width="200" />
-  <img src="assets/images/splitzy-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 3.png" width="200" />
+  <img src="assets/images/spezio-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 1.png" width="200" />
+  <img src="assets/images/spezio-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 2.png" width="200" />
+  <img src="assets/images/spezio-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 3.png" width="200" />
 </div>
 
 ## Features
@@ -31,7 +31,7 @@ A local-first, AI-powered expense splitting app that works offline. Built with R
 
 Run `mise install --locked` from the repository root to install the Node.js and npm versions used by CI. The version ranges live in `mise.toml` and the exact versions in `mise.lock`. Run `mise lock --bump` to update the lockfile within those ranges.
 
-From the repository root, run `npm run build:server -- -t splitzy-server` to build the server image locally.
+From the repository root, run `npm run build:server -- -t spezio-server` to build the server image locally.
 
 ## Invitation links
 
@@ -44,7 +44,7 @@ In development the app talks to a local Supabase stack: `.env.development` point
 ```bash
 npm run db:start     # start the local stack and apply the migrations
 npm run ios          # build and run the app as usual
-npm run db:login     # sign in as dev@splitzy.local in the booted iOS simulator
+npm run db:login     # sign in as dev@spezio.local in the booted iOS simulator
 ```
 
 - `npm run db:login -- [email] [simulator]` creates the user if needed, signs in with a magic link token through the admin API and opens the app with that session, so no email is sent. Pass a simulator name or UDID when several are booted. Signing in from the app's login screen does not work locally: auth emails go through the hosted SMTP settings in `supabase/config.toml`.
@@ -55,6 +55,6 @@ npm run db:login     # sign in as dev@splitzy.local in the booted iOS simulator
 ### Testing sync with two simulators
 
 1. Boot two simulators and install the dev build on both, for example `npm run ios -- --device "iPhone 17"` then `npm run ios -- --device "iPhone 17 Pro"`.
-2. Sign in as two users: `npm run db:login -- alice@splitzy.local "iPhone 17"` and `npm run db:login -- bob@splitzy.local "iPhone 17 Pro"`.
-3. Create a group on the first one, then open the share link on the second, or run `xcrun simctl openurl "iPhone 17 Pro" "splitzy-dev://protected/groups/<group id>/import"`.
+2. Sign in as two users: `npm run db:login -- alice@spezio.local "iPhone 17"` and `npm run db:login -- bob@spezio.local "iPhone 17 Pro"`.
+3. Create a group on the first one, then open the share link on the second, or run `xcrun simctl openurl "iPhone 17 Pro" "spezio-dev://protected/groups/<group id>/import"`.
 4. Use `npm run db:offline`, make changes on both, then `npm run db:online`. Pull to refresh on the group screen to fetch what the other device sent while its realtime connection was down.

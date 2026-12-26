@@ -325,7 +325,7 @@ describe("SupabaseConnector", () => {
 
 it("restores the session and selected group member after reopening SQLite", async () => {
   const user = await createTestUser();
-  const directory = mkdtempSync(join(tmpdir(), "splitzy-"));
+  const directory = mkdtempSync(join(tmpdir(), "spezio-"));
   const filename = join(directory, "sqlite.db");
   let db = createDatabase(filename);
   let system = new System(db);

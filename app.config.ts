@@ -8,7 +8,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   description: `${Env.NAME} Mobile App`,
   owner: Env.EXPO_ACCOUNT_OWNER,
   scheme: Env.SCHEME,
-  slug: "splitzy",
+  slug: "spezio",
   version: Env.VERSION.toString(),
   orientation: "portrait",
   icon: "./assets/images/icon.png",
@@ -60,7 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "@sentry/react-native/expo",
       {
         url: "https://sentry.io/",
-        project: "splitzy",
+        project: "spezio",
         organization: "aurmartin",
       },
     ],

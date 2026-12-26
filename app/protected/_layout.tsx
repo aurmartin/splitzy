@@ -5,12 +5,12 @@ import React from "react";
 
 const getAppTitle = () => {
   if (Env.APP_ENV === "development") {
-    return "Splitzy Dev";
+    return "Spezio Dev";
   }
   if (Env.APP_ENV === "preview") {
-    return "Splitzy Preview";
+    return "Spezio Preview";
   }
-  return "Splitzy";
+  return "Spezio";
 };
 
 export default function ProtectedLayout() {

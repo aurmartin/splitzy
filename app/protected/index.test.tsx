@@ -20,7 +20,7 @@ describe("GroupsScreen", () => {
   it("should render correct title", async () => {
     await renderRouter(routerContext, system, { initialUrl: "/protected" });
 
-    expect(getHeaderTitle()).toBe("Splitzy Dev");
+    expect(getHeaderTitle()).toBe("Spezio Dev");
   });
 
   it("should open the settings", async () => {

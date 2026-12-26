@@ -30,33 +30,33 @@ require("dotenv").config({
  * Such as: bundle id, package name, app name.
  *
  * You can add them to the .env file but we think it's better to keep them here as as we use prefix to generate this values based on the APP_ENV
- * for example: if the APP_ENV is preview, the bundle id will be com.aurmartin.splitzy.preview
+ * for example: if the APP_ENV is preview, the bundle id will be com.aurmartin.spezio.preview
  */
 
 const scheme = () => {
   switch (APP_ENV) {
     case "preview":
-      return "splitzy-preview";
+      return "spezio-preview";
     case "development":
-      return "splitzy-dev";
+      return "spezio-dev";
     default:
-      return "splitzy";
+      return "spezio";
   }
 };
 
 const name = () => {
   switch (APP_ENV) {
     case "preview":
-      return "Splitzy Preview";
+      return "Spezio Preview";
     case "development":
-      return "Splitzy Dev";
+      return "Spezio Dev";
     default:
-      return "Splitzy";
+      return "Spezio";
   }
 };
 
-const BUNDLE_ID = "com.aurmartin.splitzy"; // ios bundle id
-const PACKAGE = "com.aurmartin.splitzy"; // android package name
+const BUNDLE_ID = "com.aurmartin.spezio"; // ios bundle id
+const PACKAGE = "com.aurmartin.spezio"; // android package name
 const NAME = name(); // app name
 const EXPO_ACCOUNT_OWNER = "aurmartin"; // expo account owner
 const EAS_PROJECT_ID = "4831c29a-5aed-4996-8ffa-a02e3e0f443c"; // eas project id

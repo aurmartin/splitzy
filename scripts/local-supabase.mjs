@@ -9,8 +9,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 
-const DEFAULT_EMAIL = "dev@splitzy.local";
-const REDIRECT_URL = "splitzy-dev://redirect";
+const DEFAULT_EMAIL = "dev@spezio.local";
+const REDIRECT_URL = "spezio-dev://redirect";
 
 const readStatus = () => {
   let output;

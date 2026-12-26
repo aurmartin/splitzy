@@ -244,11 +244,11 @@ const GroupScreen = React.memo(function GroupScreen() {
     const getLink = () => {
       switch (Env.APP_ENV) {
         case "development":
-          return `https://splitzy.aurmartin.fr/dev/groups/${group.id}/import`;
+          return `https://spezio.aurmartin.fr/dev/groups/${group.id}/import`;
         case "preview":
-          return `https://splitzy.aurmartin.fr/preview/groups/${group.id}/import`;
+          return `https://spezio.aurmartin.fr/preview/groups/${group.id}/import`;
         case "production":
-          return `https://splitzy.aurmartin.fr/groups/${group.id}/import`;
+          return `https://spezio.aurmartin.fr/groups/${group.id}/import`;
       }
     };
 

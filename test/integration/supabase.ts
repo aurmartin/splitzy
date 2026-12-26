@@ -4,7 +4,7 @@ import { Env } from "@/lib/env";
 
 jest.setTimeout(20_000);
 
-const TEST_EMAIL_DOMAIN = "integration.splitzy.local";
+const TEST_EMAIL_DOMAIN = "integration.spezio.local";
 const LEFTOVER_MIN_AGE_MS = 10 * 60 * 1000;
 
 type TestUser = { id: string; email: string; password: string };

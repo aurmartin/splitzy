@@ -7,20 +7,20 @@ type InvitationPageParams = {
 
 const translations = {
   en: {
-    title: "Join a group on Splitzy",
+    title: "Join a group on Spezio",
     description:
-      "Splitzy helps groups share their expenses. Open this invitation on your phone, with the app installed.",
-    open: "Open in Splitzy",
+      "Spezio helps groups share their expenses. Open this invitation on your phone, with the app installed.",
+    open: "Open in Spezio",
     installTitle: "Don't have the app yet?",
     installDescription: "Install it, then come back to this page to open the invitation.",
     installIos: "Install on iPhone",
     installAndroid: "Install on Android",
   },
   fr: {
-    title: "Rejoindre un groupe sur Splitzy",
+    title: "Rejoindre un groupe sur Spezio",
     description:
-      "Splitzy aide les groupes à partager leurs dépenses. Ouvrez cette invitation sur votre téléphone, avec l'app installée.",
-    open: "Ouvrir dans Splitzy",
+      "Spezio aide les groupes à partager leurs dépenses. Ouvrez cette invitation sur votre téléphone, avec l'app installée.",
+    open: "Ouvrir dans Spezio",
     installTitle: "Vous n'avez pas encore l'app ?",
     installDescription: "Installez-la, puis revenez sur cette page pour ouvrir l'invitation.",
     installIos: "Installer sur iPhone",

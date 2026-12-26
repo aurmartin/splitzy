@@ -3,10 +3,10 @@ const contactLink = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
 
 const translations = {
   en: {
-    title: "Splitzy privacy policy",
+    title: "Spezio privacy policy",
     content: `
       <p>Last updated: December 26, 2026</p>
-      <p>Splitzy helps groups share their expenses. It is published by Aurélien Martin, who is responsible for your data. It shows no ads, doesn't sell your data and doesn't track you.</p>
+      <p>Spezio helps groups share their expenses. It is published by Aurélien Martin, who is responsible for your data. It shows no ads, doesn't sell your data and doesn't track you.</p>
 
       <h2>What we store</h2>
       <ul>
@@ -35,10 +35,10 @@ const translations = {
       <p>You can ask to see, correct or delete your data by writing to ${contactLink}. You can also complain to your data protection authority.</p>`,
   },
   fr: {
-    title: "Confidentialité de Splitzy",
+    title: "Confidentialité de Spezio",
     content: `
       <p>Dernière mise à jour : 26 décembre 2026</p>
-      <p>Splitzy aide les groupes à partager leurs dépenses. L'app est éditée par Aurélien Martin, responsable de vos données. Elle n'affiche pas de publicité, ne vend pas vos données et ne suit pas votre activité.</p>
+      <p>Spezio aide les groupes à partager leurs dépenses. L'app est éditée par Aurélien Martin, responsable de vos données. Elle n'affiche pas de publicité, ne vend pas vos données et ne suit pas votre activité.</p>
 
       <h2>Ce que nous enregistrons</h2>
       <ul>

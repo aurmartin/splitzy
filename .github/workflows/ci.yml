@@ -12,7 +12,7 @@ permissions:
   pull-requests: write
 
 env:
-  IMAGE: ghcr.io/aurmartin/splitzy
+  IMAGE: ghcr.io/aurmartin/spezio
 
 jobs:
   test:
@@ -132,5 +132,5 @@ jobs:
             NPM_VERSION=${{ needs.test.outputs.npm }}
           push: true
           tags: |
-            ghcr.io/aurmartin/splitzy:${{ github.ref_name }}
-            ghcr.io/aurmartin/splitzy:latest
+            ghcr.io/aurmartin/spezio:${{ github.ref_name }}
+            ghcr.io/aurmartin/spezio:latest
