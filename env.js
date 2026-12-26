@@ -59,7 +59,7 @@ const BUNDLE_ID = "com.aurmartin.spezio"; // ios bundle id
 const PACKAGE = "com.aurmartin.spezio"; // android package name
 const NAME = name(); // app name
 const EXPO_ACCOUNT_OWNER = "aurmartin"; // expo account owner
-const EAS_PROJECT_ID = "4831c29a-5aed-4996-8ffa-a02e3e0f443c"; // eas project id
+const EAS_PROJECT_ID = "87fc2365-0f26-4690-95fc-d711cc5aafbf"; // eas project id
 const SCHEME = scheme(); // app scheme
 
 /**

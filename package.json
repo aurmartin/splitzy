@@ -5,8 +5,8 @@
   "scripts": {
     "start": "EXPO_NO_DOTENV=1 expo start --scheme spezio-dev",
     "android": "EXPO_NO_DOTENV=1 expo run:android",
-    "ios": "sh scripts/ios-env.sh development && EXPO_NO_DOTENV=1 expo run:ios",
-    "ios:prebuild": "sh scripts/ios-env.sh",
+    "ios": "EXPO_NO_DOTENV=1 APP_ENV=development expo run:ios",
+    "ios:prebuild": "EXPO_NO_DOTENV=1 APP_ENV=development expo prebuild --platform ios",
     "web": "EXPO_NO_DOTENV=1 expo start --web",
     "db:start": "supabase start -x imgproxy,vector,logflare,edge-runtime,supavisor,storage-api",
     "db:stop": "supabase stop",
@@ -22,11 +22,12 @@
     "lint": "EXPO_NO_TELEMETRY=1 EXPO_NO_DOTENV=1 expo lint .",
     "build:server": "docker build ./server --build-arg NODE_VERSION=$(mise current node) --build-arg NPM_VERSION=$(mise current npm)",
     "build:android-dev": "EXPO_NO_DOTENV=1 APP_ENV=development dotenv -e .env.development -- eas build --platform android --profile development --local",
-    "build:ios-dev": "sh scripts/ios-env.sh development && EXPO_NO_DOTENV=1 APP_ENV=development expo run:ios --device",
+    "build:ios-dev": "EXPO_NO_DOTENV=1 APP_ENV=development expo run:ios --device",
     "build:android-preview": "EXPO_NO_DOTENV=1 APP_ENV=preview dotenv -e .env.preview -- eas build --platform android --profile preview --local --output spezio-preview.apk",
     "build:android-production": "EXPO_NO_DOTENV=1 APP_ENV=production dotenv -e .env.production -- eas build --platform android --profile production --local --output spezio.apk",
-    "build:ios-preview": "sh scripts/ios-env.sh preview && SENTRY_DISABLE_AUTO_UPLOAD=true EXPO_NO_DOTENV=1 APP_ENV=preview expo run:ios --configuration Release --device",
-    "build:ios-production": "sh scripts/ios-env.sh production && SENTRY_DISABLE_AUTO_UPLOAD=true EXPO_NO_DOTENV=1 APP_ENV=production expo run:ios --configuration Release --device"
+    "build:ios-preview": "EXPO_NO_DOTENV=1 APP_ENV=preview dotenv -e .env.preview -- eas build --platform ios --profile preview --local --output spezio-preview.ipa",
+    "submit:ios-preview": "EXPO_NO_DOTENV=1 APP_ENV=preview dotenv -e .env.preview -- eas submit --platform ios --profile preview --path spezio-preview.ipa",
+    "build:ios-production": "EXPO_NO_DOTENV=1 APP_ENV=production dotenv -e .env.production -- eas build --platform ios --profile production --local --output spezio.ipa"
   },
   "dependencies": {
     "@expo/material-symbols": "^0.1.1",

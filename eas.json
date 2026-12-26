@@ -9,7 +9,12 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "ios": {
+        "distribution": "store",
+        "environment": "preview",
+        "autoIncrement": true
+      }
     },
     "production": {
       "autoIncrement": true,
@@ -19,6 +24,7 @@
     }
   },
   "submit": {
+    "preview": {},
     "production": {}
   }
 }
