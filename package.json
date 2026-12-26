@@ -28,7 +28,8 @@
     "build:android-production": "EXPO_NO_DOTENV=1 APP_ENV=production dotenv -e .env.production -- eas build --platform android --profile production --local --output spezio.apk",
     "build:ios-preview": "EXPO_NO_DOTENV=1 APP_ENV=preview dotenv -e .env.preview -- eas build --platform ios --profile preview --local --output spezio-preview.ipa",
     "submit:ios-preview": "EXPO_NO_DOTENV=1 APP_ENV=preview dotenv -e .env.preview -- eas submit --platform ios --profile preview --path spezio-preview.ipa",
-    "build:ios-production": "EXPO_NO_DOTENV=1 APP_ENV=production dotenv -e .env.production -- eas build --platform ios --profile production --local --output spezio.ipa"
+    "build:ios-production": "EXPO_NO_DOTENV=1 APP_ENV=production dotenv -e .env.production -- eas build --platform ios --profile production --local --output spezio.ipa",
+    "submit:ios-production": "EXPO_NO_DOTENV=1 APP_ENV=production dotenv -e .env.production -- eas submit --platform ios --profile production --path spezio.ipa"
   },
   "dependencies": {
     "@expo/material-symbols": "^0.1.1",
