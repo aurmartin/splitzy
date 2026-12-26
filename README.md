@@ -6,11 +6,13 @@ A local-first, AI-powered expense splitting app that works offline. Built with R
 
 ## Screenshots
 
-<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-  <img src="assets/images/spezio-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 1.png" width="200" />
-  <img src="assets/images/spezio-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 2.png" width="200" />
-  <img src="assets/images/spezio-mockup/Apple iPhone 14 Plus (1284x2778)/Apple iPhone 14 Plus Screenshot 3.png" width="200" />
-</div>
+<p align="center">
+  <img src="assets/images/screenshots/1-group.png" alt="Expenses of a group" width="160" />
+  <img src="assets/images/screenshots/2-receipt-split.png" alt="A receipt split item by item" width="160" />
+  <img src="assets/images/screenshots/3-reimbursements.png" alt="Balances and reimbursements" width="160" />
+  <img src="assets/images/screenshots/4-expense.png" alt="An expense split equally" width="160" />
+  <img src="assets/images/screenshots/5-groups.png" alt="List of groups" width="160" />
+</p>
 
 ## Features
 
