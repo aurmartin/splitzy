@@ -58,3 +58,9 @@ npm run db:login     # sign in as dev@spezio.local in the booted iOS simulator
 2. Sign in as two users: `npm run db:login -- alice@spezio.local "iPhone 17"` and `npm run db:login -- bob@spezio.local "iPhone 17 Pro"`.
 3. Create a group on the first one, then open the share link on the second, or run `xcrun simctl openurl "iPhone 17 Pro" "spezio-dev://protected/groups/<group id>/import"`.
 4. Use `npm run db:offline`, make changes on both, then `npm run db:online`. Pull to refresh on the group screen to fetch what the other device sent while its realtime connection was down.
+
+## License
+
+Spezio's app and server source code are licensed under the [Mozilla Public License 2.0](LICENSE).
+
+The Spezio logo and app icon are excluded from this license. No trademark rights to the Spezio name are granted.
