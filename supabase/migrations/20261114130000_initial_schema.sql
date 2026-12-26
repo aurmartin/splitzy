@@ -92,6 +92,19 @@ $$;
 
 ALTER FUNCTION "public"."cascade_soft_delete_expenses"() OWNER TO "postgres";
 
+CREATE OR REPLACE FUNCTION "public"."delete_account"() RETURNS void
+  LANGUAGE "sql" SECURITY DEFINER
+  SET "search_path" TO ''
+AS $$
+  DELETE FROM public.groups WHERE id IN (
+    SELECT group_id FROM public.members GROUP BY group_id HAVING every(user_id = auth.uid())
+  );
+
+  DELETE FROM auth.users WHERE id = auth.uid();
+$$;
+
+ALTER FUNCTION "public"."delete_account"() OWNER TO "postgres";
+
 CREATE OR REPLACE FUNCTION "public"."pull_changes"("since" "xid8" DEFAULT '0'::"xid8") RETURNS "jsonb"
   LANGUAGE "sql" STABLE
 AS $$
@@ -174,6 +187,8 @@ ALTER TABLE ONLY "public"."groups"
 
 ALTER TABLE ONLY "public"."members"
   ADD CONSTRAINT "members_pkey" PRIMARY KEY ("user_id", "group_id");
+
+CREATE INDEX "expenses_group_id_idx" ON "public"."expenses" USING "btree" ("groupId");
 
 CREATE INDEX "expenses_sync_txid_idx" ON "public"."expenses" USING "btree" ("syncTxid");
 
@@ -284,6 +299,13 @@ GRANT ALL ON FUNCTION "public"."cascade_soft_delete_expenses"()
 GRANT ALL ON FUNCTION "public"."cascade_soft_delete_expenses"()
   TO "authenticated";
 GRANT ALL ON FUNCTION "public"."cascade_soft_delete_expenses"()
+  TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."delete_account"()
+  FROM PUBLIC, "anon";
+GRANT ALL ON FUNCTION "public"."delete_account"()
+  TO "authenticated";
+GRANT ALL ON FUNCTION "public"."delete_account"()
   TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."pull_changes"("since" "xid8")
