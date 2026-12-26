@@ -78,7 +78,7 @@ export default function RootLayout() {
             <ThemeProvider value={navigationTheme}>
               <StatusBar style="auto" />
 
-              <Stack screenOptions={{ headerShown: false }} />
+              <Stack screenOptions={{ headerShown: false, animation: "none" }} />
 
               {Platform.OS === "web" ? <DevUi /> : null}
             </ThemeProvider>
