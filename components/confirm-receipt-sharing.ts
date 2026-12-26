@@ -1,10 +1,8 @@
 import { confirm } from "@/components/confirm";
-import { authStorageTable } from "@/lib/db/schema";
+import { authStorageTable, receiptSharingKey } from "@/lib/db/schema";
 import { i18n } from "@/lib/i18n";
 import type { System } from "@/lib/system";
 import { eq } from "drizzle-orm";
-
-const receiptSharingKey = "receipt-sharing-accepted";
 
 const acceptReceiptSharing = (system: System) => {
   system.db.insert(authStorageTable).values({ key: receiptSharingKey, value: "true" }).run();

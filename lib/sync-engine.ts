@@ -1,4 +1,12 @@
-import { expensesTable, groupsTable, syncQueue, syncStateTable, tables } from "@/lib/db/schema";
+import {
+  authStorageTable,
+  receiptSharingKey,
+  expensesTable,
+  groupsTable,
+  syncQueue,
+  syncStateTable,
+  tables,
+} from "@/lib/db/schema";
 import type { Database, SyncQueueRecord, SyncableTable, Transaction } from "@/lib/db/schema";
 import type { Row, SyncOperation } from "@/lib/operation";
 import { MAX_ROWS } from "@/lib/supabase-connector";
@@ -235,6 +243,7 @@ class SyncEngine {
       tx.delete(groupsTable).run();
       tx.delete(expensesTable).run();
       tx.delete(syncQueue).run();
+      tx.delete(authStorageTable).where(eq(authStorageTable.key, receiptSharingKey)).run();
       tx.update(syncStateTable).set({ userId, cursor: null, systemIdentifier: null }).run();
     });
 

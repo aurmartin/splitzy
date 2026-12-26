@@ -28,6 +28,8 @@ export const groupMemberSelectionsTable = sqliteTable("group_member_selections",
   name: text().notNull(),
 });
 
+export const receiptSharingKey = "receipt-sharing-accepted";
+
 export const authStorageTable = sqliteTable("auth_storage", {
   key: text().primaryKey(),
   value: text().notNull(),

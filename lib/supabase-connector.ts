@@ -276,6 +276,13 @@ export class SupabaseConnector {
     return this.client.from("members").delete().eq("user_id", data.user.id).eq("group_id", groupId);
   }
 
+  async signOut() {
+    const { error } = await this.client.auth.signOut({ scope: "local" });
+    if (error && this.hasLocalSession()) {
+      throw error;
+    }
+  }
+
   async deleteAccount() {
     await this.client.rpc("delete_account").throwOnError();
     await this.client.auth.signOut({ scope: "local" });

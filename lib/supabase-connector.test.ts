@@ -65,6 +65,18 @@ describe("sign-in link", () => {
     expect(createHash("sha256").update(lastBody().code_verifier).digest("base64url")).toBe(code_challenge);
   });
 
+  it("signs out locally even when the server cannot revoke the session", async () => {
+    await connector.signInWithOtp("alice@example.test");
+    await connector.exchangeCode("code");
+    expect(connector.hasLocalSession()).toBe(true);
+    fetch.mockRejectedValueOnce(new TypeError("Network request failed"));
+
+    await connector.signOut();
+
+    expect(fetch.mock.lastCall[0]).toContain("/logout?scope=local");
+    expect(connector.hasLocalSession()).toBe(false);
+  });
+
   it("is refused on another device", async () => {
     const { data, error } = await connector.exchangeCode("code");
 

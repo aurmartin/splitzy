@@ -157,6 +157,11 @@ export class System {
     return this.signIn(() => this.supabaseConnector.setSession(session));
   }
 
+  async signOut() {
+    await this.supabaseConnector.signOut();
+    this.syncEngine.switchToUser(null);
+  }
+
   async deleteAccount() {
     await this.supabaseConnector.deleteAccount();
     this.syncEngine.switchToUser(null);

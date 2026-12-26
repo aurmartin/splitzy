@@ -76,6 +76,12 @@
   "settings": {
     "title": "Settings",
     "privacy": "Privacy",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutTitle": "Unsynced changes",
+    "signOutPending": "If you sign out now, any changes that haven’t synced will be permanently lost.",
+    "signOutAnyway": "Sign out anyway",
+    "signOutError": "Couldn't sign out. Check your connection.",
     "deleteAccount": "Delete my account",
     "deleteAccountTitle": "Delete your account?",
     "deleteAccountMessage": "Your account and the groups nobody else has joined will be permanently deleted. In shared groups, your name and the expenses stay visible to the other members.",
